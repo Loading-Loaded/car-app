@@ -238,6 +238,39 @@ tr.live td:first-child::after{content:" ●";color:var(--ok);font-size:10px}
 #allList{display:flex;flex-direction:column;gap:8px}
 #allList .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 
+/* tables: summary + all parameters (dense, still readable: ~14 rows per phone screen) */
+.kv{width:100%;border-collapse:collapse;min-width:0;font-size:15px}
+.kv th{font-size:12px;color:var(--dim);font-weight:500;text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+.kv td{padding:0 8px;height:38px;border-bottom:1px solid var(--line);white-space:nowrap}
+.kv tr:last-child td{border-bottom:0}
+.kv tr[data-go]{cursor:pointer} .kv tr[data-go]:active{background:var(--panel2)}
+.kv td.n{white-space:normal;line-height:1.3}
+.kv td.n::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-inline-end:8px;vertical-align:1px}
+.kv tr.ok td.n::before{background:var(--ok)} .kv tr.warn td.n::before{background:var(--warn)} .kv tr.hot td.n::before{background:var(--hot)}
+.kv tr.cold td.n::before{background:var(--cold)} .kv tr.info td.n::before{background:var(--accent)}
+.kv td.v{font:700 18px var(--f-num);direction:ltr;text-align:left}
+.kv td.v small{font:500 11px var(--f-text);color:var(--dim);margin-left:4px}
+.kv td.mm{font:500 12px var(--f-num);color:var(--dim);direction:ltr;text-align:left;width:1%}
+.kv tr.hot td.v{color:var(--hot)}
+.kvcard{padding:4px 6px}
+.agrp{position:sticky;top:-14px;background:var(--bg);z-index:2;padding:6px 2px 2px;margin:0!important}
+.kv tr.gh td{height:30px;font-size:13px;font-weight:700;padding-top:6px;background:var(--panel2)}
+/* notifications */
+.bell{position:relative}
+.bell b{position:absolute;top:4px;inset-inline-end:4px;min-width:17px;height:17px;border-radius:9px;background:var(--hot);color:#fff;font:700 11px/17px var(--f-num);padding:0 4px}
+.nlist{list-style:none;margin:0;padding:0}
+.nlist li{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.nlist li:last-child{border-bottom:0}
+.nlist i{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none;background:var(--accent)}
+.nlist li.l2 i{background:var(--warn)} .nlist li.l3 i{background:var(--hot)}
+.nlist div{flex:1;min-width:0} .nlist small{display:block;color:var(--dim);font-size:12px;direction:ltr;text-align:right}
+.nlist time{color:var(--dim);font-size:12px;white-space:nowrap}
+/* route steps */
+.steps2{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow-y:auto}
+.steps2 li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.steps2 li b{font:700 20px/1 var(--f-num);width:28px;text-align:center;color:var(--accent)}
+.steps2 li span{flex:1;min-width:0} .steps2 li em{font-style:normal;color:var(--dim);font-size:12px;direction:ltr;white-space:nowrap}
+
 /* bottom tabs */
 nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -292,6 +325,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   <div class="brand" id="brand"><img src="logo.svg" alt=""><b>i<span>Box</span></b></div>
   <h1 id="title" hidden></h1>
   <button id="status" class="pill demo" aria-label="وضعیت اتصال">نمایشی</button>
+  <button id="bellBtn" class="iconbtn bell" data-go="notifs" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden>0</b></button>
   <button id="menuBtn" class="iconbtn" data-go="settings" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
 </header>
 <div id="chips" class="gut" hidden></div>
@@ -346,6 +380,9 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
           <button class="card" data-go="fuelset"><div class="label">سطح</div><b id="rgFuel">--</b> <span class="note">%</span></button>
         </div>
       </div>
+      <div class="pg" data-name="خلاصه">
+        <div class="card kvcard"><table class="kv" data-kv="dash"></table></div>
+      </div>
       <div class="pg" data-name="دمای بیرون">
         <svg class="gsvg gauge-big" id="gAmb" viewBox="0 0 200 172" direction="ltr" aria-label="دمای بیرون"></svg>
         <p class="note" id="ambNote" style="text-align:center"></p>
@@ -358,6 +395,18 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   <section id="v-menu">
     <div class="fgrid" id="fgrid"></div>
     <p class="note" style="text-align:center">بازی‌ها و نمایش‌های «سرگرمی» فقط روی خود آی‌باکسه.</p>
+  </section>
+
+  <!-- ===== خلاصه‌ی یک بخش (جدول) ===== -->
+  <section id="v-sum">
+    <div class="card kvcard"><table class="kv" id="sumTbl"></table></div>
+    <p class="note" id="sumNote">کمترین و بیشترین از وقتی اپ بازه حساب می‌شه. روی هر ردیف بزنی گیج و نمودارش میاد.</p>
+  </section>
+
+  <!-- ===== اعلان‌های دستگاه ===== -->
+  <section id="v-notifs">
+    <div class="row between"><p class="note" id="nfNote" style="margin:0">اعلان‌هایی که روی صفحه‌ی آی‌باکس اومده.</p><button class="btn" id="nfRefresh">تازه کن</button></div>
+    <div class="card"><ul class="nlist" id="nfList"></ul></div>
   </section>
 
   <!-- ===== همه‌ی اطلاعات ===== -->
@@ -548,6 +597,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
       </div>
       <div class="note" id="rtState" style="margin:6px 0 10px"></div>
       <div class="row"><button class="btn primary" id="rtSend" disabled>فرستادن به آی‌باکس</button><button class="btn" id="rtVoice">راهنمای صوتی با گوگل‌مپ</button></div>
+      <details id="rtStepsBox" hidden><summary class="note" style="margin-top:10px;cursor:pointer">پیچ‌های مسیر</summary><ol class="steps2" id="rtSteps"></ol></details>
     </div>
     <div class="card">
       <div class="row between">
@@ -658,10 +708,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
       <div class="set"><div class="t">نور خودکار شب<small>۷ شب تا ۶ صبح از روی ساعت</small></div><input type="checkbox" class="switch" data-flag="bauto" aria-label="نور خودکار"></div>
       <div class="set"><div class="t">چرخش خودکار صفحه‌ها</div><div class="seg" data-opt="rotate"><button data-v="0">خاموش</button><button data-v="5">۵ ث</button><button data-v="10">۱۰ ث</button><button data-v="20">۲۰ ث</button></div></div>
       <div class="set"><div class="t">محافظ صفحه</div><div class="seg" data-opt="saver"><button data-v="0">خاموش</button><button data-v="1">چشم‌ها</button><button data-v="2">شبانه</button><button data-v="3">هر دو</button><button data-v="4">ساعت</button><button data-v="5">همه‌ی نمایش‌ها</button><button data-v="6">آدمک</button></div></div>
-      <div class="set"><div class="t">شروع</div><div class="seg" data-opt="istyle"><button data-v="0">کره‌ی نقطه‌ای</button><button data-v="1">اسپرت</button></div></div>
       <div class="set"><div class="t">انیمیشن خوش‌آمد</div><input type="checkbox" class="switch" data-flag="welcome" aria-label="انیمیشن خوش‌آمد"></div>
-      <div class="set"><div class="t">اسم روی صفحه‌ی شروع</div>
-        <div class="row"><input id="wnameIn" class="btn" style="width:150px" maxlength="23" autocomplete="off" aria-label="اسم شروع"><button class="btn" id="wnameBtn">ذخیره</button></div></div>
     </div>
 
     <div class="card">
@@ -706,7 +753,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     <div class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.6</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.7</span></div></div>
     </div>
   </section>
 </main>
@@ -827,19 +874,19 @@ const IC = {
 const FOLD = [
   {id:"dash", n:"داشبورد", c:"#4adaff", ic:"gauge", k:"rpm", s:"دور، سرعت، نمای موتور، برد، دمای بیرون", items:[["دور موتور","rpm"]]},
   {id:"perf", n:"پرفورمنس", c:"#ff8eb5", ic:"perf", k:"hp", s:"قدرت، گشتاور، شتاب، رکوردها",
-    items:[["شتاب و رکوردها","car-perf"],["قدرت","m-hp"],["گشتاور","m-nm"],["دنده","m-gear"]]},
+    items:[["خلاصه","sum-perf"],["شتاب و رکوردها","car-perf"],["قدرت","m-hp"],["گشتاور","m-nm"],["دنده","m-gear"]]},
   {id:"engine", n:"موتور", c:"#ffb96b", ic:"engine", k:"clt", s:"بار، آوانس، ناک، دماها، بوست",
-    items:[["همه","car-engine"],["بار موتور","m-load"],["آوانس جرقه","m-ign"],["ناک","m-knock"],["دمای آب","m-clt"],["هوای ورودی","m-iat"],["بوست توربو","m-boost"],["دمای روغن","m-oil"],["کاتالیست","m-cat"]]},
+    items:[["خلاصه","sum-engine"],["بار موتور","m-load"],["آوانس جرقه","m-ign"],["ناک","m-knock"],["دمای آب","m-clt"],["هوای ورودی","m-iat"],["بوست توربو","m-boost"],["دمای روغن","m-oil"],["کاتالیست","m-cat"]]},
   {id:"elec", n:"برق", c:"#ffe27b", ic:"bolt", k:"bat", s:"باتری، شارژ، نمودار ولتاژ",
-    items:[["باتری","m-bat"],["شارژ و نمودار","car-elec"],["ولتاژ کامپیوتر","m-ecuv"]]},
+    items:[["خلاصه","sum-elec"],["باتری","m-bat"],["شارژ و نمودار","car-elec"],["ولتاژ کامپیوتر","m-ecuv"]]},
   {id:"diag", n:"عیب‌یابی", c:"#ff8a7b", ic:"diag", s:"کدهای خطا و داده‌ی سنسورها",
-    items:[["کدهای خطا","car-diag"],["دریچه گاز","m-tps"],["فشار منیفولد","m-map"],["جریان هوا","m-maf"],["سنسور اکسیژن","m-o2"],["تریم کوتاه","m-stft"],["تریم بلند","m-ltft"]]},
+    items:[["خلاصه","sum-diag"],["کدهای خطا","car-diag"],["دریچه گاز","m-tps"],["فشار منیفولد","m-map"],["جریان هوا","m-maf"],["سنسور اکسیژن","m-o2"],["تریم کوتاه","m-stft"],["تریم بلند","m-ltft"]]},
   {id:"nav", n:"نقشه", c:"#5af6bd", ic:"map", s:"مسیر، قطب‌نما، شیب‌سنج",
     items:[["مسیر","map"],["قطب‌نما","car-comp"],["شیب‌سنج","car-tilt"]]},
   {id:"trip", n:"سفر و بنزین", c:"#7bf3ce", ic:"fuel", k:"range", s:"مصرف، بنزین باک، سفرها",
-    items:[["سوخت","car-fuel"],["مصرف لحظه‌ای","m-lph"],["میانگین مصرف","m-avg"],["سطح بنزین","m-fuel"],["تنظیم بنزین","fuelset"],["برد باک","m-range"],["سفرها","car-trips"]]},
+    items:[["خلاصه","sum-trip"],["سوخت","car-fuel"],["مصرف لحظه‌ای","m-lph"],["میانگین مصرف","m-avg"],["سطح بنزین","m-fuel"],["تنظیم بنزین","fuelset"],["برد باک","m-range"],["سفرها","car-trips"]]},
   {id:"set", n:"تنظیمات", c:"#8ed2ff", ic:"set", s:"اتصال، نمایش، صدا، ماشین، دستگاه",
-    items:[["تنظیمات","settings"],["ماشین از دور","remote"],["وصل با کد","paircode"]]},
+    items:[["تنظیمات","settings"],["اعلان‌ها","notifs"],["ماشین از دور","remote"],["وصل با کد","paircode"]]},
 ];
 const folderOf = v => FOLD.find(f=>f.items.some(it=>it[1]===v)) || null;
 $("fgrid").innerHTML = FOLD.map(f=>`<button class="ftile" style="--fc:${f.c}" data-go="${f.id==="dash"?"rpm":f.items[0][1]}">
@@ -852,29 +899,58 @@ function renderChips(v){
   el.innerHTML = f.items.map(([t,r])=>`<button data-go="${r}" data-rep="1"${r===v?' aria-current="page"':""}>${t}</button>`).join("");
   const cur=el.querySelector("[aria-current]"); if (cur) cur.scrollIntoView({inline:"center", block:"nearest"});
 }
-// همه‌ی اطلاعات: یه صفحه، دسته‌بندی‌شده مثل منو
+// جدول‌ها: خلاصه‌ی هر بخش و «همه‌ی اطلاعات» (ردیف‌های پشت سر هم، ۱۲ تا ۱۵ ردیف توی هر صفحه‌ی گوشی)
+const SUMK = {
+  dash:["rpm","spd","gear","clt","bat","fuel","range","lph","avg","amb","knock"],
+  perf:["hp","nm","rpm","spd","gear","load","tps","boost","ign","knock"],
+  engine:["load","rpm","ign","knock","clt","oil","iat","boost","map","cat"],
+  elec:["bat","ecuv","chg","vmin","vmax"],
+  diag:["tps","map","maf","o2","stft","ltft","iat","clt","load","ign"],
+  trip:["lph","lp100","avg","range","fuel","fuelL","spd"],
+};
 const ALLK = { dash:["rpm","spd","gear","amb"], perf:["hp","nm"], engine:["load","ign","knock","clt","oil","iat","boost","cat"],
   elec:["bat","ecuv","chg","vmin","vmax"], diag:["tps","map","maf","o2","stft","ltft"], trip:["lph","lp100","avg","range","fuel","fuelL"] };
-$("allList").innerHTML = FOLD.filter(f=>ALLK[f.id]).map(f=>`<h3 class="agrp" style="color:${f.c}" data-agrp>${f.n}</h3><div class="tiles" data-tiles="a-${f.id}"></div>`).join("");
+function kvRows(keys, head){
+  return (head ? `<tr><th>پارامتر</th><th style="text-align:left">الان</th><th style="text-align:left">کم / زیاد</th></tr>` : "") +
+    keys.filter(k=>T[k]).map(k=>{ const link = T[k][5] || ["knock","gear"].includes(k);
+      return `<tr data-k="${k}"${link?` data-go="m-${k}"`:""}><td class="n">${T[k][0]}</td><td class="v">--</td><td class="mm"></td></tr>`; }).join("");
+}
+function renderKv(root){
+  root.querySelectorAll("tr[data-k]").forEach(tr=>{
+    const k=tr.dataset.k, t=T[k], v=S.d[k], m=S.mm[k];
+    const txt = v==null ? "--" : t[4] ? t[4](v) : fmt(v, t[2]);
+    const cell = tr.children[1], html = txt + (v!=null && !t[4] && t[1] ? `<small>${t[1]}</small>` : "");
+    if (cell.innerHTML!==html) cell.innerHTML = html;
+    tr.children[2].textContent = m && !t[4] ? `${fmt(m.lo, t[2]??0)} / ${fmt(m.hi, t[2]??0)}` : "";
+    tr.className = v==null ? "" : (k==="knock" && v) || (k==="chg" && !v) ? "hot" : t[4] ? "ok" : t[3] ? t[3](v) : "info";
+  });
+}
+$("allList").innerHTML = `<div class="card kvcard"><table class="kv">` + FOLD.filter(f=>ALLK[f.id]).map(f=>
+  `<tr class="gh" data-agrp><td colspan="3" style="color:${f.c}">${f.n}</td></tr>${kvRows(ALLK[f.id], false)}`).join("") + `</table></div>`;
+document.querySelectorAll("[data-kv]").forEach(t=>t.innerHTML = kvRows(SUMK[t.dataset.kv], true));
+let SUMF=null;
+function setupSum(id){ SUMF=id; $("sumTbl").innerHTML = kvRows(SUMK[id], true); }
+function filterAll(q){
+  q=q.trim();
+  document.querySelectorAll("#allList tr[data-k]").forEach(tr=>tr.hidden = !!q && !tr.textContent.includes(q));
+  document.querySelectorAll("[data-agrp]").forEach(h=>{ let n=h.nextElementSibling, any=false;
+    while (n && !n.classList.contains("gh")){ if (!n.hidden) any=true; n=n.nextElementSibling; } h.hidden=!any; });
+}
+$("aq").addEventListener("input", e=>filterAll(e.target.value));
+
 function dvText(k){
   const v=S.d[k], t=T[k]; if (v==null || !t) return "";
   if (t[4]) return t[4](v);
   return fmt(v, t[2]) + (t[1] ? " "+t[1] : "");
 }
-function filterAll(q){
-  q=q.trim();
-  document.querySelectorAll("#allList .tile").forEach(b=>b.hidden = !!q && !b.textContent.includes(q));
-  document.querySelectorAll("[data-agrp]").forEach(h=>{ h.hidden = ![...h.nextElementSibling.children].some(c=>!c.hidden); });
-}
-$("aq").addEventListener("input", e=>filterAll(e.target.value));
 
 /* ===== routing: پشته‌ی صفحه‌ها، دکمه‌ی برگشت، کشیدن به راست ===== */
-const VIEWS = { rpm:"داشبورد", menu:"منو", all:"همه‌ی اطلاعات", overview:"خلاصه‌ی موتور", control:"کنترل دستگاه", mirror:"آینه‌ی صفحه‌ی دستگاه", fuelset:"تنظیم بنزین باک",
+const VIEWS = { rpm:"داشبورد", menu:"منو", all:"همه‌ی اطلاعات", notifs:"اعلان‌ها", overview:"خلاصه‌ی موتور", control:"کنترل دستگاه", mirror:"آینه‌ی صفحه‌ی دستگاه", fuelset:"تنظیم بنزین باک",
   map:"نقشه و مسیریابی", "car-engine":"موتور", "car-fuel":"سوخت", "car-trips":"سفرها", "car-elec":"برق", "car-perf":"عملکرد",
   "car-diag":"عیب‌یابی", "car-tilt":"شیب‌سنج", "car-comp":"قطب‌نما", remote:"ماشین از دور", settings:"تنظیمات", paircode:"وصل شدن با کد" };
 const TABS = ["rpm","overview","control","map"];
-const viewOk = v => !!VIEWS[v] || (v.startsWith("m-") && !!T[v.slice(2)]);
-const viewTitle = v => v.startsWith("m-") ? T[v.slice(2)][0] : VIEWS[v];
+const viewOk = v => !!VIEWS[v] || (v.startsWith("m-") && !!T[v.slice(2)]) || (v.startsWith("sum-") && !!SUMK[v.slice(4)]);
+const viewTitle = v => v.startsWith("m-") ? T[v.slice(2)][0] : v.startsWith("sum-") ? "خلاصه‌ی " + (FOLD.find(f=>f.id===v.slice(4))||{n:""}).n : VIEWS[v];
 const ROOTS = ["rpm","menu","all","map","control"];
 const tabOf = v => ROOTS.includes(v) ? v : v==="mirror" ? "control" : "menu";
 function go(v, how="push"){
@@ -885,7 +961,7 @@ function go(v, how="push"){
   if (how==="push" && S.view){ S.depth++; history.pushState({d:S.depth}, "", "#"+v); }
   else history.replaceState({d:S.depth}, "", "#"+v);
   S.view=v;
-  const sec = v.startsWith("m-") ? "metric" : v;
+  const sec = v.startsWith("m-") ? "metric" : v.startsWith("sum-") ? "sum" : v;
   document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active", s.id==="v-"+sec));
   const tab=tabOf(v);
   document.querySelectorAll("nav.tabs button[data-go]").forEach(b=>{ if (b.dataset.go===tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
@@ -897,8 +973,10 @@ function go(v, how="push"){
   if (v==="map"){ initMap(); startGeo(); }
   if (v==="car-comp") startGeo();
   if (sec==="metric") setupMetric(v.slice(2));
+  if (sec==="sum") setupSum(v.slice(4));
   if (v==="fuelset") fsInit();
   if (v==="paircode") pcReset();
+  if (v==="notifs") nfOpen();
   $("main").scrollTop=0;
   render(true);
   if (pg!=null) setTimeout(()=>pagerTo(pg, false), 0);
@@ -997,6 +1075,7 @@ function renderRpm(){
   G.range.set(d.range); $("rgL").textContent = fmt(d.fuelL,1); $("rgAvg").textContent = fmt(d.avg,1); $("rgFuel").textContent = fmt(d.fuel);
   G.amb.set(d.amb); $("ambNote").textContent = d.amb==null ? "دستگاه هنوز دمای بیرون رو نفرستاده" : d.amb<3 ? "احتمال یخ‌زدگی جاده؛ آروم‌تر برو" : "";
   renderOverview();
+  renderKv($("pager").children[4]);
   const off = S.mode==="off" && !LK.ble && !LK.net && !LK.wifi;
   $("connectCard").hidden = !off;
   if (off) $("connectNote").textContent = LK.pair ? "منتظر آی‌باکس… (خودش وصل می‌شه)" : "نزدیک ماشین یه بار وصل شو؛ از اون به بعد خودش وصل می‌شه.";
@@ -1056,7 +1135,6 @@ const PAGES = {
   perf:["hp","nm","gear","rpm"],
   diag:["tps","map","maf","stft","ltft","o2","ecuv","iat"],
 };
-for (const g in ALLK) PAGES["a-"+g] = ALLK[g];
 document.querySelectorAll("[data-tiles]").forEach(el=>{
   el.innerHTML = PAGES[el.dataset.tiles].map(k=>{ const [t,u]=T[k];
     const link = T[k][5] || ["knock","gear"].includes(k);
@@ -1408,6 +1486,18 @@ function handleShared(txt){
   const ll = parseLoc(txt);
   const words = txt.split(/\n+/).map(x=>x.replace(/https?:\/\/\S+/g,"").trim()).filter(x=>x && !/^[\d.,\s،-]+$/.test(x));
   if (ll){ setDest(ll[0], ll[1], (words[0]||"مقصد اشتراکی").slice(0,40)); toast("مقصد از لینک گرفته شد", "ok"); return; }
+  const link = (txt.match(/https?:\/\/\S+/)||[])[0];
+  const fallback = ()=>{
+    if (words.length){ $("q").value = words.slice(0,2).join(" ").slice(0,120); findPlace(); toast("مقصد رو از لیست انتخاب کن"); return; }
+    $("shareHint").textContent = "از این لینک کوتاه مقصد درنمیاد. توی گوگل‌مپ روی نقطه انگشت نگه دار، مختصات (مثل 35.70, 51.40) رو کپی کن و اینجا بچسبون؛ یا اسم جا رو جستجو کن.";
+    toast("از این لینک مقصد درنیومد", "", 3500);
+  };
+  if (link && isLive() && fwAtLeast("32.45")){
+    $("rtState").textContent=""; toast("آی‌باکس داره لینک رو باز می‌کنه…");
+    navLinkWait = { name:words[0], fallback, timer:setTimeout(()=>{ if (navLinkWait){ navLinkWait=null; fallback(); } }, 12000) };
+    send("navlink "+link, true); return;
+  }
+  fallback(); return;
   if (words.length){ $("q").value = words.slice(0,2).join(" ").slice(0,120); findPlace(); toast("مقصد رو از لیست انتخاب کن"); return; }
   $("shareHint").textContent = "از این لینک کوتاه مقصد درنمیاد. توی گوگل‌مپ روی نقطه انگشت نگه دار، مختصات (مثل 35.70, 51.40) رو کپی کن و اینجا بچسبون؛ یا اسم جا رو جستجو کن.";
   toast("از این لینک مقصد درنیومد", "", 3500);
@@ -1450,7 +1540,7 @@ async function calcRoute(){
     if (routeLn) routeLn.setLatLngs(c); else routeLn=L.polyline(c,{color:"#ff8a1e",weight:6,opacity:.9}).addTo(map);
     map.fitBounds(routeLn.getBounds().pad(.15)); follow=false;
     $("rtInfo").textContent = `${fa((RT.route.distance/1000).toFixed(1))} کیلومتر · ${fa(Math.round(RT.route.duration/60))} دقیقه` + (S.last ? " از محل ماشین" : " از محل گوشی");
-    $("rtSend").disabled=false;
+    $("rtSend").disabled=false; renderSteps();
     if (isLive() || S.mode==="demo") sendRoute(); else $("rtState").textContent="به آی‌باکس که وصل شدی «فرستادن» رو بزن.";
   }catch(e){ $("rtState").textContent="مسیریابی کار نکرد (اینترنت گوشی؟)"; }
 }
@@ -1462,10 +1552,16 @@ function simplify(p,tol){ if(p.length<3) return p; const k=Math.cos(p[0][0]*Math
   return p.filter((r,i)=>keep[i]); }
 function stepCode(s){ const t=s.maneuver.type, mo=s.maneuver.modifier||""; if(t==="arrive") return 5; if(t==="depart") return 7; if(t.includes("roundabout")||t==="rotary") return 6;
   const c={"uturn":4,"sharp right":3,"right":2,"slight right":1,"straight":0,"slight left":-1,"left":-2,"sharp left":-3}[mo]; return c===undefined?0:c; }
+// ظرفیت دستگاه: v32.46 به بعد ۱۲۰۰ نقطه و ۱۲۰ پیچ (مسیرهای دور)، قبلش ۳۰۰ و ۴۰
+function fwAtLeast(v){ const a=String(S.d.fw||"0").split(".").map(Number), b=v.split(".").map(Number); return a[0]!==b[0] ? a[0]>b[0] : (a[1]||0)>=(b[1]||0); }
+const navCap = () => fwAtLeast("32.46") ? {p:1150, s:115, bytes:30000} : {p:290, s:40, bytes:15000};
 function navText(){
-  const c=RT.route.geometry.coordinates.map(p=>[p[1],p[0]]); let tol=3, s; while((s=simplify(c,tol)).length>290) tol*=1.6;
+  const cap=navCap(), c=RT.route.geometry.coordinates.map(p=>[p[1],p[0]]);
+  let tol=2, s, steps=RT.route.legs[0].steps;
+  if (steps.length>cap.s){ const keep=steps.filter((st,i)=>i===0 || i===steps.length-1 || stepCode(st)!==0); steps = keep.length<=cap.s ? keep : keep.slice(0,cap.s-1).concat([steps[steps.length-1]]); }
+  for (;;){ s=simplify(c,tol); if (s.length<=cap.p && s.length*21 + steps.length*60 < cap.bytes) break; tol*=1.5; }
   let t="EYEBOXNAV1\nD "+(RT.name||"مقصد").replace(/[\n|]/g," ").slice(0,24)+"\nP"; s.forEach(p=>{ t+=" "+p[0].toFixed(6)+","+p[1].toFixed(6); }); t+="\n";
-  RT.route.legs[0].steps.slice(0,40).forEach(st=>{ const l=st.maneuver.location, n=(st.name||st.ref||"").replace(/[,\n]/g," ").slice(0,24);
+  steps.forEach(st=>{ const l=st.maneuver.location, n=(st.name||st.ref||"").replace(/[,\n]/g," ").slice(0,24);
     t+="S "+l[1].toFixed(6)+","+l[0].toFixed(6)+","+stepCode(st)+","+n+"\n"; });
   return t;
 }
@@ -1489,8 +1585,55 @@ async function sendRoute(){
 $("rtSend").onclick=sendRoute;
 $("rtVoice").onclick=()=>{ if (!RT.dest) return; const ll=RT.dest.join(",");
   location.href = isIOS ? `https://maps.apple.com/?daddr=${ll}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving&dir_action=navigate`; };
-$("rtClear").onclick=()=>{ RT.dest=RT.route=null; RT.sentAt=0; if (destMk){ map.removeLayer(destMk); destMk=null; } if (routeLn){ map.removeLayer(routeLn); routeLn=null; } $("routeCard").hidden=true; follow=true; };
+$("rtClear").onclick=()=>{ $("rtStepsBox").hidden=true; RT.dest=RT.route=null; RT.sentAt=0; if (destMk){ map.removeLayer(destMk); destMk=null; } if (routeLn){ map.removeLayer(routeLn); routeLn=null; } $("routeCard").hidden=true; follow=true; };
+const TURN_FA = { "-3":"تند به چپ", "-2":"به چپ", "-1":"کمی به چپ", "0":"مستقیم", "1":"کمی به راست", "2":"به راست", "3":"تند به راست", "4":"دور بزن", "5":"رسیدی", "6":"میدون", "7":"حرکت" };
+const TURN_IC = { "-3":"↰", "-2":"↰", "-1":"↖", "0":"↑", "1":"↗", "2":"↱", "3":"↱", "4":"↶", "5":"◎", "6":"⟳", "7":"●" };
+function renderSteps(){
+  const st=RT.route?.legs[0].steps||[]; $("rtStepsBox").hidden = !st.length;
+  let acc=0;
+  $("rtSteps").innerHTML = st.map(x=>{ const c=String(stepCode(x)), d=acc; acc+=x.distance;
+    return `<li><b>${TURN_IC[c]||"↑"}</b><span>${TURN_FA[c]||""}${x.name ? " · "+esc(x.name) : ""}</span><em>${d<1000 ? Math.round(d)+" m" : (d/1000).toFixed(1)+" km"}</em></li>`; }).join("");
+  if (st.length>navCap().s) $("rtSteps").insertAdjacentHTML("beforeend", `<li class="note">آی‌باکس فعلی ${fa(navCap().s)} پیچ مهم رو نگه می‌داره؛ نسخه‌ی جدیدترش مسیرهای دور رو کامل نشون می‌ده.</li>`);
+}
+// لینک کوتاه (maps.app.goo.gl، nshn.ir…): خود آی‌باکس بازش می‌کنه (v32.45+، وقتی وای‌فای داره)
+let navLinkWait=null;
+function navLinkReply(x){
+  const w=navLinkWait; navLinkWait=null; if (!w) return;
+  clearTimeout(w.timer);
+  if (x.ok && x.lat!=null){ setDest(+x.lat, +x.lon, String(x.name||w.name||"مقصد اشتراکی").slice(0,40)); toast("مقصد از لینک گرفته شد", "ok"); }
+  else w.fallback();
+}
 function routeReply(ok, why){ RT.sentAt=0; $("rtState").textContent = ok ? "✓ روی آی‌باکس باز شد. برای راهنمای صوتی دکمه‌ی گوگل‌مپ رو بزن." : "آی‌باکس مسیر رو قبول نکرد" + (why ? " ("+why+")" : ""); toast(ok ? "مسیر روی آی‌باکس باز شد" : "مسیر فرستاده نشد", ok ? "ok" : "hot"); }
+
+/* ===== اعلان‌های دستگاه (آی‌باکس v32.46+) ===== */
+const NF = { list: store.get("nfList") || [], unread: 0, parts: [] };
+function nfBadge(){ const b=$("bellN"); b.hidden = !NF.unread; b.textContent = NF.unread>9 ? "9+" : fa(NF.unread); }
+function nfAdd(n, live){
+  const it = { lvl:+n.lvl||1, fa:String(n.fa||n.en||""), en:String(n.en||""), t: Date.now() - (n.ago||0)*1000 };
+  if (!it.fa) return;
+  NF.list.unshift(it); NF.list = NF.list.slice(0, 60); store.set("nfList", NF.list);
+  if (live){
+    if (S.view!=="notifs"){ NF.unread++; nfBadge(); }
+    toast(it.fa, it.lvl>=3 ? "hot" : it.lvl>=2 ? "hot" : "", it.lvl>=2 ? 4000 : 2500);
+    if (it.lvl>=2){ vib([60,40,60]); addLog(it.lvl>=3 ? "hot" : "warn", it.fa); }
+  }
+  if (S.view==="notifs") renderNotifs();
+}
+function nfOpen(){ NF.unread=0; nfBadge(); if (isLive()) send("nlog", true); }
+function renderNotifs(){
+  $("nfList").innerHTML = NF.list.map(n=>{ const d=new Date(n.t);
+    return `<li class="l${n.lvl}"><i></i><div>${esc(n.fa)}${n.en && n.en!==n.fa ? `<small>${esc(n.en)}</small>` : ""}</div><time class="num">${d.toLocaleDateString("fa-IR",{month:"short",day:"numeric"})} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</time></li>`; }).join("")
+    || '<li class="note">اعلانی نیست.</li>';
+}
+$("nfRefresh").onclick=()=>{ if (isLive()) send("nlog"); else toast("به دستگاه وصل نیستیم"); };
+// کل فهرست از دستگاه (دستور nlog، ۵ تا ۵ تا)
+function nfFromLog(m){
+  if (m.part===0) NF.parts=[];
+  NF.parts.push(...(m.nlog||[]));
+  if (m.last){ NF.list = NF.parts.map(n=>({ lvl:+n.lvl||1, fa:String(n.fa||n.en||""), en:String(n.en||""), t:Date.now()-(n.ago||0)*1000 })).filter(n=>n.fa);
+    store.set("nfList", NF.list); if (S.view==="notifs") renderNotifs(); }
+}
+nfBadge();
 
 /* ===== remote ===== */
 function addLog(kind, msg, t=Date.now()){ S.log.unshift({kind,msg,t}); S.log=S.log.slice(0,40); if (S.view==="remote") renderLog(); }
@@ -1532,7 +1675,7 @@ document.addEventListener("click", e=>{
 
 /* ===== settings ===== */
 const THEMES=[["DARK","تیره","#000000","#ffa500"],["LIGHT","روشن","#ffffff","#0070b8"],["ORANGE","نارنجی","#000000","#ffa500"],
-  ["GREEN","سبز","#000000","#00ff00"],["BLUE","آبی","#000000","#38e1ff"],["RED","قرمز","#000000","#ff2020"],["EYEBOX","پاستیلی آی‌باکس","#0a0c12","#9ad8f8"]];
+  ["GREEN","سبز","#000000","#00ff00"],["BLUE","آبی","#000000","#38e1ff"],["RED","قرمز","#000000","#ff2020"],["EYEBOX","پاستیلی آی‌باکس","#0a0c12","#9ad8f8"],["B & W","سیاه‌سفید","#000000","#ffffff"]];
 const NUMS = { weight:["kg",600,3000,10,0], tank:["L",20,120,1,0], disp:["cc",600,5000,100,0], fcal:["%",50,150,1,0],
   svo:["km",3000,20000,500,0], sva:["km",5000,40000,1000,0], svp:["km",10000,80000,1000,0], svb:["km",30000,150000,5000,0],
   spdal:["km/h",0,200,10,0], bday:["%",5,100,5,0], bnight:["%",2,100,5,0], vol:["%",20,100,20,0] };
@@ -1548,7 +1691,6 @@ function renderSettings(){
   document.querySelectorAll(".stepper[data-num]").forEach(s=>{ const k=s.dataset.num, [u,,, ,dec]=NUMS[k]; s.querySelector("output").textContent=(S.cfg[k]==null?"--":Number(S.cfg[k]).toFixed(dec))+" "+u; });
   document.querySelectorAll("[data-theme-i]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.themeI===+S.cfg.theme)));
   $("themeName").textContent = (THEMES[S.cfg.theme]||[])[1] || "";
-  if (document.activeElement!==$("wnameIn")) $("wnameIn").value = S.cfg.wname||"";
   if (document.activeElement!==$("smsIn")) $("smsIn").value = S.cfg.sms||"";
   const f8 = S.d.fuel8!=null && S.d.fuel8>=0 ? S.d.fuel8 : S.cfg.fuel8;
   $("fuelSetTxt").textContent = f8!=null && f8>=0 ? "الان: "+FS_FA[f8] : "تنظیم نشده";
@@ -1566,7 +1708,6 @@ document.querySelectorAll(".stepper[data-num]").forEach(s=>{
   const bump=dir=>setCfg(k, +clamp(+(S.cfg[k]??min)+dir*step, min, max).toFixed(dec));
   minus.onclick=()=>bump(-1); plus.onclick=()=>bump(1);
 });
-$("wnameBtn").onclick=()=>{ const v=$("wnameIn").value.trim(); if (v) { setCfg("wname", v); toast("ذخیره شد","ok"); } };
 $("smsBtn").onclick=()=>{ const v=$("smsIn").value.replace(/[^\d+]/g,""); setCfg("sms", v); toast(v ? "شماره ذخیره شد" : "پیامک خاموش شد"); };
 $("offAsk").onclick=()=>$("offConfirm").classList.add("show");
 $("offNo").onclick=()=>$("offConfirm").classList.remove("show");
@@ -1605,7 +1746,7 @@ function demoTick(dt){
     hp: Math.max(0, nm*rpm/7121), nm, gear: gear || "N",
     pitch: 4*Math.sin(m.t/9) + 0.3*Math.sin(m.t*3), roll: m.turn*m.spd/600 + 1.5*Math.sin(m.t/6),
     hdg: m.hdg, lat:m.lat, lon:m.lon, alt:1190+8*Math.sin(m.t/30), gspd:m.spd, sat:9, fix:1,
-    devPct:84, devExt:true, guardHits:0, fw:"32.23", page };
+    devPct:84, devExt:true, guardHits:0, fw:"32.46", page };
   onCarFix();
 }
 
@@ -1673,6 +1814,9 @@ function handleMsg(m){
   if (m.data){ mapData(m.data); return; }
   if (m.dtc){ S.dtc=m.dtc; renderDtc(); if (S.view==="car-diag") toast(m.dtc.length ? `${fa(m.dtc.length)} کد خطا` : "کد خطایی نیست"); return; }
   if (m.reply!=null){ replyMsg(m.reply); return; }
+  if (m.notif){ nfAdd(m.notif, true); return; }
+  if (m.nlog){ nfFromLog(m); return; }
+  if (m.navlink){ navLinkReply(m.navlink); return; }
   if ("rpm" in m || "kmh" in m){ const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
     S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix(); }
 }
@@ -1686,7 +1830,8 @@ const REPLY_FA = { "ok find":"دستگاه چشمک زد و بوق زد", "ok sc
 function replyMsg(r){
   r=String(r).trim();
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
-  if (/^ok (cfg|data|pair|key|set (?!fuel))/.test(r)) return;      // جواب‌های بی‌صدا
+  if (/^ok (cfg|data|pair|key|nlog|navlink|set (?!fuel))/.test(r)) return;
+  if (r.startsWith("err navlink")){ navLinkReply({ok:0, err:r}); return; }      // جواب‌های بی‌صدا
   if (REPLY_FA[r]){ toast(REPLY_FA[r], r.startsWith("err") ? "hot" : "ok"); if (r.startsWith("err")) addLog("warn", REPLY_FA[r]); return; }
   if (r.startsWith("ok up to date")){ toast("نسخه‌ی "+r.split(" ").pop()+" آخرین نسخه‌ست"); return; }
   if (r.startsWith("ok new version")){ toast("نسخه‌ی جدید "+r.split(" ").pop()+" آماده‌ست", "ok"); return; }
@@ -1969,7 +2114,9 @@ function render(full){
   if (dualOn()) { renderDual(); return; }
   if (v==="rpm") renderRpm();
   else if (v==="menu") renderMenu();
-  else if (v==="all"){ for (const g in ALLK) renderTiles("a-"+g); }
+  else if (v==="all") renderKv($("allList"));
+  else if (v.startsWith("sum-")) renderKv($("sumTbl"));
+  else if (v==="notifs"){ if (full) renderNotifs(); }
   else if (v==="control") renderControl();
   else if (v==="mirror") renderMirror();
   else if (v.startsWith("m-")) renderMetric();
