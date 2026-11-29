@@ -45,6 +45,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 [hidden]{display:none!important}
 
 header{display:flex;align-items:center;gap:8px;min-height:56px;padding-block:6px;border-bottom:1px solid var(--line)}
+/* آیفون: لبه‌ی بالای صفحه زیر نوار وضعیت محو می‌شه؛ هدر ۱۴px پایین‌تر */
+html.ios body{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+html.ios header{min-height:60px}
 .iconbtn{border:0;background:transparent;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--fg)}
 .iconbtn:active{background:var(--panel2)}
 .iconbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -183,6 +186,25 @@ tr.live td:first-child::after{content:" ●";color:var(--ok);font-size:10px}
 .results button{border:0;border-bottom:1px solid var(--line);background:transparent;text-align:right;padding:10px 12px;font-size:14px}
 .results button:last-child{border-bottom:0}
 
+/* logs */
+#lmap{height:min(50vh,460px);border-radius:14px;border:1px solid var(--line);z-index:0;overflow:hidden;position:relative}
+.lgbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lgday{font-size:13px;color:var(--accent);padding:12px 2px 4px;font-weight:700;border-bottom:1px solid var(--line)}
+.lgi{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:right;padding:9px 2px;min-height:52px}
+.lgi:last-child{border-bottom:0} .lgi:active{background:var(--panel2)}
+.lgi b{font-size:15px;font-weight:700} .lgi small{display:block;color:var(--dim);font-size:12px;line-height:1.5}
+.lgi .km{font:700 17px var(--f-num);text-align:left;direction:ltr} .lgi .km small{text-align:left}
+.lgi .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:0}
+.lgev{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;width:100%;background:transparent;border-inline:0;border-top:0;text-align:right}
+.lgev:last-child{border-bottom:0}
+.lgev i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:14px;background:var(--panel2)}
+.lgev i.hot{color:var(--hot)} .lgev i.warn{color:var(--warn)} .lgev i.ok{color:var(--ok)} .lgev i.info{color:var(--accent)}
+.lgev span{flex:1;min-width:0} .lgev time{color:var(--dim);font-size:12px;white-space:nowrap}
+.lgchart{width:100%;height:auto;display:block}
+.lgleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim)} .lgleg b{display:inline-block;width:12px;height:3px;border-radius:2px;margin-inline-end:5px;vertical-align:3px}
+.tmpin{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:1px 6px;font:600 11px var(--f-num);white-space:nowrap;box-shadow:0 1px 4px #0006}
+.lgsdot{width:14px;height:14px;border-radius:50%;border:3px solid #fff}
+
 /* fuel set */
 .fuelbar{display:flex;align-items:center;gap:6px;direction:ltr;touch-action:none;user-select:none}
 .fuelbar .seg8{flex:1;height:64px;border-radius:8px;background:color-mix(in srgb,var(--dim) 22%,var(--bg));border:0;padding:0}
@@ -319,6 +341,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 </style>
 </head>
 <body>
+<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios")</script>
 
 <header class="gut">
   <button id="backBtn" class="iconbtn" aria-label="برگشت" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -326,7 +349,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   <h1 id="title" hidden></h1>
   <button id="status" class="pill demo" aria-label="وضعیت اتصال">نمایشی</button>
   <button id="bellBtn" class="iconbtn bell" data-go="notifs" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden>0</b></button>
-  <button id="menuBtn" class="iconbtn" data-go="settings" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+  <button id="menuBtn" class="iconbtn" data-go="settings" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </header>
 <div id="chips" class="gut" hidden></div>
 
@@ -407,6 +430,32 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   <section id="v-notifs">
     <div class="row between"><p class="note" id="nfNote" style="margin:0">اعلان‌هایی که روی صفحه‌ی آی‌باکس اومده.</p><button class="btn" id="nfRefresh">تازه کن</button></div>
     <div class="card"><ul class="nlist" id="nfList"></ul></div>
+  </section>
+
+  <!-- ===== لاگ‌ها: سفرها روی نقشه، رویدادها، قدرت (از تاریخچه‌ی دستگاه) ===== -->
+  <section id="v-logs">
+    <div class="card lgbar"><div class="note" id="lgSync" style="flex:1;min-width:0">—</div><button class="btn" id="lgSyncBtn">همگام‌سازی</button></div>
+    <div class="lgbar" data-lgs="logs logs-map logs-ev">
+      <div class="seg" id="lgRange" role="group" aria-label="بازه‌ی زمانی">
+        <button data-r="1">امروز</button><button data-r="7">۷ روز</button><button data-r="30">۳۰ روز</button><button data-r="0">همه</button></div>
+      <span class="note" id="lgSum"></span>
+    </div>
+    <div data-lgs="logs-map logs-trip"><div id="lmap"></div></div>
+    <div class="card" data-lgs="logs-trip" id="lgTripCard"></div>
+    <div class="card" data-lgs="logs-trip"><h3>سرعت و دور موتور در طول سفر</h3><svg class="lgchart" id="lgTripChart" viewBox="0 0 320 130" direction="ltr" aria-label="نمودار سفر"></svg>
+      <div class="lgleg"><span><b style="background:var(--accent)"></b>سرعت</span><span><b style="background:#ffb96b"></b>دور موتور</span><span><b style="background:#ff8eb5"></b>بیشترین قدرت</span></div></div>
+    <div class="card" data-lgs="logs" id="lgTrips"></div>
+    <div class="card" data-lgs="logs-map" id="lgMapList"></div>
+    <div class="card" data-lgs="logs-ev" id="lgEv"></div>
+    <div class="card" data-lgs="logs-pwr">
+      <div class="row between"><h3 style="margin:0">قدرت و گشتاور (لحظه‌های آخر)</h3>
+        <div class="seg" id="pwSeg"><button data-s="60" aria-pressed="true">۱ دقیقه</button><button data-s="180">۳ دقیقه</button><button data-s="300">۵ دقیقه</button></div></div>
+      <svg class="lgchart" id="pwChart" viewBox="0 0 320 150" direction="ltr" aria-label="نمودار قدرت" style="margin-top:8px"></svg>
+      <div class="lgleg"><span><b style="background:#ff8eb5"></b>قدرت (اسب)</span><span><b style="background:#ffe27b"></b>گشتاور (نیوتن‌متر)</span><span><b style="background:#ffb96b"></b>دور موتور</span></div>
+      <p class="note" id="pwNote" style="margin-top:6px">دستگاه ۵ دقیقه‌ی آخر رو نگه می‌داره.</p>
+    </div>
+    <div class="card tbl" data-lgs="logs-pwr"><h3>شتاب‌ها و رکوردهای ذخیره‌شده</h3><table>
+      <thead><tr><th>زمان</th><th>۰ تا ۱۰۰</th><th>۴۰۲ متر</th><th>بیشترین سرعت</th></tr></thead><tbody id="lgRuns"></tbody></table></div>
   </section>
 
   <!-- ===== همه‌ی اطلاعات ===== -->
@@ -753,7 +802,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     <div class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.7</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.8</span></div></div>
     </div>
   </section>
 </main>
@@ -868,7 +917,7 @@ const IC = {
   comp:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 4-4 2 2-4z"/>',
   tilt:'<path d="M3 18L21 8"/><path d="M3 18h18"/><path d="M15 18a6 6 0 0 0-1-3"/>',
   remote:'<path d="M5 12a10 10 0 0 1 14 0"/><path d="M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="18" r="1.3"/>',
-  set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
 };
 /* ===== پوشه‌ها: همون ترتیب و رنگ منوی دستگاه (v32.23) ===== */
 const FOLD = [
@@ -885,6 +934,8 @@ const FOLD = [
     items:[["مسیر","map"],["قطب‌نما","car-comp"],["شیب‌سنج","car-tilt"]]},
   {id:"trip", n:"سفر و بنزین", c:"#7bf3ce", ic:"fuel", k:"range", s:"مصرف، بنزین باک، سفرها",
     items:[["خلاصه","sum-trip"],["سوخت","car-fuel"],["مصرف لحظه‌ای","m-lph"],["میانگین مصرف","m-avg"],["سطح بنزین","m-fuel"],["تنظیم بنزین","fuelset"],["برد باک","m-range"],["سفرها","car-trips"]]},
+  {id:"log", n:"لاگ‌ها", c:"#b9a3ff", ic:"trips", s:"ماشین کجا رفته، کی؛ هشدارها، قدرت",
+    items:[["سفرها","logs"],["روی نقشه","logs-map"],["رویدادها","logs-ev"],["قدرت و شتاب","logs-pwr"]]},
   {id:"set", n:"تنظیمات", c:"#8ed2ff", ic:"set", s:"اتصال، نمایش، صدا، ماشین، دستگاه",
     items:[["تنظیمات","settings"],["اعلان‌ها","notifs"],["ماشین از دور","remote"],["وصل با کد","paircode"]]},
 ];
@@ -947,7 +998,8 @@ function dvText(k){
 /* ===== routing: پشته‌ی صفحه‌ها، دکمه‌ی برگشت، کشیدن به راست ===== */
 const VIEWS = { rpm:"داشبورد", menu:"منو", all:"همه‌ی اطلاعات", notifs:"اعلان‌ها", overview:"خلاصه‌ی موتور", control:"کنترل دستگاه", mirror:"آینه‌ی صفحه‌ی دستگاه", fuelset:"تنظیم بنزین باک",
   map:"نقشه و مسیریابی", "car-engine":"موتور", "car-fuel":"سوخت", "car-trips":"سفرها", "car-elec":"برق", "car-perf":"عملکرد",
-  "car-diag":"عیب‌یابی", "car-tilt":"شیب‌سنج", "car-comp":"قطب‌نما", remote:"ماشین از دور", settings:"تنظیمات", paircode:"وصل شدن با کد" };
+  "car-diag":"عیب‌یابی", "car-tilt":"شیب‌سنج", "car-comp":"قطب‌نما", remote:"ماشین از دور", settings:"تنظیمات", paircode:"وصل شدن با کد",
+  logs:"سفرها", "logs-map":"رفت‌وآمد روی نقشه", "logs-ev":"رویدادها", "logs-pwr":"قدرت و شتاب", "logs-trip":"جزئیات سفر" };
 const TABS = ["rpm","overview","control","map"];
 const viewOk = v => !!VIEWS[v] || (v.startsWith("m-") && !!T[v.slice(2)]) || (v.startsWith("sum-") && !!SUMK[v.slice(4)]);
 const viewTitle = v => v.startsWith("m-") ? T[v.slice(2)][0] : v.startsWith("sum-") ? "خلاصه‌ی " + (FOLD.find(f=>f.id===v.slice(4))||{n:""}).n : VIEWS[v];
@@ -961,7 +1013,7 @@ function go(v, how="push"){
   if (how==="push" && S.view){ S.depth++; history.pushState({d:S.depth}, "", "#"+v); }
   else history.replaceState({d:S.depth}, "", "#"+v);
   S.view=v;
-  const sec = v.startsWith("m-") ? "metric" : v.startsWith("sum-") ? "sum" : v;
+  const sec = v.startsWith("m-") ? "metric" : v.startsWith("sum-") ? "sum" : v.startsWith("logs") ? "logs" : v;
   document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active", s.id==="v-"+sec));
   const tab=tabOf(v);
   document.querySelectorAll("nav.tabs button[data-go]").forEach(b=>{ if (b.dataset.go===tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
@@ -977,6 +1029,7 @@ function go(v, how="push"){
   if (v==="fuelset") fsInit();
   if (v==="paircode") pcReset();
   if (v==="notifs") nfOpen();
+  if (sec==="logs") lgOpen(v);
   $("main").scrollTop=0;
   render(true);
   if (pg!=null) setTimeout(()=>pagerTo(pg, false), 0);
@@ -1673,6 +1726,286 @@ document.addEventListener("click", e=>{
   if (b.classList.contains("cmd")) addLog("info", b.querySelector("b").textContent);
 });
 
+
+/* ===== لاگ‌ها: تاریخچه‌ی دستگاه (سفر، مسیر، هشدار، کد خطا، ناک، شتاب) روی گوشی ذخیره می‌شه ===== */
+const HDB = { db:null, mem:[],
+  open(){ if (this.db || !window.indexedDB) return Promise.resolve(this.db);
+    return new Promise(ok=>{ try{ const r=indexedDB.open("ibox",1);
+      r.onupgradeneeded=()=>r.result.createObjectStore("hist",{keyPath:"s"});
+      r.onsuccess=()=>{ this.db=r.result; ok(this.db); }; r.onerror=()=>ok(null); }catch(e){ ok(null); } }); },
+  async put(recs){ const db=await this.open(); if (!db){ this.mem.push(...recs); return; }
+    await new Promise(ok=>{ const tx=db.transaction("hist","readwrite"), st=tx.objectStore("hist"); recs.forEach(r=>st.put(r)); tx.oncomplete=ok; tx.onerror=ok; tx.onabort=ok; }); },
+  async all(){ const db=await this.open(); if (!db) return this.mem.slice();
+    return new Promise(ok=>{ const r=db.transaction("hist").objectStore("hist").getAll(); r.onsuccess=()=>ok(r.result||[]); r.onerror=()=>ok([]); }); },
+  async clear(){ const db=await this.open(); this.mem=[]; if (!db) return;
+    await new Promise(ok=>{ const tx=db.transaction("hist","readwrite"); tx.objectStore("hist").clear(); tx.oncomplete=ok; tx.onerror=ok; }); },
+};
+const HS = { last: store.get("histLast")||0, busy:false, pend:[], want:0, got:0, timer:null, clockAt:0, at: store.get("histAt")||0, model:null, runs:[] };
+function onLinkUp(){
+  HS.clockAt=Date.now(); send("clock "+Math.floor(Date.now()/1000), true);   // ساعت دستگاه = ساعت گوشی (زمان سفرها درست ثبت بشه)
+  setTimeout(histSyncStart, 2500);
+}
+function histSyncStart(){
+  if (!isLive() || HS.busy) return;
+  HS.busy=true; HS.got=0; lgSyncTxt();
+  send("histinfo", true);
+  clearTimeout(HS.timer); HS.timer=setTimeout(histReq, 900);
+}
+function histReq(){
+  clearTimeout(HS.timer);
+  if (!isLive()){ histDone(); return; }
+  send(`hist ${HS.last} 6`, true);
+  HS.timer=setTimeout(histDone, 9000);                      // جوابی نیومد
+}
+async function histFlush(){
+  if (!HS.pend.length) return;
+  const recs=HS.pend.splice(0); await HDB.put(recs);
+  store.set("histLast", HS.last); HS.model=null;
+}
+function histGot(r){
+  if (!r || typeof r.s!=="number") return;
+  HS.pend.push(r); HS.got++;
+  if (r.s>HS.last) HS.last=r.s;
+  if (HS.pend.length>=30) histFlush();
+}
+async function histInfo(i){
+  if (typeof i.last==="number" && i.last < HS.last){             // حافظه‌ی دستگاه پاک شده: از اول
+    HS.last=0; HS.pend=[]; await HDB.clear(); store.set("histLast",0); HS.model=null; }
+}
+function histReply(r){                                          // ok hist <تعداد> <آخرین> <بیشتر؟>
+  const [, , n, last, more] = r.split(" "); clearTimeout(HS.timer);
+  HS.want = +last||HS.last;
+  const t0=Date.now();
+  const next = ()=>{                                            // رکوردهای همین دسته بعد از جواب می‌رسن؛ صبر تا برسن
+    if (HS.last>=HS.want || Date.now()-t0>3000){ if (more==="1") { lgSyncTxt(); histReq(); } else histDone(); }
+    else HS.timer=setTimeout(next, 150);
+  };
+  next();
+}
+async function histDone(){
+  clearTimeout(HS.timer); await histFlush();
+  if (HS.busy && HS.got){ HS.at=Date.now(); store.set("histAt", HS.at); }
+  else if (HS.busy){ HS.at=Date.now(); store.set("histAt", HS.at); }
+  const got=HS.got; HS.busy=false; lgSyncTxt();
+  if (got && S.view.startsWith("logs")) lgRender();
+  if (got>2) addLog("ok", `${fa(got)} رکورد تازه از دستگاه (سفرها و رویدادها)`);
+}
+function lgSyncTxt(){
+  const el=$("lgSync"); if (!el) return;
+  el.textContent = HS.busy ? `در حال گرفتن از دستگاه… ${HS.got?fa(HS.got)+" رکورد":""}` :
+    S.mode==="demo" ? "نمایشی: سفرهای ساختگی. به دستگاه وصل شو تا سفرهای واقعی بیان." :
+    HS.at ? `آخرین همگام‌سازی: ${ago(HS.at)} · هر بار وصل بشی خودش می‌گیره` : "هر بار به دستگاه وصل بشی، سفرها و رویدادها خودشون میان.";
+  $("lgSyncBtn").disabled = HS.busy;
+}
+$("lgSyncBtn").onclick=()=>{ if (!isLive()){ toast(S.mode==="demo"?"نمایشی: به دستگاه وصل نیستیم":"به دستگاه وصل نیستیم"); return; } histSyncStart(); };
+
+// ساختن سفرها از رکوردها (قالب جدید tstart/trk/trip و قالب قدیمی trip+trk)
+const TRIP_C = ["#4adaff","#ff8eb5","#7bf3ce","#ffb96b","#b9a3ff","#ffe27b","#5af6bd","#ff8a7b"];
+function histModel(recs){
+  recs = recs.slice().sort((a,b)=>a.s-b.s);
+  const trips=new Map(), ev=[];
+  const get = id => { let t=trips.get(id); if (!t){ t={id, segs:[], start:0, end:null, t0:0}; trips.set(id,t); } return t; };
+  for (const r of recs){
+    if (r.k==="tstart"){ const t=get(r.s); t.start=r.start||r.t; t.t0=r.t; t.odo=r.odo; t.src=r.src; t.a=r.lat!=null?[r.lat,r.lon]:null; }
+    else if (r.k==="trk"){ const t=get(r.trip); t.segs.push(r); }
+    else if (r.k==="trip"){ if (r.trip){ const t=get(r.trip); t.end=r; if (!t.start) t.start=r.start; }
+                            else { const t=get(r.s); t.end=r; t.start=r.start; t.old=true; } }
+    else if (["alert","dtc","knock","run"].includes(r.k)) ev.push(r);
+  }
+  const out=[];
+  for (const t of trips.values()){
+    t.segs.sort((a,b)=>a.p-b.p);
+    const pts=[]; t.segs.forEach(sg=>{ const g=sg.g||[]; for (let i=0;i+1<g.length;i+=2) pts.push([g[i]/1e5, g[i+1]/1e5, sg.t||0]); });
+    t.pts=pts;
+    const ls=t.segs[t.segs.length-1], e=t.end;
+    t.dist = e ? e.dist : ls ? ls.dist : 0;
+    t.sec  = e ? e.sec  : ls ? ls.sec  : 0;
+    t.fuel = e ? e.fuel : ls ? ls.fuel : 0;
+    t.vmax = e ? e.vmax : Math.max(0, ...t.segs.map(s=>s.vmax||0));
+    t.rpmMax = e?.rpmMax ?? Math.max(0, ...t.segs.map(s=>s.rpmMax||0));
+    t.hpMax  = e?.hpMax  ?? Math.max(0, ...t.segs.map(s=>s.hpMax||0));
+    t.coolMax= e?.coolMax ?? Math.max(-99, ...t.segs.map(s=>s.cool??-99));
+    t.battMin= e?.battMin ?? Math.min(99, ...t.segs.map(s=>s.batt??99));
+    if (!t.start && t.end?.t && t.sec) t.start = t.end.t - t.sec;
+    if (!t.start && ls?.t && ls.sec) t.start = ls.t - ls.sec;
+    t.stop = e?.t || (t.start && t.sec ? t.start + t.sec : ls?.t || 0);
+    t.cut = !e;                                               // برق یهو رفت (سوئیچ): خلاصه‌ی آخر نیومد
+    t.odo0 = t.odo ?? (e ? e.odo - t.dist : null);
+    if ((e?.short || (t.dist<0.2 && t.sec<120)) && pts.length<3) continue;
+    out.push(t);
+  }
+  out.sort((a,b)=>(b.start||b.id) - (a.start||a.id) || b.id-a.id);
+  out.forEach((t,i)=>t.c=TRIP_C[i%TRIP_C.length]);
+  ev.sort((a,b)=>b.s-a.s);
+  return { trips:out, ev };
+}
+async function lgData(){
+  if (S.mode==="demo"){ if (!HS.demo) HS.demo=histModel(demoHist()); return HS.demo; }
+  if (!HS.model) HS.model = histModel(await HDB.all());
+  return HS.model;
+}
+// نمایشی: سه روز رفت‌وآمد توی تهران
+function demoHist(){
+  const recs=[]; let s=1; const now=Math.floor(Date.now()/1000), day=86400;
+  const path=(la,lo,n,dla,dlo)=>{ const g=[]; for (let i=0;i<n;i++){ la+=dla+Math.sin(i/3)*0.0004; lo+=dlo+Math.cos(i/4)*0.0005; g.push(Math.round(la*1e5), Math.round(lo*1e5)); } return g; };
+  const trip=(t0, la, lo, dla, dlo, mins)=>{
+    const id=s; recs.push({s:s++, k:"tstart", t:t0, start:t0, src:"ecu", lat:la, lon:lo, odo:12000});
+    let dist=0;
+    for (let p=0;p<mins;p++){ const g=path(la,lo,12,dla,dlo); la=g[22]/1e5; lo=g[23]/1e5; dist+=0.6+Math.random()*0.5;
+      recs.push({s:s++, k:"trk", t:t0+(p+1)*60, trip:id, p, dist:+dist.toFixed(2), sec:(p+1)*60, fuel:+(dist*0.08).toFixed(2), kmh:30+Math.round(Math.random()*40), vmax:60+Math.round(Math.random()*40),
+        rpm:1800+Math.round(Math.random()*900), rpmMax:3200+Math.round(Math.random()*1800), hpMax:40+Math.round(Math.random()*60), cool:88+Math.round(Math.random()*6), batt:13.9, g}); }
+    recs.push({s:s++, k:"trip", t:t0+mins*60+30, trip:id, start:t0, dist:+dist.toFixed(2), sec:mins*60+30, fuel:+(dist*0.08).toFixed(2), vmax:96, vavg:38, rpmMax:4900, hpMax:97, coolMax:95, battMin:13.6, odo:12000+dist});
+  };
+  trip(now-2*day-9*3600, 35.700, 51.340, 0.0006, 0.0011, 18);
+  trip(now-2*day-3*3600, 35.745, 51.420, -0.0007, -0.0012, 22);
+  trip(now-day-8*3600, 35.760, 51.300, -0.0004, 0.0014, 25);
+  recs.push({s:s++, k:"alert", t:now-day-7.7*3600, id:12, lvl:2, en:"Coolant hot", fa:"دمای آب بالاست", ff:{rpm:3100, kmh:72, cool:109, lat:35.752, lon:51.33}});
+  trip(now-5*3600, 35.715, 51.410, 0.0009, 0.0002, 14);
+  recs.push({s:s++, k:"knock", t:now-4.8*3600, cyl:3, drop:2.5, ff:{rpm:2400, kmh:55, lat:35.72, lon:51.411}});
+  recs.push({s:s++, k:"dtc", t:now-4.7*3600, code:"P0171", st:1, ff:{rpm:900, kmh:0}});
+  recs.push({s:s++, k:"run", t:now-4.5*3600, v0:0, vmax:118, t100:10.8, qm:17.4, qmV:128});
+  trip(now-1.5*3600, 35.729, 51.414, -0.0003, 0.0012, 11);
+  return recs;
+}
+const dDay = t => t ? new Date(t*1000).toLocaleDateString("fa-IR",{weekday:"long", day:"numeric", month:"long"}) : "تاریخ نامعلوم";
+const dTime = t => t ? new Date(t*1000).toLocaleTimeString("fa-IR",{hour:"2-digit", minute:"2-digit"}) : "--:--";
+const dDur = s => s>=3600 ? `${fa(Math.floor(s/3600))} ساعت و ${fa(Math.round(s%3600/60))} دقیقه` : `${fa(Math.max(1,Math.round(s/60)))} دقیقه`;
+let LG = { range: store.get("lgRange") ?? 7, trip:null };
+function lgInRange(t){ if (!LG.range) return true; const ts=t.start||t.t||0; if (!ts) return LG.range===0; return Date.now()/1000 - ts < LG.range*86400; }
+document.querySelectorAll("#lgRange button").forEach(b=>b.onclick=()=>{ LG.range=+b.dataset.r; store.set("lgRange", LG.range); lgRender(); });
+function lgOpen(v){
+  document.querySelectorAll("[data-lgs]").forEach(el=>el.hidden = !el.dataset.lgs.split(" ").includes(v));
+  lgSyncTxt();
+  if (v==="logs-map" || v==="logs-trip") lgMapInit();
+  if (v==="logs-pwr" && isLive()){ send("pwrlog "+(PW.sec||60), true); send("runs 8", true); }
+  if (isLive() && !HS.busy && Date.now()-HS.at > 60000) histSyncStart();
+  lgRender();
+}
+async function lgRender(){
+  const v=S.view; if (!v.startsWith("logs")) return;
+  document.querySelectorAll("#lgRange button").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.r===LG.range));
+  const M = await lgData();
+  const trips = M.trips.filter(lgInRange);
+  const km = trips.reduce((a,t)=>a+(t.dist||0),0), sec=trips.reduce((a,t)=>a+(t.sec||0),0);
+  $("lgSum").textContent = trips.length ? `${fa(trips.length)} سفر · ${fa(km.toFixed(km<100?1:0))} کیلومتر · ${dDur(sec)}` : "";
+  if (v==="logs") lgTripsList(trips);
+  else if (v==="logs-map") lgMapAll(trips, M.ev.filter(lgInRange));
+  else if (v==="logs-ev") lgEvents(M.ev.filter(lgInRange));
+  else if (v==="logs-trip") lgTrip(M.trips.find(t=>t.id===LG.trip));
+  else if (v==="logs-pwr") lgRuns(M.ev.filter(e=>e.k==="run"));
+}
+function tripRow(t){
+  const avg = t.sec>30 ? t.dist/(t.sec/3600) : 0;
+  return `<button class="lgi" data-trip="${t.id}"><div><b><span class="dotc" style="background:${t.c}"></span>${dTime(t.start)} تا ${t.stop?dTime(t.stop):"…"}</b>
+    <small>${dDur(t.sec||0)} · میانگین ${fa(avg.toFixed(0))} · بیشترین ${fa(t.vmax||0)} کیلومتر بر ساعت${t.fuel>0.05?` · ${fa(t.fuel.toFixed(1))} لیتر`:""}${t.cut?" · برق قطع شد":""}</small></div>
+    <div class="km">${fa((t.dist||0).toFixed(1))}<small>کیلومتر</small></div></button>`;
+}
+function byDay(list, row){
+  let out="", day=null;
+  for (const t of list){ const d=dDay(t.start||t.t); if (d!==day){ out+=`<div class="lgday">${d}</div>`; day=d; } out+=row(t); }
+  return out;
+}
+function lgTripsList(trips){
+  $("lgTrips").innerHTML = trips.length ? byDay(trips, tripRow) :
+    `<p class="note">${HS.busy?"در حال گرفتن سفرها از دستگاه…":"سفری توی این بازه نیست. سفرها از نسخه‌ی ۳۳٫۴ دستگاه هر دقیقه ذخیره می‌شن (حتی با قطع برق سوئیچ)."}</p>`;
+}
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-trip]"); if (!b) return; e.preventDefault(); LG.trip=+b.dataset.trip; go("logs-trip"); });
+
+let lmap=null, lgLayer=null;
+function lgMapInit(){
+  if (lmap){ setTimeout(()=>lmap.invalidateSize(),60); return; }
+  if (!window.L){ $("lmap").textContent="نقشه بارگذاری نشد (اینترنت؟)"; return; }
+  lmap = L.map("lmap").setView(S.last ? [S.last.lat,S.last.lon] : [35.7, 51.39], 12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19, attribution:"© OpenStreetMap"}).addTo(lmap);
+  lgLayer = L.layerGroup().addTo(lmap);
+  setTimeout(()=>lmap.invalidateSize(),60);
+}
+const tmIcon = txt => L.divIcon({className:"", html:`<div class="tmpin">${txt}</div>`, iconSize:null, iconAnchor:[18,-6]});
+const dotIcon = c => L.divIcon({className:"", html:`<div class="lgsdot" style="background:${c}"></div>`, iconSize:[14,14]});
+function lgFit(b){ if (b.length) lmap.fitBounds(L.latLngBounds(b).pad(0.12), {animate:false, maxZoom:16}); }
+function lgMapAll(trips, ev){
+  if (!lmap) return; lgLayer.clearLayers(); const all=[];
+  for (const t of trips){
+    if (t.pts.length<2) continue;
+    const ll=t.pts.map(p=>[p[0],p[1]]); all.push(...ll);
+    const tip=`${dDay(t.start)}<br>${dTime(t.start)} تا ${dTime(t.stop)} · ${fa((t.dist||0).toFixed(1))} کیلومتر`;
+    L.polyline(ll,{color:t.c, weight:5, opacity:.85}).bindPopup(tip+`<br><button class="btn" style="margin-top:6px;padding:4px 10px" data-trip="${t.id}">جزئیات سفر</button>`).addTo(lgLayer);
+    L.marker(ll[0],{icon:dotIcon(t.c)}).bindPopup("شروع: "+tip).addTo(lgLayer);
+    L.marker(ll[ll.length-1],{icon:tmIcon(dTime(t.stop))}).bindPopup("پایان: "+tip).addTo(lgLayer);
+  }
+  for (const e of ev){ const f=e.ff||{}; if (f.lat==null) continue;
+    L.circleMarker([f.lat,f.lon],{radius:7, color:"#fff", weight:2, fillColor:EVK[e.k]?.c||"#ff8a7b", fillOpacity:1}).bindPopup(`${evText(e)}<br>${dDay(e.t)} ${dTime(e.t)}`).addTo(lgLayer); }
+  lgFit(all);
+  $("lgMapList").innerHTML = trips.length ? byDay(trips, tripRow) : `<p class="note">مسیری توی این بازه نیست.</p>`;
+}
+function lgTrip(t){
+  if (!t){ $("lgTripCard").innerHTML=`<p class="note">این سفر پیدا نشد.</p>`; return; }
+  $("title").textContent = `سفر ${dDay(t.start)}`;
+  if (lmap){ lgLayer.clearLayers(); const ll=t.pts.map(p=>[p[0],p[1]]);
+    if (ll.length>1){ L.polyline(ll,{color:t.c, weight:6, opacity:.9}).addTo(lgLayer);
+      L.marker(ll[0],{icon:tmIcon("شروع "+dTime(t.start))}).addTo(lgLayer);
+      L.marker(ll[ll.length-1],{icon:tmIcon("پایان "+dTime(t.stop))}).addTo(lgLayer);
+      // هر ۱۰ دقیقه یه برچسب ساعت روی مسیر: «این ساعت اینجا بود»
+      let lastT=t.start||0;
+      t.segs.forEach(sg=>{ if (!sg.t || !sg.g?.length || sg.t-lastT<600) return; lastT=sg.t;
+        L.marker([sg.g[sg.g.length-2]/1e5, sg.g[sg.g.length-1]/1e5],{icon:tmIcon(dTime(sg.t))}).addTo(lgLayer); });
+      lgFit(ll); }
+    else if (t.a) lmap.setView(t.a, 15); }
+  const avg = t.sec>30 ? t.dist/(t.sec/3600) : 0;
+  const rows = [["شروع", `${dDay(t.start)} · ${dTime(t.start)}`], ["پایان", t.stop?dTime(t.stop)+(t.cut?" (برق قطع شد)":""):"--"], ["مسافت", fa((t.dist||0).toFixed(2))+" کیلومتر"],
+    ["مدت", dDur(t.sec||0)], ["میانگین سرعت", fa(avg.toFixed(0))+" کیلومتر بر ساعت"], ["بیشترین سرعت", fa(t.vmax||0)+" کیلومتر بر ساعت"],
+    t.fuel>0.02 && ["سوخت", fa(t.fuel.toFixed(2))+" لیتر"+(t.dist>1?` (${fa((t.fuel/t.dist*100).toFixed(1))} در ۱۰۰)`:"")],
+    t.rpmMax>0 && ["بیشترین دور موتور", fa(Math.round(t.rpmMax))], t.hpMax>0 && ["بیشترین قدرت", fa(Math.round(t.hpMax))+" اسب"],
+    t.coolMax>-99 && ["بیشترین دمای آب", fa(Math.round(t.coolMax))+"°"], t.battMin<99 && ["کمترین ولتاژ باتری", fa(t.battMin.toFixed(1))+" ولت"],
+    t.odo0!=null && ["کیلومتر ماشین", fa(Math.round(t.odo0))]].filter(Boolean);
+  $("lgTripCard").innerHTML = `<table class="kv">${rows.map(([n,v])=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal">${v}</td></tr>`).join("")}</table>`;
+  lineChart($("lgTripChart"), t.segs.map(s=>s.t||0), [{v:t.segs.map(s=>s.kmh), c:"#4adaff"}, {v:t.segs.map(s=>s.rpm), c:"#ffb96b"}, {v:t.segs.map(s=>s.hpMax), c:"#ff8eb5", dash:true}]);
+}
+// نمودار چندخطی ساده؛ هر خط مقیاس خودش (عدد بیشترین کنارش)
+function lineChart(svg, xs, series){
+  const W=320, H=svg.viewBox.baseVal.height||130, pad=16, n=Math.max(...series.map(s=>s.v.length));
+  if (n<2){ svg.innerHTML=`<text x="160" y="${H/2}" text-anchor="middle" fill="var(--dim)" font-size="12">داده‌ی کافی نیست</text>`; return; }
+  let out=`<line x1="0" y1="${H-pad}" x2="${W}" y2="${H-pad}" stroke="var(--line)"/>`;
+  series.forEach((s,k)=>{ const vals=s.v.map(x=>x==null?null:+x); const mx=Math.max(1,...vals.filter(x=>x!=null));
+    const p=vals.map((x,i)=>x==null?null:`${(i/(n-1)*W).toFixed(1)},${(H-pad-(x/mx)*(H-pad-14)).toFixed(1)}`).filter(Boolean).join(" ");
+    out+=`<polyline points="${p}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="4 3"':""} stroke-linejoin="round"/>`;
+    out+=`<text x="${W-2}" y="${11+k*12}" text-anchor="end" fill="${s.c}" font-size="10" font-family="Oxanium">${Math.round(mx)}</text>`; });
+  if (xs && xs[0]) out+=`<text x="2" y="${H-3}" fill="var(--dim)" font-size="10">${dTime(xs[0])}</text><text x="${W-2}" y="${H-3}" text-anchor="end" fill="var(--dim)" font-size="10">${dTime(xs[xs.length-1])}</text>`;
+  svg.innerHTML=out;
+}
+const EVK = { alert:{i:"!", c:"#ff8a7b"}, dtc:{i:"⚙", c:"#ffb96b"}, knock:{i:"✶", c:"#ff8eb5"}, run:{i:"⏱", c:"#7bf3ce"} };
+function evText(e){
+  if (e.k==="alert") return esc(e.fa||e.en||"هشدار");
+  if (e.k==="dtc") return `کد خطا <b class="num">${esc(e.code||"")}</b>`;
+  if (e.k==="knock") return `ناک${e.cyl?` سیلندر ${fa(e.cyl)}`:""}${e.drop?` · آوانس ${fa(e.drop)}° کم شد`:""}`;
+  if (e.k==="run") return `شتاب${e.t100?` · ۰ تا ۱۰۰: ${fa(e.t100.toFixed(1))} ثانیه`:""}${e.qm?` · ۴۰۲ متر: ${fa(e.qm.toFixed(1))}`:""}`;
+  return esc(e.k);
+}
+function lgEvents(ev){
+  $("lgEv").innerHTML = ev.length ? byDay(ev, e=>{ const f=e.ff||{}, lv=e.k==="alert"?(e.lvl>=3?"hot":"warn"):e.k==="run"?"ok":"warn";
+    const ctx=[f.rpm>0&&`${fa(f.rpm)} دور`, f.kmh!=null&&`${fa(f.kmh)} کیلومتر`, f.cool!=null&&`آب ${fa(Math.round(f.cool))}°`, f.batt!=null&&`باتری ${fa(f.batt)}`].filter(Boolean).join(" · ");
+    return `<div class="lgev"><i class="${lv}">${EVK[e.k]?.i||"•"}</i><span>${evText(e)}${ctx?`<small style="display:block;color:var(--dim);font-size:12px">${ctx}</small>`:""}</span><time>${dTime(e.t)}</time></div>`; })
+    : `<p class="note">رویدادی توی این بازه نیست. هشدارها، کدهای خطا، ناک و شتاب‌ها اینجا با زمان و وضعیت موتور میان.</p>`;
+}
+const PW = { sec: 60 };
+document.querySelectorAll("#pwSeg button").forEach(b=>b.onclick=()=>{ PW.sec=+b.dataset.s;
+  document.querySelectorAll("#pwSeg button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  if (isLive()) send("pwrlog "+PW.sec, true); else pwRender(demoPwr(PW.sec)); });
+function demoPwr(sec){ const n=sec*5, hp=[], tq=[], rpm=[]; for (let i=0;i<n;i++){ const r=1500+Math.abs(Math.sin(i/90))*4200; rpm.push(Math.round(r)); hp.push(+(r/6000*95*(0.6+0.4*Math.sin(i/40)**2)).toFixed(1)); tq.push(+(hp[i]*7121/Math.max(r,800)).toFixed(1)); } return {dt:0.2, hp, tq, rpm}; }
+function pwRender(p){
+  if (!p || !p.hp) return;
+  lineChart($("pwChart"), null, [{v:p.hp, c:"#ff8eb5"}, {v:p.tq, c:"#ffe27b"}, {v:p.rpm, c:"#ffb96b", dash:true}]);
+  const mx=Math.max(0,...p.hp);
+  $("pwNote").textContent = p.hp.length ? `${fa(Math.round(p.hp.length*p.dt))} ثانیه‌ی آخر · بیشترین قدرت ${fa(Math.round(mx))} اسب` : "هنوز داده‌ای نیست (موتور روشن نبوده).";
+}
+function runGot(r){ HS.runs = HS.runs.filter(x=>x.t!==r.t || x.km!==r.km).concat([r]); if (S.view==="logs-pwr") lgRender(); }
+function lgRuns(evRuns){
+  const rs = HS.runs.length ? HS.runs.map(r=>({t:r.t, t100:r.sp?.["100"], qm:r.qm, vmax:r.vmax})) : evRuns;
+  if (!isLive() && S.mode==="demo" && !$("pwChart").innerHTML) pwRender(demoPwr(PW.sec));
+  $("lgRuns").innerHTML = rs.length ? rs.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(r=>`<tr><td>${r.t?dDay(r.t)+" "+dTime(r.t):"--"}</td><td class="num">${r.t100?fa((+r.t100).toFixed(1)):"--"}</td><td class="num">${r.qm?fa((+r.qm).toFixed(1)):"--"}</td><td class="num">${fa(r.vmax||"--")}</td></tr>`).join("")
+    : `<tr><td colspan="4" class="note">هنوز شتابی ثبت نشده.</td></tr>`;
+}
+
 /* ===== settings ===== */
 const THEMES=[["DARK","تیره","#000000","#ffa500"],["LIGHT","روشن","#ffffff","#0070b8"],["ORANGE","نارنجی","#000000","#ffa500"],
   ["GREEN","سبز","#000000","#00ff00"],["BLUE","آبی","#000000","#38e1ff"],["RED","قرمز","#000000","#ff2020"],["EYEBOX","پاستیلی آی‌باکس","#0a0c12","#9ad8f8"],["B & W","سیاه‌سفید","#000000","#ffffff"]];
@@ -1817,6 +2150,10 @@ function handleMsg(m){
   if (m.notif){ nfAdd(m.notif, true); return; }
   if (m.nlog){ nfFromLog(m); return; }
   if (m.navlink){ navLinkReply(m.navlink); return; }
+  if (m.hist){ histGot(m.hist); return; }
+  if (m.histinfo){ histInfo(m.histinfo); return; }
+  if (m.pwrlog){ pwRender(m.pwrlog); return; }
+  if (m.run){ runGot(m.run); return; }
   if ("rpm" in m || "kmh" in m){ const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
     S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix(); }
 }
@@ -1830,7 +2167,9 @@ const REPLY_FA = { "ok find":"دستگاه چشمک زد و بوق زد", "ok sc
 function replyMsg(r){
   r=String(r).trim();
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
-  if (/^ok (cfg|data|pair|key|nlog|navlink|set (?!fuel))/.test(r)) return;
+  if (r.startsWith("ok hist ")){ histReply(r); return; }
+  if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
+  if (/^ok (cfg|data|pair|key|nlog|navlink|histinfo|pwrlog|runs|set (?!fuel))/.test(r)) return;
   if (r.startsWith("err navlink")){ navLinkReply({ok:0, err:r}); return; }      // جواب‌های بی‌صدا
   if (REPLY_FA[r]){ toast(REPLY_FA[r], r.startsWith("err") ? "hot" : "ok"); if (r.startsWith("err")) addLog("warn", REPLY_FA[r]); return; }
   if (r.startsWith("ok up to date")){ toast("نسخه‌ی "+r.split(" ").pop()+" آخرین نسخه‌ست"); return; }
@@ -1891,6 +2230,7 @@ async function bleOpen(){
   LK.ble=true; goLive();
   await send("pair"); await send("cfg"); await send("data");
   addLog("ok","با بلوتوث وصل شد");
+  onLinkUp();
 }
 // تا وقتی دستگاه رو می‌خوایم، بی‌صدا تلاش می‌کنیم (۲ ثانیه، بعد کم‌کم تا ۲۰ ثانیه)
 async function bleLoop(){
@@ -1923,7 +2263,7 @@ async function wifiProbe(){
   try{
     const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(), 1500);
     const j = await (await fetch(`http://${LK.ip}/data`, {signal:ctl.signal})).json(); clearTimeout(to);
-    if (!LK.wifi){ LK.wifi=true; goLive(); send("cfg"); send("data"); addLog("ok","با وای‌فای وصل شد"); }
+    if (!LK.wifi){ LK.wifi=true; goLive(); send("cfg"); send("data"); addLog("ok","با وای‌فای وصل شد"); onLinkUp(); }
     handleMsg(j);
   }catch(e){ if (LK.wifi){ LK.wifi=false; linkLost(); } }
 }
@@ -1972,7 +2312,7 @@ function netConnect(){
     if (sub==="live"){
       LK.teleMs=Date.now(); LK.devOnline=true;
       try{ S.park=mapLive(JSON.parse(txt)); }catch(e){}
-      if (!LK.net){ LK.net=true; goLive(); addLog("ok","از راه اینترنت وصل شد"); send("cfg",true); send("data",true); }
+      if (!LK.net){ LK.net=true; goLive(); addLog("ok","از راه اینترنت وصل شد"); send("cfg",true); send("data",true); setTimeout(histSyncStart, 4000); }
     }
     if (sub==="live" && (LK.ble || LK.wifi)) return;                // نزدیکیم: داده‌ی زنده از راه نزدیک
     try{ handleMsg(JSON.parse(txt)); }catch(e){}
@@ -2117,6 +2457,7 @@ function render(full){
   else if (v==="all") renderKv($("allList"));
   else if (v.startsWith("sum-")) renderKv($("sumTbl"));
   else if (v==="notifs"){ if (full) renderNotifs(); }
+  else if (v.startsWith("logs")){ /* با داده‌ی تاریخچه کشیده می‌شه، نه هر ثانیه */ }
   else if (v==="control") renderControl();
   else if (v==="mirror") renderMirror();
   else if (v.startsWith("m-")) renderMetric();
