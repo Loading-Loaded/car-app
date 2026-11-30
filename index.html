@@ -487,6 +487,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
   <!-- ===== کنترل ===== -->
   <section id="v-control">
+    <div class="card connect" id="ctlOff" hidden><div><b id="ctlOffT">به دستگاه وصل نیستی</b><div class="note" id="ctlOffN">دکمه‌ها و تغییر رنگ فقط وقتی وصلی روی دستگاه اثر دارن.</div></div>
+      <button class="btn primary" data-go="settings">اتصال</button></div>
     <div class="ctlTop"><div class="label">الان روی صفحه‌ی دستگاه</div><div class="ctlPage" id="ctlPage">--</div></div>
     <div class="pad" id="padBig">
       <span class="sp"></span><button class="k" data-key="up" aria-label="بالا">▲</button><span class="sp"></span>
@@ -827,7 +829,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.10</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.11</span></div></div>
     </div>
   </section>
 </main>
@@ -1069,7 +1071,9 @@ $("backBtn").onclick=goBack;
 // کشیدن انگشت به راست = برگشت (روی نقشه و دکمه‌های کنترل نه)
 (function(){
   let sw=null;
-  const start = e=>{ if (e.touches.length!==1 || e.target.closest("#map,.pad,.k,input,select,.fuelbar,.lcd,.pager,#chips")){ sw=null; return; }
+  const hScroll = el=>{ for (; el && el!==document.body; el=el.parentElement){ const cs=getComputedStyle(el);
+    if (el.scrollWidth>el.clientWidth+2 && /(auto|scroll)/.test(cs.overflowX)) return true; } return false; };
+  const start = e=>{ if (e.touches.length!==1 || e.target.closest("#map,#lmap,.pad,.k,input,select,.fuelbar,.lcd,.pager,#chips,.stabs,.seg,.dcv,.swatches,.tbl") || hScroll(e.target)){ sw=null; return; }
     sw={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()}; };
   const end = (e, fn)=>{ if (!sw) return; const c=e.changedTouches[0], dx=c.clientX-sw.x, dy=c.clientY-sw.y;
     if (dx>70 && Math.abs(dy)<Math.max(50, dx*0.5) && Date.now()-sw.t<800) fn(); sw=null; };
@@ -1084,31 +1088,45 @@ function arcPath(cx,cy,R,a0,a1){
   return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
 // گیج دایره‌ای ۲۴۰ درجه. o: min,max,step,red,div,dec,unit,label,lvl
-// v0.10: گیج نواری (مثل گیج نواری دستگاه): عدد بزرگ بالا، نوار تیکه‌تیکه زیرش، ناحیه‌ی قرمز آخر نوار
+// گیج نواری مثل دستگاه: نوار راه‌راه که از پایین چپ با یه قوس بالا میاد و صاف تا راست می‌ره؛ عدد بزرگ بالا راست؛
+// مقدار دوم (سرعت زیر دور، دور زیر سرعت) توی کادر پایین راست
 function BarGauge(svg, o){
-  const N=o.thin?16:24, X0=10, X1=190, gap=2, sw=(X1-X0-gap*(N-1))/N, Y=o.thin?112:108, BH=o.thin?22:30;
+  const L=o.thin?18:22, TOP=o.thin?66:60, XC=o.thin?60:66, X0=8, X1=196, BOT=o.thin?156:150, N=o.thin?44:64;
+  // مسیر بالای نوار: ربع بیضی (X0,BOT)→(XC,TOP) بعد خط صاف تا X1
+  const P=[]; for (let i=0;i<=40;i++){ const a=Math.PI*(1+i/80); P.push([XC+(XC-X0)*Math.cos(a), BOT+(BOT-TOP)*Math.sin(a)]); }
+  P.push([X1, TOP]);
+  const cum=[0]; for (let i=1;i<P.length;i++) cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1]));
+  const at = f => { const d=f*cum[cum.length-1]; let i=1; while (i<cum.length-1 && cum[i]<d) i++;
+    const u=(d-cum[i-1])/Math.max(1e-6, cum[i]-cum[i-1]); return [P[i-1][0]+(P[i][0]-P[i-1][0])*u, P[i-1][1]+(P[i][1]-P[i-1][1])*u]; };
   const frac = v => clamp((v-o.min)/(o.max-o.min),0,1);
-  let h = `<text class="gv" x="100" y="${o.thin?78:74}" text-anchor="middle" font-size="${(o.big||36)+(o.thin?0:8)}" font-weight="700" fill="var(--fg)" font-family="Oxanium,monospace">--</text>`;
-  h += `<text x="100" y="${o.thin?96:94}" text-anchor="middle" font-size="11" fill="var(--dim)">${o.unit||""}</text>`;
-  for (let i=0;i<N;i++){ const v=o.min+(o.max-o.min)*(i+0.5)/N, red=o.red!=null && v>=o.red;
-    h += `<rect class="gs" data-red="${red?1:0}" x="${(X0+i*(sw+gap)).toFixed(1)}" y="${Y}" width="${sw.toFixed(1)}" height="${BH}" rx="2" fill="${red?"var(--hot)":"var(--line)"}" fill-opacity="${red?.3:1}"/>`; }
-  h += `<g fill="var(--dim)" font-size="9" font-family="Oxanium,monospace" text-anchor="middle">`;
-  const nt = Math.round((o.max-o.min)/o.step), every = nt>8 ? Math.ceil(nt/8) : 1;
-  for (let k=0;k<=nt;k+=every){ const v=o.min+k*o.step, x=X0+(X1-X0)*frac(v);
-    h += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y+BH+2}" y2="${Y+BH+6}" stroke="var(--dim)"/><text x="${x.toFixed(1)}" y="${Y+BH+16}">${+(v/(o.div||1)).toFixed(2)}</text>`; }
+  const sw = Math.max(1.2, (cum[cum.length-1]/N)*0.55);
+  let h = "";
+  for (let i=0;i<N;i++){ const f=(i+0.5)/N, [x,y]=at(f), v=o.min+(o.max-o.min)*f, red=o.red!=null && v>=o.red;
+    h += `<line class="gs" data-red="${red?1:0}" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${Math.min(170, y+L).toFixed(1)}" stroke-width="${sw.toFixed(2)}"/>`; }
+  h += `<g font-size="${o.thin?10:12}" font-family="Oxanium,monospace" text-anchor="middle">`;
+  const nt=Math.round((o.max-o.min)/o.step), every = nt>9 ? Math.ceil(nt/9) : 1;
+  for (let k=1;k<=nt;k+=every){ const v=o.min+k*o.step, f=frac(v), [x,y]=at(f), red=o.red!=null && v>=o.red, flat = y<=TOP+0.5;
+    const tx = flat ? Math.min(x, X1-6) : x+11, ty = flat ? TOP+L+(o.thin?11:14) : y+L*0.6+8;
+    h += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${red?"var(--hot)":"var(--dim)"}">${+(v/(o.div||1)).toFixed(2)}</text>`; }
   h += `</g>`;
-  if (o.label) h += `<text x="100" y="166" text-anchor="middle" font-size="12" fill="var(--dim)" font-family="Vazirmatn,sans-serif">${o.label}</text>`;
+  h += `<text x="196" y="${TOP-6}" text-anchor="end" font-family="Oxanium,monospace"><tspan font-size="${o.thin?9:11}" fill="var(--dim)">${o.unit||""} </tspan><tspan class="gv" font-size="${o.thin?30:(o.big||40)+6}" font-weight="600" fill="var(--fg)">--</tspan></text>`;
+  if (o.subK && !o.thin){ const st=T[o.subK];
+    h += `<rect x="104" y="${TOP+L+24}" width="92" height="42" rx="7" fill="none" stroke="var(--line)" stroke-width="1.2"/>`;
+    h += `<text x="190" y="${TOP+L+52}" text-anchor="end" font-family="Oxanium,monospace"><tspan class="gsub" font-size="22" font-weight="600" fill="var(--fg)">--</tspan><tspan font-size="9" fill="var(--dim)"> ${st[1]}</tspan></text>`; }
+  if (o.label) h += `<text x="4" y="14" font-size="12" fill="var(--dim)" font-family="Vazirmatn,sans-serif">${o.label}</text>`;
   svg.innerHTML = h;
-  const segs=[...svg.querySelectorAll(".gs")], gv=svg.querySelector(".gv");
+  const segs=[...svg.querySelectorAll(".gs")], gv=svg.querySelector(".gv"), gsub=svg.querySelector(".gsub");
+  const paint = (on, col)=>segs.forEach((s,i)=>{ const red=s.dataset.red==="1", lit=i<on;
+    s.setAttribute("stroke", lit ? (red ? "var(--hot)" : col) : red ? "color-mix(in srgb,var(--hot) 35%,var(--bg))" : "color-mix(in srgb,var(--dim) 30%,var(--bg))"); });
+  paint(0);
   let cur=null;
   return { set(v){
-    if (v==null || isNaN(v)){ cur=null; gv.textContent="--"; segs.forEach(s=>{ s.setAttribute("fill", s.dataset.red==="1"?"var(--hot)":"var(--line)"); s.setAttribute("fill-opacity", s.dataset.red==="1"?.3:1); }); return; }
+    if (gsub){ const sv=S.d[o.subK]; gsub.textContent = sv==null ? "--" : fmt(sv, T[o.subK][2]); }
+    if (v==null || isNaN(v)){ cur=null; gv.textContent="--"; paint(0); return; }
     cur = cur==null ? v : cur + (v-cur)*0.45;
-    const lv = o.lvl ? o.lvl(v) : "ok", on = Math.round(frac(cur)*N);
-    const col = lv==="hot" ? "var(--hot)" : lv==="warn" ? "var(--warn)" : lv==="cold" ? "var(--cold)" : "var(--accent)";
-    segs.forEach((s,i)=>{ const red=s.dataset.red==="1";
-      if (i<on){ s.setAttribute("fill", red ? "var(--hot)" : col); s.setAttribute("fill-opacity", 1); }
-      else { s.setAttribute("fill", red ? "var(--hot)" : "var(--line)"); s.setAttribute("fill-opacity", red?.3:1); } });
+    const lv = o.lvl ? o.lvl(v) : "ok";
+    const col = lv==="hot" ? "var(--hot)" : lv==="warn" ? "var(--warn)" : lv==="cold" ? "var(--cold)" : "var(--fg)";
+    paint(Math.round(frac(cur)*N), col);
     gv.textContent = fmt(v, o.dec||0); gv.setAttribute("fill", lv==="hot" ? "var(--hot)" : "var(--fg)");
   } };
 }
@@ -1146,10 +1164,10 @@ function gaugeFor(svg, k, extra){
 }
 let G = {};
 function buildGauges(){ G = {
-  rpm: gaugeFor($("gRpm"), "rpm", {big:40, unit:"rpm"}),
-  spd: gaugeFor($("gSpd"), "spd", {big:44}), range: gaugeFor($("gRange"), "range", {big:40, step:200}), amb: gaugeFor($("gAmb"), "amb", {big:44}),
+  rpm: gaugeFor($("gRpm"), "rpm", {big:40, unit:"rpm", subK:"spd"}),
+  spd: gaugeFor($("gSpd"), "spd", {big:44, subK:"rpm"}), range: gaugeFor($("gRange"), "range", {big:40, step:200}), amb: gaugeFor($("gAmb"), "amb", {big:44}),
   ovBat: gaugeFor($("gOvBat"), "bat", {thin:true, step:2}), ovClt: gaugeFor($("gOvClt"), "clt", {thin:true, step:30}), ovOil: gaugeFor($("gOvOil"), "oil", {thin:true, step:26}),
-  dRpm: gaugeFor($("gDualRpm"), "rpm", {big:40, label:"دور موتور"}), dSpd: gaugeFor($("gDualSpd"), "spd", {big:44, label:"سرعت"}),
+  dRpm: gaugeFor($("gDualRpm"), "rpm", {big:40, label:"دور موتور", subK:"spd"}), dSpd: gaugeFor($("gDualSpd"), "spd", {big:44, label:"سرعت", subK:"rpm"}),
 }; }
 buildGauges();
 
@@ -1175,6 +1193,10 @@ landMq.addEventListener?.("change", ()=>render(true));
 function setMini(el, k){
   const v=S.d[k], t=T[k]; el.querySelector(".v").textContent = fmt(v, t[2]);
   el.className = "mini " + (v==null ? "" : t[3] ? t[3](v) : "info");
+}
+function ctlOffSync(){
+  const el=$("ctlOff"); if (!el) return; el.hidden = isLive();
+  $("ctlOffT").textContent = S.mode==="demo" ? "حالت نمایشیه، نه دستگاه واقعی" : "به دستگاه وصل نیستی";
 }
 function renderRpm(){
   const d=S.d;
@@ -1293,7 +1315,7 @@ async function sendKey(k){
 }
 function keyPress(k){
   vib(15);
-  if (isLive()) sendKey(k); else if (S.mode==="demo") demoKey(k); else toast("به دستگاه وصل نیستیم");
+  if (isLive()) sendKey(k); else if (S.mode==="demo"){ demoKey(k); if (!keyPress.told){ keyPress.told=1; toast("حالت نمایشی: روی دستگاه واقعی اثر نداره", "", 3000); } } else toast("به دستگاه وصل نیستیم", "hot");
 }
 function bindPad(root){
   root.querySelectorAll("[data-key]").forEach(b=>{
@@ -1366,7 +1388,8 @@ function renderMirror(){
   body.querySelectorAll("[data-ov]").forEach(li=>{ const x=li.dataset.ov; li.querySelector("b").textContent = fmt(S.d[x], T[x][2]) + " " + T[x][1]; });
 }
 $("lcd").onclick=()=>{ const p=S.d.page; if (PAGE_KEY[p]) go("m-"+PAGE_KEY[p]); else if (PAGE_APP[p]) go(PAGE_APP[p]); };
-function renderControl(){ $("ctlPage").textContent = S.d.page ? pageFa(S.d.page) : (isLive() ? "…" : "--"); }
+function renderControl(){
+  ctlOffSync(); $("ctlPage").textContent = S.d.page ? pageFa(S.d.page) : (isLive() ? "…" : "--"); }
 
 /* --- منوی ساختگی برای حالت نمایشی --- */
 const DEMO_TREE = { DASHBOARD:["RPM","SPEED","ENGINE OVERVIEW","RANGE","OUTSIDE TEMP","WEATHER","DRIVE BUDDY"],
@@ -2215,6 +2238,7 @@ const NUMS = { weight:["kg",600,3000,10,0], tank:["L",20,120,1,0], disp:["cc",60
   spdal:["km/h",0,200,10,0], bday:["%",5,100,5,0], bnight:["%",2,100,5,0], vol:["%",20,100,20,0] };
 $("themes").innerHTML = THEMES.map(([k,n,bg,fg],i)=>`<button class="swatch" data-theme-i="${i}" aria-label="${n}" title="${n}" style="background:linear-gradient(135deg,${bg} 50%,${fg} 50%)"></button>`).join("");
 function setCfg(k,v){
+  if (!isLive()) toast(S.mode==="demo" ? "حالت نمایشی: فقط توی اپ عوض شد" : "به دستگاه وصل نیستیم؛ ذخیره نشد", S.mode==="demo"?"":"hot", 2600);
   S.cfg[k]=v; store.set("cfg",S.cfg);
   if (isLive()) send(`set ${k} ${typeof v==="boolean"?(v?"on":"off"):v}`);
   renderSettings();
