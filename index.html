@@ -776,7 +776,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     <div data-stab="disp" class="card">
       <h3>نمایش</h3>
       <div class="set"><div class="t">زبان</div><div class="seg" data-opt="lang"><button data-v="fa">فارسی</button><button data-v="en">English</button></div></div>
-      <div class="set"><div class="t">شکل گیج‌ها</div><div class="seg" data-opt="gstyle"><button data-v="0">گرد</button><button data-v="1">نواری</button><button data-v="2">مدرن</button></div></div>
+      <div class="set"><div class="t">شکل گیج‌ها توی اپ<small>فقط روی همین گوشی</small></div><div class="seg" id="appGs"><button data-v="ring">دایره</button><button data-v="bar">نواری</button></div></div>
+      <div class="set"><div class="t">شکل گیج‌ها روی دستگاه</div><div class="seg" data-opt="gstyle"><button data-v="0">گرد</button><button data-v="1">نواری</button><button data-v="2">مدرن</button></div></div>
       <div class="set"><div class="t">تم رنگ<small id="themeName"></small></div><div class="swatches" id="themes"></div></div>
       <div class="set"><div class="t">نور روز</div><div class="stepper" data-num="bday"><button aria-label="کم کن">−</button><output></output><button aria-label="زیاد کن">+</button></div></div>
       <div class="set"><div class="t">نور شب</div><div class="stepper" data-num="bnight"><button aria-label="کم کن">−</button><output></output><button aria-label="زیاد کن">+</button></div></div>
@@ -826,7 +827,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.9</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.10</span></div></div>
     </div>
   </section>
 </main>
@@ -1083,7 +1084,37 @@ function arcPath(cx,cy,R,a0,a1){
   return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
 // گیج دایره‌ای ۲۴۰ درجه. o: min,max,step,red,div,dec,unit,label,lvl
+// v0.10: گیج نواری (مثل گیج نواری دستگاه): عدد بزرگ بالا، نوار تیکه‌تیکه زیرش، ناحیه‌ی قرمز آخر نوار
+function BarGauge(svg, o){
+  const N=o.thin?16:24, X0=10, X1=190, gap=2, sw=(X1-X0-gap*(N-1))/N, Y=o.thin?112:108, BH=o.thin?22:30;
+  const frac = v => clamp((v-o.min)/(o.max-o.min),0,1);
+  let h = `<text class="gv" x="100" y="${o.thin?78:74}" text-anchor="middle" font-size="${(o.big||36)+(o.thin?0:8)}" font-weight="700" fill="var(--fg)" font-family="Oxanium,monospace">--</text>`;
+  h += `<text x="100" y="${o.thin?96:94}" text-anchor="middle" font-size="11" fill="var(--dim)">${o.unit||""}</text>`;
+  for (let i=0;i<N;i++){ const v=o.min+(o.max-o.min)*(i+0.5)/N, red=o.red!=null && v>=o.red;
+    h += `<rect class="gs" data-red="${red?1:0}" x="${(X0+i*(sw+gap)).toFixed(1)}" y="${Y}" width="${sw.toFixed(1)}" height="${BH}" rx="2" fill="${red?"var(--hot)":"var(--line)"}" fill-opacity="${red?.3:1}"/>`; }
+  h += `<g fill="var(--dim)" font-size="9" font-family="Oxanium,monospace" text-anchor="middle">`;
+  const nt = Math.round((o.max-o.min)/o.step), every = nt>8 ? Math.ceil(nt/8) : 1;
+  for (let k=0;k<=nt;k+=every){ const v=o.min+k*o.step, x=X0+(X1-X0)*frac(v);
+    h += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y+BH+2}" y2="${Y+BH+6}" stroke="var(--dim)"/><text x="${x.toFixed(1)}" y="${Y+BH+16}">${+(v/(o.div||1)).toFixed(2)}</text>`; }
+  h += `</g>`;
+  if (o.label) h += `<text x="100" y="166" text-anchor="middle" font-size="12" fill="var(--dim)" font-family="Vazirmatn,sans-serif">${o.label}</text>`;
+  svg.innerHTML = h;
+  const segs=[...svg.querySelectorAll(".gs")], gv=svg.querySelector(".gv");
+  let cur=null;
+  return { set(v){
+    if (v==null || isNaN(v)){ cur=null; gv.textContent="--"; segs.forEach(s=>{ s.setAttribute("fill", s.dataset.red==="1"?"var(--hot)":"var(--line)"); s.setAttribute("fill-opacity", s.dataset.red==="1"?.3:1); }); return; }
+    cur = cur==null ? v : cur + (v-cur)*0.45;
+    const lv = o.lvl ? o.lvl(v) : "ok", on = Math.round(frac(cur)*N);
+    const col = lv==="hot" ? "var(--hot)" : lv==="warn" ? "var(--warn)" : lv==="cold" ? "var(--cold)" : "var(--accent)";
+    segs.forEach((s,i)=>{ const red=s.dataset.red==="1";
+      if (i<on){ s.setAttribute("fill", red ? "var(--hot)" : col); s.setAttribute("fill-opacity", 1); }
+      else { s.setAttribute("fill", red ? "var(--hot)" : "var(--line)"); s.setAttribute("fill-opacity", red?.3:1); } });
+    gv.textContent = fmt(v, o.dec||0); gv.setAttribute("fill", lv==="hot" ? "var(--hot)" : "var(--fg)");
+  } };
+}
+const appGStyle = () => store.get("appGstyle") || "ring";
 function Gauge(svg, o){
+  if (appGStyle()==="bar") return BarGauge(svg, o);
   const cx=100, cy=98, R=80, A0=150, A1=390, W=o.thin?10:13;
   const ang = v => A0 + (A1-A0)*clamp((v-o.min)/(o.max-o.min),0,1);
   let h = `<path d="${arcPath(cx,cy,R,A0,A1)}" fill="none" stroke="var(--line)" stroke-width="${W}" stroke-linecap="round"/>`;
@@ -1113,12 +1144,14 @@ function gaugeFor(svg, k, extra){
   const t=T[k], r=t[5];
   return Gauge(svg, Object.assign({min:r[0], max:r[1], step:r[2], red:r[3], div:r[4], dec:t[2], unit:t[1], lvl:t[3]}, extra||{}));
 }
-const G = {
+let G = {};
+function buildGauges(){ G = {
   rpm: gaugeFor($("gRpm"), "rpm", {big:40, unit:"rpm"}),
   spd: gaugeFor($("gSpd"), "spd", {big:44}), range: gaugeFor($("gRange"), "range", {big:40, step:200}), amb: gaugeFor($("gAmb"), "amb", {big:44}),
   ovBat: gaugeFor($("gOvBat"), "bat", {thin:true, step:2}), ovClt: gaugeFor($("gOvClt"), "clt", {thin:true, step:30}), ovOil: gaugeFor($("gOvOil"), "oil", {thin:true, step:26}),
   dRpm: gaugeFor($("gDualRpm"), "rpm", {big:40, label:"دور موتور"}), dSpd: gaugeFor($("gDualSpd"), "spd", {big:44, label:"سرعت"}),
-};
+}; }
+buildGauges();
 
 /* ===== صفحه‌های ورقی داشبورد ===== */
 $("dots").innerHTML = [...$("pager").children].map((p,i)=>`<button data-pg="${i}" aria-label="${p.dataset.name}"></button>`).join("");
@@ -2170,6 +2203,10 @@ function setTab(k){
 }
 document.querySelectorAll("#setTabs button").forEach(b=>b.onclick=()=>{ setTab(b.dataset.st); $("main").scrollTop=0; });
 setTab(store.get("setTab") || "conn");
+function appGsSync(){ document.querySelectorAll("#appGs button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===appGStyle())); }
+document.querySelectorAll("#appGs button").forEach(b=>b.onclick=()=>{ store.set("appGstyle", b.dataset.v); appGsSync(); buildGauges();
+  if (S.view.startsWith("m-")) setupMetric(S.view.slice(2)); render(true); toast(b.dataset.v==="bar" ? "گیج‌ها نواری شدن" : "گیج‌ها دایره‌ای شدن"); });
+appGsSync();
 /* ===== settings ===== */
 const THEMES=[["DARK","تیره","#000000","#ffa500"],["LIGHT","روشن","#ffffff","#0070b8"],["ORANGE","نارنجی","#000000","#ffa500"],
   ["GREEN","سبز","#000000","#00ff00"],["BLUE","آبی","#000000","#38e1ff"],["RED","قرمز","#000000","#ff2020"],["EYEBOX","پاستیلی آی‌باکس","#0a0c12","#9ad8f8"],["B & W","سیاه‌سفید","#000000","#ffffff"]];
