@@ -351,6 +351,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 #dual{display:none;direction:ltr;position:fixed;inset:0;z-index:1500;background:var(--bg);align-items:center;justify-content:center;gap:2vw;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #dual svg{height:94vh;width:auto;max-width:48vw}
+body.gbar #dual svg{max-width:96vw}
+body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 @media (orientation:landscape) and (max-height:560px){
   body.dualok #dual{display:flex}
 }
@@ -779,13 +781,16 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
       <h3>نمایش</h3>
       <div class="set"><div class="t">زبان</div><div class="seg" data-opt="lang"><button data-v="fa">فارسی</button><button data-v="en">English</button></div></div>
       <div class="set"><div class="t">شکل گیج‌ها توی اپ<small>فقط روی همین گوشی</small></div><div class="seg" id="appGs"><button data-v="ring">دایره</button><button data-v="bar">نواری</button></div></div>
+      <div class="set" id="landRow"><div class="t">گوشی افقی<small>گیج نواری: یه گیج بزرگ، اون یکی توی کادرش</small></div><div class="seg" id="landBig"><button data-v="rpm">دور موتور</button><button data-v="spd">سرعت</button></div></div>
       <div class="set"><div class="t">شکل گیج‌ها روی دستگاه</div><div class="seg" data-opt="gstyle"><button data-v="0">گرد</button><button data-v="1">نواری</button><button data-v="2">مدرن</button></div></div>
       <div class="set"><div class="t">تم رنگ<small id="themeName"></small></div><div class="swatches" id="themes"></div></div>
       <div class="set"><div class="t">نور روز</div><div class="stepper" data-num="bday"><button aria-label="کم کن">−</button><output></output><button aria-label="زیاد کن">+</button></div></div>
       <div class="set"><div class="t">نور شب</div><div class="stepper" data-num="bnight"><button aria-label="کم کن">−</button><output></output><button aria-label="زیاد کن">+</button></div></div>
       <div class="set"><div class="t">نور خودکار شب<small>۷ شب تا ۶ صبح از روی ساعت</small></div><input type="checkbox" class="switch" data-flag="bauto" aria-label="نور خودکار"></div>
-      <div class="set"><div class="t">چرخش خودکار صفحه‌ها</div><div class="seg" data-opt="rotate"><button data-v="0">خاموش</button><button data-v="5">۵ ث</button><button data-v="10">۱۰ ث</button><button data-v="20">۲۰ ث</button></div></div>
+      <div class="set"><div class="t">چرخش خودکار صفحه‌ها<small>بین صفحه‌های همون پوشه</small></div><div class="seg" data-opt="rotate"><button data-v="0">خاموش</button><button data-v="5">۵ ث</button><button data-v="10">۱۰ ث</button><button data-v="20">۲۰ ث</button><button data-v="30">۳۰ ث</button><button data-v="60">۱ دقیقه</button><button data-v="120">۲ دقیقه</button></div></div>
       <div class="set"><div class="t">محافظ صفحه</div><div class="seg" data-opt="saver"><button data-v="0">خاموش</button><button data-v="1">چشم‌ها</button><button data-v="2">شبانه</button><button data-v="3">هر دو</button><button data-v="4">ساعت</button><button data-v="5">همه‌ی نمایش‌ها</button><button data-v="6">آدمک</button></div></div>
+      <div class="set"><div class="t">محافظ صفحه بعد از<small>چقدر دست نزنی تا نمایش شروع بشه</small></div><div class="seg" data-opt="svdelay"><button data-v="30">۳۰ ث</button><button data-v="60">۱ دقیقه</button><button data-v="120">۲ دقیقه</button><button data-v="180">۳ دقیقه</button><button data-v="240">۴ دقیقه</button><button data-v="300">۵ دقیقه</button><button data-v="600">۱۰ دقیقه</button></div></div>
+      <div class="set"><div class="t">عوض شدن نمایش‌ها<small>توی «هر دو» و «همه‌ی نمایش‌ها»</small></div><div class="seg" data-opt="svswap"><button data-v="20">۲۰ ث</button><button data-v="50">۵۰ ث</button><button data-v="120">۲ دقیقه</button><button data-v="300">۵ دقیقه</button><button data-v="600">۱۰ دقیقه</button></div></div>
       <div class="set"><div class="t">انیمیشن خوش‌آمد</div><input type="checkbox" class="switch" data-flag="welcome" aria-label="انیمیشن خوش‌آمد"></div>
     </div>
 
@@ -829,7 +834,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.11</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.12</span></div></div>
     </div>
   </section>
 </main>
@@ -877,7 +882,7 @@ function toast(msg, kind="", ms=2200){
 }
 const vib = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
 
-const CFG_DEF = { lang:"fa", gstyle:2, theme:6, rotate:0, saver:1, istyle:1, welcome:true, demo:false, bday:100, bnight:30, bauto:true,
+const CFG_DEF = { lang:"fa", gstyle:2, theme:6, rotate:0, saver:1, svdelay:60, svswap:50, istyle:1, welcome:true, demo:false, bday:100, bnight:30, bauto:true,
   sound:true, vol:80, spifast:true, guard:false, cloud:true, sms:"", wname:"LEXUS", svo:10000, sva:20000, svp:30000, svb:60000, spdal:0,
   weight:1150, tank:50, disp:1600, fcal:100, fuel8:4 };
 const S = {
@@ -1105,9 +1110,12 @@ function BarGauge(svg, o){
     h += `<line class="gs" data-red="${red?1:0}" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${Math.min(170, y+L).toFixed(1)}" stroke-width="${sw.toFixed(2)}"/>`; }
   h += `<g font-size="${o.thin?10:12}" font-family="Oxanium,monospace" text-anchor="middle">`;
   const nt=Math.round((o.max-o.min)/o.step), every = nt>9 ? Math.ceil(nt/9) : 1;
-  for (let k=1;k<=nt;k+=every){ const v=o.min+k*o.step, f=frac(v), [x,y]=at(f), red=o.red!=null && v>=o.red, flat = y<=TOP+0.5;
-    const tx = flat ? Math.min(x, X1-6) : x+11, ty = flat ? TOP+L+(o.thin?11:14) : y+L*0.6+8;
-    h += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${red?"var(--hot)":"var(--dim)"}">${+(v/(o.div||1)).toFixed(2)}</text>`; }
+  const LD = o.thin?9:11;
+  for (let k=1;k<=nt;k+=every){ const v=o.min+k*o.step, f=frac(v), [x,y]=at(f), red=o.red!=null && v>=o.red;
+    const [ax,ay]=at(Math.max(0,f-0.004)), [bx,by]=at(Math.min(1,f+0.004)), tl=Math.hypot(bx-ax,by-ay)||1;
+    const nx=-(by-ay)/tl, ny=(bx-ax)/tl;                     // رو به داخل قوس (سمت راست/پایین نوار)
+    const tx = Math.min(x + nx*(L*ny + LD), X1-6), ty = y + L*ny + ny*LD + (1-ny)*L*0.5;
+    h += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" dominant-baseline="middle" fill="${red?"var(--hot)":"var(--dim)"}">${+(v/(o.div||1)).toFixed(2)}</text>`; }
   h += `</g>`;
   h += `<text x="196" y="${TOP-6}" text-anchor="end" font-family="Oxanium,monospace"><tspan font-size="${o.thin?9:11}" fill="var(--dim)">${o.unit||""} </tspan><tspan class="gv" font-size="${o.thin?30:(o.big||40)+6}" font-weight="600" fill="var(--fg)">--</tspan></text>`;
   if (o.subK && !o.thin){ const st=T[o.subK];
@@ -1185,7 +1193,9 @@ pagerSync(0);
 
 /* ===== landscape: فقط دو گیج ===== */
 const landMq = matchMedia("(orientation:landscape) and (max-height:560px)");
-function updateDual(){ document.body.classList.toggle("dualok", !["map","control"].includes(S.view)); }
+function updateDual(){ document.body.classList.toggle("dualok", !["map","control"].includes(S.view));
+  const bar = appGStyle()==="bar", big = store.get("landBig") || "rpm";
+  document.body.classList.toggle("gbar", bar); document.body.classList.toggle("land-rpm", big==="rpm"); document.body.classList.toggle("land-spd", big==="spd"); }
 const dualOn = () => landMq.matches && document.body.classList.contains("dualok");
 landMq.addEventListener?.("change", ()=>render(true));
 
@@ -2230,6 +2240,11 @@ function appGsSync(){ document.querySelectorAll("#appGs button").forEach(b=>b.se
 document.querySelectorAll("#appGs button").forEach(b=>b.onclick=()=>{ store.set("appGstyle", b.dataset.v); appGsSync(); buildGauges();
   if (S.view.startsWith("m-")) setupMetric(S.view.slice(2)); render(true); toast(b.dataset.v==="bar" ? "گیج‌ها نواری شدن" : "گیج‌ها دایره‌ای شدن"); });
 appGsSync();
+function landSync(){ const v=store.get("landBig")||"rpm"; document.querySelectorAll("#landBig button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
+  $("landRow").hidden = appGStyle()!=="bar"; updateDual(); }
+document.querySelectorAll("#landBig button").forEach(b=>b.onclick=()=>{ store.set("landBig", b.dataset.v); landSync(); });
+document.querySelectorAll("#appGs button").forEach(b=>b.addEventListener("click", landSync));
+landSync();
 /* ===== settings ===== */
 const THEMES=[["DARK","تیره","#000000","#ffa500"],["LIGHT","روشن","#ffffff","#0070b8"],["ORANGE","نارنجی","#000000","#ffa500"],
   ["GREEN","سبز","#000000","#00ff00"],["BLUE","آبی","#000000","#38e1ff"],["RED","قرمز","#000000","#ff2020"],["EYEBOX","پاستیلی آی‌باکس","#0a0c12","#9ad8f8"],["B & W","سیاه‌سفید","#000000","#ffffff"]];
