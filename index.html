@@ -336,7 +336,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
 /* toast: small, top, goes away by itself */
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-160%);transition:transform .25s ease;
-  max-width:min(92vw,420px);padding:6px 14px;border-radius:99px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:min(92vw,420px);width:max-content;padding:6px 14px;border-radius:16px;font-size:13px;line-height:1.6;text-align:center;overflow-wrap:anywhere;
   background:var(--panel2);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 16px #0006;z-index:2000;pointer-events:none}
 .toast.show{transform:translate(-50%,0)}
 .toast.hot{border-color:var(--hot)} .toast.ok{border-color:var(--ok)}
@@ -834,7 +834,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.12</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.13</span></div></div>
     </div>
   </section>
 </main>
@@ -1834,17 +1834,23 @@ const HDB = { db:null, mem:[],
 const HS = { last: store.get("histLast")||0, busy:false, pend:[], want:0, got:0, timer:null, clockAt:0, at: store.get("histAt")||0, model:null, runs:[] };
 function onLinkUp(){
   HS.clockAt=Date.now(); send("clock "+Math.floor(Date.now()/1000), true);   // ساعت دستگاه = ساعت گوشی (زمان سفرها درست ثبت بشه)
-  setTimeout(histSyncStart, 2500);
+  setTimeout(histSyncStart, HS.resume ? 1500 : 2500);
 }
 function histSyncStart(){
   if (!isLive() || HS.busy) return;
-  HS.busy=true; HS.got=0; lgSyncTxt();
+  if (!HS.resume) HS.got=0;
+  HS.resume=false; HS.busy=true; HS.lastReply=""; lgSyncTxt();
   send("histinfo", true);
   clearTimeout(HS.timer); HS.timer=setTimeout(histReq, 900);
 }
+function histPause(){                                           // وسط گرفتن قطع شد: نگه دار، بعد از وصل شدن از HS.last ادامه
+  if (!HS.busy) return;
+  clearTimeout(HS.timer); HS.waiting=false; HS.busy=false; HS.resume=true;
+  histFlush(); lgSyncTxt();
+}
 function histReq(){
   clearTimeout(HS.timer);
-  if (!isLive()){ histDone(); return; }
+  if (!isLive()){ histPause(); return; }
   send(`hist ${HS.last} 6`, true);
   HS.timer=setTimeout(histDone, 9000);                      // جوابی نیومد
 }
@@ -1864,11 +1870,17 @@ async function histInfo(i){
     HS.last=0; HS.pend=[]; await HDB.clear(); store.set("histLast",0); HS.model=null; }
 }
 function histReply(r){                                          // ok hist <تعداد> <آخرین> <بیشتر؟>
-  const [, , n, last, more] = r.split(" "); clearTimeout(HS.timer);
-  HS.want = +last||HS.last;
+  if (!HS.busy) return;
+  const [, , n, last, more] = r.split(" "), want = +last||HS.last;
+  if (HS.waiting && want===HS.want) return;                     // همون جواب دو بار رسید (خط خام + reply)
+  if (r===HS.lastReply && Date.now()-HS.lastReplyMs<5000) return;
+  HS.lastReply=r; HS.lastReplyMs=Date.now();
+  clearTimeout(HS.timer);
+  HS.want = want; HS.waiting = true;
   const t0=Date.now();
   const next = ()=>{                                            // رکوردهای همین دسته بعد از جواب می‌رسن؛ صبر تا برسن
-    if (HS.last>=HS.want || Date.now()-t0>3000){ if (more==="1") { lgSyncTxt(); histReq(); } else histDone(); }
+    if (!HS.busy){ HS.waiting=false; return; }
+    if (HS.last>=HS.want || Date.now()-t0>3000){ HS.waiting=false; if (more==="1") { lgSyncTxt(); histReq(); } else histDone(); }
     else HS.timer=setTimeout(next, 150);
   };
   next();
@@ -1884,6 +1896,7 @@ async function histDone(){
 function lgSyncTxt(){
   const el=$("lgSync"); if (!el) return;
   el.textContent = HS.busy ? `در حال گرفتن از دستگاه… ${HS.got?fa(HS.got)+" رکورد":""}` :
+    HS.resume ? `اتصال قطع شد؛ ${HS.got?fa(HS.got)+" رکورد گرفته شد، ":""}بعد از وصل شدن ادامه می‌ده` :
     S.mode==="demo" ? "نمایشی: سفرهای ساختگی. به دستگاه وصل شو تا سفرهای واقعی بیان." :
     HS.at ? `آخرین همگام‌سازی: ${ago(HS.at)} · هر بار وصل بشی خودش می‌گیره` : "هر بار به دستگاه وصل بشی، سفرها و رویدادها خودشون میان.";
   $("lgSyncBtn").disabled = HS.busy;
@@ -2151,6 +2164,12 @@ async function dcLoad(){
   dcDraw();
 }
 // هر دقیقه → نقطه‌ها؛ برای پهنای صفحه فشرده (بیشترین یا میانگین هر ستون پیکسل)
+function cvWrap(g, txt, x, y, maxW, lh){                         // متن چندخطی روی بوم، وسط‌چین
+  const lines=[]; let cur="";
+  for (const w of txt.split(" ")){ const t = cur ? cur+" "+w : w; if (cur && g.measureText(t).width > maxW){ lines.push(cur); cur=w; } else cur=t; }
+  if (cur) lines.push(cur);
+  lines.forEach((l,i)=>g.fillText(l, x, y + (i-(lines.length-1)/2)*lh));
+}
 function dcDraw(){
   const cv=$("dcCv"), box=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1, W=Math.max(200, box.width), H=240;
   cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
@@ -2158,8 +2177,8 @@ function dcDraw(){
   const top=14, bot=H-22, x0=DC.x0, x1=DC.x1, span=x1-x0;
   $("dcSpan").textContent = span>0 ? `${dDay(x0)} · ${dTime(x0)} تا ${dTime(x1)}` : "";
   if (!DC.recs.length || span<=0){
-    g.fillStyle=dim; g.font="13px Vazirmatn, sans-serif"; g.textAlign="center";
-    g.fillText(S.mode==="demo" ? "داده‌ای نیست" : "هنوز داده‌ای نیست. وقتی موتور روشنه و گوشی وصله، هر دقیقه ذخیره می‌شه.", W/2, H/2);
+    g.fillStyle=dim; g.font="13px Vazirmatn, sans-serif"; g.textAlign="center"; g.direction="rtl";
+    cvWrap(g, S.mode==="demo" ? "داده‌ای نیست" : "هنوز داده‌ای نیست. وقتی موتور روشنه و گوشی وصله، هر دقیقه ذخیره می‌شه.", W/2, H/2, W-24, 20);
     $("dcNote").textContent = ""; DC.cols=null; return; }
   // زمان: خطوط عمودی
   g.strokeStyle=line; g.lineWidth=1; g.fillStyle=dim; g.font="10px Oxanium, sans-serif"; g.textAlign="center";
@@ -2331,6 +2350,7 @@ const linkName = () => LK.ble ? "بلوتوث" : LK.wifi ? "وای‌فای" : L
 function goLive(){ if (S.mode!=="live"){ S.mode="live"; S.d={}; S.trail=[]; S.dtc=[]; renderDtc(); } updateStatus(); }
 function linkLost(){
   if (LK.ble || LK.net || LK.wifi){ updateStatus(); return; }
+  histPause();
   if (S.mode==="live"){ S.mode="off"; if (S.last){ S.last.t=Date.now(); store.set("carLast", S.last); } }
   updateStatus();
 }
@@ -2552,18 +2572,19 @@ function netConnect(){
     const sub=topic.slice(base.length);
     if (sub==="status"){ LK.devOnline = new TextDecoder().decode(payload)==="online"; updateStatus(); return; }
     let txt; try{ txt = await secOpen(payload); }catch(e){ return; }   // با کلید ما باز نشد: نادیده
+    if (LK.net) LK.teleMs=Date.now();                               // هر پیام باز‌شده (نه فقط live): دستگاه زنده‌ست
     if (sub==="alert"){ try{ const a=JSON.parse(txt); const msg=a.fa||a.en; addLog(a.lvl>=2?"hot":a.lvl===1?"warn":"info", msg); toast(msg, a.lvl>=2?"hot":"", 3500);
       if (a.lvl>=2) vib([200,100,200]); }catch(e){} return; }
     if (sub==="live"){
       LK.teleMs=Date.now(); LK.devOnline=true;
       try{ S.park=mapLive(JSON.parse(txt)); }catch(e){}
-      if (!LK.net){ LK.net=true; goLive(); addLog("ok","از راه اینترنت وصل شد"); send("cfg",true); send("data",true); setTimeout(histSyncStart, 4000); }
+      if (!LK.net){ LK.net=true; goLive(); addLog("ok","از راه اینترنت وصل شد"); send("cfg",true); send("data",true); setTimeout(histSyncStart, HS.resume ? 2000 : 4000); }
     }
     if (sub==="live" && (LK.ble || LK.wifi)) return;                // نزدیکیم: داده‌ی زنده از راه نزدیک
     try{ handleMsg(JSON.parse(txt)); }catch(e){}
   });
 }
-setInterval(()=>{ if (LK.net && Date.now()-LK.teleMs>8000){ LK.net=false; linkLost(); } }, 2000);
+setInterval(()=>{ if (LK.net && Date.now()-LK.teleMs > (HS.busy ? 20000 : 8000)){ LK.net=false; linkLost(); } }, 2000);
 // برگشتن به برنامه (از پس‌زمینه): همه‌چیز رو بی‌صدا تازه کن
 document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible"){
   if (bleWant && !LK.ble) bleLoop();
