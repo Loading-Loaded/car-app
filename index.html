@@ -361,11 +361,11 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
 /* toast: small, top, goes away by itself */
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-160%);transition:transform .25s ease;
-  max-width:min(86vw,380px);width:max-content;padding:4px 12px;border-radius:99px;font-size:12.5px;line-height:1.5;text-align:center;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  background:var(--panel2);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 16px #0006;z-index:2000;pointer-events:none}
+  max-width:min(62vw,260px);width:max-content;padding:2px 10px;border-radius:99px;font-size:11px;line-height:1.6;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.94;
+  background:var(--panel2);color:var(--fg);border:1px solid var(--line);box-shadow:0 2px 8px #0005;z-index:2000;pointer-events:none}
 .toast.show{transform:translate(-50%,0)}
-.toast.long{white-space:normal;border-radius:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
 .pill.flash{animation:pflash .9s ease 2}
 @keyframes pflash{50%{background:color-mix(in srgb,currentColor 22%,transparent)}}
 .toast.hot{border-color:var(--hot)} .toast.ok{border-color:var(--ok)}
@@ -386,13 +386,18 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   body.dualok #dual{display:flex}
 }
 #intro{position:fixed;inset:0;z-index:4000;background:#000;display:grid;place-items:center;transition:opacity .45s ease}
-#intro video,#intro img{width:min(100vw,100vh*1.333);max-height:100vh;object-fit:contain}
+#intro{overflow:hidden}
+#intro #introBg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(18px) brightness(.55) saturate(1.3)}
+#intro #introV{position:absolute;left:50%;top:50%;width:130vw;height:97.5vw;transform:translate(-50%,-50%);object-fit:cover;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 100%)}
+@media (orientation:landscape){#intro #introV{width:133vh;height:100vh}}
+#intro img{position:relative;width:min(70vw,320px)}
 #intro.out{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><video id="introV" muted playsinline autoplay preload="auto" disablepictureinpicture><source src="intro_sport.mp4" type="video/mp4"><source src="intro_sport.webm" type="video/webm"></video></div>
+<div id="intro" aria-hidden="true"><video id="introBg" muted playsinline autoplay preload="auto" disablepictureinpicture><source src="intro_sport.mp4" type="video/mp4"></video><video id="introV" muted playsinline autoplay preload="auto" disablepictureinpicture><source src="intro_sport.mp4" type="video/mp4"><source src="intro_sport.webm" type="video/webm"></video></div>
 <script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios")</script>
 
 <header class="gut">
@@ -920,7 +925,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.15</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.16</span></div></div>
     </div>
   </section>
 </main>
@@ -972,7 +977,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&
 
 // پیغام کوچیک بالای صفحه که خودش می‌ره
 function toast(msg, kind="", ms=2200){
-  const t=$("toast"); t.textContent=msg; t.className="toast show "+kind+(String(msg).length>46 ? " long" : "");
+  const t=$("toast"); t.textContent=msg; t.title=msg; t.className="toast show "+kind;
   clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"), ms);
 }
 const vib = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
@@ -2140,7 +2145,7 @@ function lgOpen(v){
   document.querySelectorAll("[data-lgs]").forEach(el=>el.hidden = !el.dataset.lgs.split(" ").includes(v));
   lgSyncTxt();
   if (v==="logs-map" || v==="logs-trip") lgMapInit();
-  if (v==="logs-pwr"){ if (isLive() && !FILEV){ send("pwrlog 7200", true); send("runs 8", true); } dcOpen(); pkStats(); }
+  if (v==="logs-pwr"){ if (isLive() && !FILEV && Date.now()-(HS.pwrAt||0) > 600000){ HS.pwrAt=Date.now(); send("pwrlog 7200", true); send("runs 8", true); } dcOpen(); pkStats(); }
   if (isLive() && !HS.busy && Date.now()-HS.at > 60000) histSyncStart();
   lgRender();
 }
@@ -2664,9 +2669,11 @@ setTimeout(()=>{ if (!store.get("wizDone")) wizOpen(0); }, 3200);
 
 /* ===== لوگوی شروع: همون انیمیشن «اسپرت» دستگاه، ۳ برابر تند (~۲ ثانیه)؛ زدن = رد شدن ===== */
 (function(){
-  const box=$("intro"), v=$("introV"); let done=false, logo=false;
+  const box=$("intro"), v=$("introV"), bg=$("introBg"); let done=false, logo=false;
+  const syncBg=()=>{ try{ bg.playbackRate=v.playbackRate; if (Math.abs(bg.currentTime-v.currentTime)>0.15) bg.currentTime=v.currentTime; }catch(e){} };
+  ["play","playing","ratechange","seeked"].forEach(ev=>v.addEventListener(ev, syncBg)); bg.play?.().catch(()=>{});
   const end=()=>{ if (done) return; done=true; box.classList.add("out"); setTimeout(()=>box.remove(), 500); };
-  const showLogo=()=>{ if (logo || done) return; logo=true; v.remove(); box.insertAdjacentHTML("beforeend", '<img src="logo.svg" alt="">'); setTimeout(end, 1100); };
+  const showLogo=()=>{ if (logo || done) return; logo=true; v.remove(); bg.remove(); box.insertAdjacentHTML("beforeend", '<img src="logo.svg" alt="">'); setTimeout(end, 1100); };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) showLogo();
   else { const fast=()=>{ try{ v.defaultPlaybackRate=3; v.playbackRate=3; }catch(e){} };
     fast(); ["loadedmetadata","canplay","play","playing"].forEach(ev=>v.addEventListener(ev, fast));
@@ -2806,6 +2813,7 @@ function replyMsg(r){
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
   if (r.startsWith("ok hist ")){ histReply(r); return; }
   if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
+  if (r==="ok hello" || (r==="err unknown command" && Date.now()-(LK.helloAt||0)<4000)) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
   if (/^ok (cfgmeta|cfg|data|pair|key|nlog|navlink|histinfo|pwrlog|runs|clock|set (?!fuel))/.test(r)) return;
   if (r.startsWith("err navlink")){ navLinkReply({ok:0, err:r}); return; }      // جواب‌های بی‌صدا
   if (REPLY_FA[r]){ toast(REPLY_FA[r], r.startsWith("err") ? "hot" : "ok"); if (r.startsWith("err")) addLog("warn", REPLY_FA[r]); return; }
@@ -2886,7 +2894,9 @@ async function bleLoop(){
   }
   bleBusy=false;
 }
+function onBleLostHello(){ setTimeout(netHello, 500); }
 function onBleLost(){
+  onBleLostHello();
   bleRx=null; LK.ble=false;
   LKSTAT.drops.unshift([Date.now(), LK.bleAt ? Math.round((Date.now()-LK.bleAt)/1000) : 0]); LKSTAT.drops=LKSTAT.drops.slice(0,30); store.set("bleDrops", LKSTAT.drops);
   clearTimeout(LK.lostT);
@@ -2949,7 +2959,7 @@ function netConnect(){
   const base=`eyebox/${LK.pair.tid}/`;
   const c = mqtt.connect(BROKER_WSS, { clientId:"ibox-app-"+Math.random().toString(16).slice(2,10), clean:true, reconnectPeriod:4000, connectTimeout:10000 });
   LK.mq=c;
-  c.on("connect", ()=>{ LK.netSrv=true; LK.badKey=0; c.subscribe([base+"live", base+"x", base+"status", base+"alert"]); updateStatus(); });
+  c.on("connect", ()=>{ LK.netSrv=true; LK.badKey=0; setTimeout(netHello, 300); c.subscribe([base+"live", base+"x", base+"status", base+"alert"]); updateStatus(); });
   c.on("close", ()=>{ LK.netSrv=false; if (LK.net){ LK.net=false; linkLost(); } else updateStatus(); });
   c.on("error", ()=>{});
   c.on("message", async (topic, payload)=>{
@@ -2969,11 +2979,15 @@ function netConnect(){
     try{ handleMsg(JSON.parse(txt)); }catch(e){}
   });
 }
-setInterval(()=>{ if (LK.net && Date.now()-LK.teleMs > (HS.busy ? 20000 : 8000)){ LK.net=false; linkLost(); } }, 2000);
+setInterval(()=>{ if (LK.net && Date.now()-LK.teleMs > (HS.busy ? 25000 : 15000)){ LK.net=false; linkLost(); } }, 2000);
+// «سلام» از راه اینترنت (فقط وقتی از نزدیک وصل نیستیم): آی‌باکس v33.29 فقط وقتی کسی از راه دور نگاه می‌کنه داده رو تند می‌فرسته
+function netHello(){ if (!LK.mq || !LK.netSrv || !LK.pair || LK.ble || LK.wifi || document.visibilityState!=="visible") return; LK.helloAt=Date.now(); netSend("hello"); }
+setInterval(netHello, 30000);
 // برگشتن به برنامه (از پس‌زمینه): همه‌چیز رو بی‌صدا تازه کن
 document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible"){
   if (bleWant && !LK.ble) bleLoop();
   if (LK.pair && LK.mq && !LK.netSrv){ try{ LK.mq.reconnect(); }catch(e){} }
+  else netHello();
 }});
 
 function renderLinkCard(){
