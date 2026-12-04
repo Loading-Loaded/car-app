@@ -216,7 +216,7 @@ tr.live td:first-child::after{content:" ●";color:var(--ok);font-size:10px}
 details.adv{border-top:1px solid var(--line);padding-top:6px}
 details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0}
 /* long drive chart */
-.dcv{position:relative;touch-action:none;user-select:none}
+.dcv{position:relative;touch-action:pan-y;user-select:none}
 .dcv canvas{width:100%;height:240px;display:block;border-radius:10px;background:var(--bg)}
 .dctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .dctl .btn{padding:6px 10px;font-size:13px}
@@ -226,6 +226,8 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .dser button[aria-pressed="true"]{color:var(--fg);border-color:var(--c)}
 .dread{font-size:13px;color:var(--dim);margin-top:6px;min-height:20px}
 /* logs */
+.mhint{position:absolute;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none;background:#0008;color:#fff;font-size:14px;opacity:0;transition:opacity .25s}
+.mhint.show{opacity:1}
 #lmap{height:min(50vh,460px);border-radius:14px;border:1px solid var(--line);z-index:0;overflow:hidden;position:relative}
 .lgbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .lgday{font-size:13px;color:var(--accent);padding:12px 2px 4px;font-weight:700;border-bottom:1px solid var(--line)}
@@ -236,7 +238,7 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .lgi .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:0}
 .lgev{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;width:100%;background:transparent;border-inline:0;border-top:0;text-align:right}
 .lgev:last-child{border-bottom:0}
-.dyv canvas{width:100%;height:260px;display:block;border-radius:10px;background:#0a0f14;touch-action:none}
+.dyv{touch-action:pan-y} .dyv canvas{width:100%;height:260px;display:block;border-radius:10px;background:#0a0f14;touch-action:pan-y}
 .dymax{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:13px} .dymax b{font:700 14px var(--f-num)}
 .filebar{border-color:var(--accent2)} .filebar b{color:var(--accent2)}
 .dtcrow{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
@@ -995,7 +997,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.19</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.20</span></div></div>
     </div>
   </section>
 </main>
@@ -1754,12 +1756,25 @@ function startGeo(){
 }
 
 /* ===== map ===== */
+// گوشی: یه انگشت = صفحه بالا و پایین می‌ره؛ دو انگشت = نقشه جابه‌جا و بزرگ/کوچیک می‌شه (مثل نقشه‌ی گوگل توی سایت‌ها)
+const isTouch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
+function twoFinger(m){
+  if (!isTouch) return; const el=m.getContainer(); let tip=null, shownAt=0;
+  const hint=()=>{ if (Date.now()-shownAt<4000) return; shownAt=Date.now();
+    if (!tip){ tip=document.createElement("div"); tip.className="mhint"; tip.textContent="برای جابه‌جا کردن نقشه از دو انگشت استفاده کن"; el.appendChild(tip); }
+    tip.classList.add("show"); setTimeout(()=>tip.classList.remove("show"), 1300); };
+  let one=null;
+  el.addEventListener("touchstart", e=>{ one = e.touches.length===1 ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; }, {passive:true});
+  el.addEventListener("touchmove", e=>{ if (!one || e.touches.length!==1) return; const t=e.touches[0];
+    if (Math.abs(t.clientX-one.x)+Math.abs(t.clientY-one.y) > 24){ one=null; hint(); } }, {passive:true});
+}
 let map=null, carMk=null, meMk=null, trailLn=null, follow=true, destMk=null, routeLn=null;
 function initMap(){
   if (map){ setTimeout(()=>map.invalidateSize(),50); return; }
   if (!window.L){ $("map").textContent="نقشه بارگذاری نشد (اینترنت؟)"; return; }
   const c = S.last ? [S.last.lat,S.last.lon] : [35.7, 51.39];
-  map = L.map("map").setView(c, 14);
+  map = L.map("map", {dragging:!isTouch, tap:false}).setView(c, 14);
+  twoFinger(map);
   let tileErr=0;
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19, attribution:"© OpenStreetMap"})
     .on("tileerror", ()=>{ if (++tileErr===3) toast("نقشه‌ی زمینه باز نشد (اینترنت؟)"); }).addTo(map);
@@ -2279,9 +2294,9 @@ let lmap=null, lgLayer=null;
 function lgMapInit(){
   if (lmap){ setTimeout(()=>lmap.invalidateSize(),60); return; }
   if (!window.L){ $("lmap").textContent="نقشه بارگذاری نشد (اینترنت؟)"; return; }
-  lmap = L.map("lmap").setView(S.last ? [S.last.lat,S.last.lon] : [35.7, 51.39], 12);
+  lmap = L.map("lmap", {dragging:!isTouch, tap:false}).setView(S.last ? [S.last.lat,S.last.lon] : [35.7, 51.39], 12);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19, attribution:"© OpenStreetMap"}).addTo(lmap);
-  lgLayer = L.layerGroup().addTo(lmap);
+  lgLayer = L.layerGroup().addTo(lmap); twoFinger(lmap);
   setTimeout(()=>lmap.invalidateSize(),60);
 }
 const tmIcon = txt => L.divIcon({className:"", html:`<div class="tmpin">${txt}</div>`, iconSize:null, iconAnchor:[18,-6]});
@@ -2498,7 +2513,8 @@ function dcDraw(){
     g.stroke(); g.globalAlpha=1; g.fillStyle=s.c; g.font="10px Oxanium, sans-serif"; g.direction="ltr";
     if (s.k==="hp" || s.k==="tq"){                                   // دو محور: اسب چپ، گشتاور راست (مثل داینوی دستگاه)
       const left=s.k==="hp"; g.textAlign=left?"left":"right";
-      for (let q=1;q<=4;q++){ const v=lo+(hi-lo)*q/4, y=bot-(bot-top)*q/4; g.fillText(String(Math.round(v)), left?2:W-2, y+3); }
+      if (mx>0){ const d = hi-lo<4 ? 1 : 0;
+        for (let q=1;q<=4;q++){ const v=lo+(hi-lo)*q/4, y=bot-(bot-top)*q/4; g.fillText(v.toFixed(d), left?2:W-2, y+3); } }
       g.fillText(left?"hp":"Nm", left?2:W-2, bot-2); }
     else { g.textAlign="right"; g.fillText(`${s.n} ${fmt(hi, s.dec||0)}`, W-30, top+k*12); } });
   // نقطه‌ی بیشینه‌ی اسب و گشتاور با عدد و دورش
@@ -2555,7 +2571,7 @@ async function pkStats(){                                       // بیشتری�
   if (S.mode==="demo"){ (DC.demo ||= demoMinutes()).forEach(eat); }
   else if (FILEV) FILEV.pwr.forEach(eat);
   else { const db=await HDB.open(); if (db) await new Promise(ok=>{ const c=db.transaction("pwr").objectStore("pwr").openCursor(); c.onsuccess=()=>{ const x=c.result; if (!x) return ok(); eat(x.value); x.continue(); }; c.onerror=ok; }); }
-  const row=(n,x)=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal">${x.hp?`<b style="color:#5AD2F0">${fa(Math.round(x.hp))} اسب</b>${x.hpR?` <small>@ ${fa(Math.round(x.hpR))} دور</small>`:""}`:"--"} · ${x.tq?`<b style="color:#FFB060">${fa(Math.round(x.tq))} Nm</b>`:"--"}</td></tr>`;
+  const row=(n,x)=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal;direction:rtl;text-align:right">${x.hp?`<bdi><b style="color:#5AD2F0">${fa(Math.round(x.hp))} اسب</b>${x.hpR?` <small>در ${fa(Math.round(x.hpR))} دور</small>`:""}</bdi>`:"<bdi>--</bdi>"} · ${x.tq?`<bdi><b style="color:#FFB060" dir="ltr">${Math.round(x.tq)} Nm</b></bdi>`:"<bdi>--</bdi>"}</td></tr>`;
   $("pkTbl").innerHTML = row("امروز", P.today) + row("۷ روز گذشته", P.week) + row("همیشه", P.all) +
     (store.get("dynoHp") ? `<tr><td class="n">عدد ${store.get("dynoSrc")==="dyno"?"داینو":"کاتالوگ"}</td><td class="v">${fa(store.get("dynoHp"))} اسب</td></tr>` : "");
   ptrimHint(P.all.hp);
@@ -3019,10 +3035,14 @@ function parseLines(buf){
 }
 // فرستادن: بلوتوث ← وای‌فای ← اینترنت
 async function send(c, quiet){
-  if (LK.ble && bleRx){ try{ await bleQueue(c); return true; }catch(e){} }
-  if (LK.wifi){ try{ const r=await fetch(`http://${LK.ip}/cmd?c=${encodeURIComponent(c)}`); const t=(await r.text()).trim(); if (t) replyMsg(t); return true; }catch(e){} }
-  if (LK.mq && LK.netSrv && LK.pair && LK.net){ netSend(c); return true; }
-  if (!quiet) toast("به دستگاه وصل نیستیم");
+  for (let tr=0; tr<2; tr++){
+    if (LK.ble && bleRx){ try{ await bleQueue(c); return true; }catch(e){} }
+    if (LK.wifi){ try{ const r=await fetch(`http://${LK.ip}/cmd?c=${encodeURIComponent(c)}`); const t=(await r.text()).trim(); if (t) replyMsg(t); return true; }catch(e){} }
+    if (LK.mq && LK.netSrv && LK.pair && LK.net){ netSend(c); return true; }
+    if (tr===0 && (LK.ble || (bleWant && Date.now()-(LKSTAT.drops[0]?.[0]||0) < 8000))) await sleep(1500);   // بلوتوث همین الان داره دوباره وصل می‌شه: یه لحظه صبر و دوباره
+    else break;
+  }
+  if (!quiet) toast(linkName() ? "دستور نرسید؛ دوباره بزن" : "به دستگاه وصل نیستیم");
   return false;
 }
 let bleChain = Promise.resolve();
@@ -3063,7 +3083,7 @@ async function bleOpen(){
   await tx.startNotifications();
   const quick = LK.bleAt && Date.now()-(LKSTAT.drops[0]?.[0]||0) < 8000;   // همین الان قطع شده بود
   LK.ble=true; LK.bleAt=Date.now(); clearTimeout(LK.lostT); goLive();
-  await send("pair"); if (!quick){ await send("cfg"); await send("data"); }
+  await send("pair", true); if (!quick){ await send("cfg", true); await send("data", true); }
   if (!quick) addLog("ok","با بلوتوث وصل شد");
   onLinkUp();
 }
