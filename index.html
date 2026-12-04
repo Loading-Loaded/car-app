@@ -2851,7 +2851,7 @@ setTimeout(()=>{ if (!store.get("wizDone")) wizOpen(0); }, 3200);
   const box=$("intro"); if (!box) return; let done=false;
   const end=()=>{ if (done) return; done=true; box.classList.add("out"); setTimeout(()=>box.remove(), 550); };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches){ box.classList.add("still"); setTimeout(end, 1000); }
-  else requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(end, 2750))));   // از اولین فریم کشیده‌شده
+  else requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(end, 2750)));   // از اولین فریم کشیده‌شده
   setTimeout(end, 6000);                                         // در هر حال
   box.addEventListener("click", end);
 })();
