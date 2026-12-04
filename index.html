@@ -236,6 +236,8 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .lgi .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:0}
 .lgev{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;width:100%;background:transparent;border-inline:0;border-top:0;text-align:right}
 .lgev:last-child{border-bottom:0}
+.dyv canvas{width:100%;height:260px;display:block;border-radius:10px;background:#0a0f14;touch-action:none}
+.dymax{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:13px} .dymax b{font:700 14px var(--f-num)}
 .filebar{border-color:var(--accent2)} .filebar b{color:var(--accent2)}
 .dtcrow{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .dtcrow:last-child{border-bottom:0} .dtcrow b{font:700 16px var(--f-num);color:var(--warn)} .dtcrow small{color:var(--dim);font-size:12px;line-height:1.6}
@@ -365,6 +367,10 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.94;
   background:var(--panel2);color:var(--fg);border:1px solid var(--line);box-shadow:0 2px 8px #0005;z-index:2000;pointer-events:none}
 .toast.show{transform:translate(-50%,0)}
+.lkpill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:2100;pointer-events:none;
+  height:24px;line-height:24px;padding:0 11px;border-radius:99px;font-size:11.5px;background:color-mix(in srgb,var(--panel2) 82%,transparent);
+  border:1px solid var(--line);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s ease;white-space:nowrap}
+.lkpill.show{opacity:1} .lkpill b{font-weight:700;margin-inline-end:4px} .lkpill.on b{color:var(--ok)} .lkpill.off b{color:var(--dim)}
 
 .pill.flash{animation:pflash .9s ease 2}
 @keyframes pflash{50%{background:color-mix(in srgb,currentColor 22%,transparent)}}
@@ -505,11 +511,18 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div class="card" data-lgs="logs" id="lgTrips"></div>
     <div class="card" data-lgs="logs-map" id="lgMapList"></div>
     <div data-lgs="logs-ev" id="lgEv"></div>
+    <div class="card" data-lgs="logs-pwr">
+      <div class="row between"><h3 style="margin:0">منحنی داینو</h3><span class="note" id="dyNote"></span></div>
+      <div class="dyv" id="dyBox" style="margin-top:8px"><canvas id="dyCv" aria-label="منحنی اسب و گشتاور بر حسب دور موتور"></canvas></div>
+      <div class="dread" id="dyRead">انگشت رو روی نمودار بکش تا اسب و گشتاور هر دور رو ببینی.</div>
+      <div class="dymax" id="dyMax"></div>
+      <div class="dser" id="dyRuns"></div>
+    </div>
     <div class="card" data-lgs="logs-pwr"><h3>بیشترین اسب و گشتاور</h3><table class="kv" id="pkTbl"></table></div>
     <div class="card" data-lgs="logs-pwr">
       <div class="row between"><h3 style="margin:0">اسب و گشتاور در طول زمان</h3><span class="note" id="dcSpan"></span></div>
       <div class="dctl">
-        <div class="seg" id="dcWin"><button data-w="600">۱۰ دقیقه</button><button data-w="3600">۱ ساعت</button><button data-w="7200">۲ ساعت</button><button data-w="-1">کل سفر</button><button data-w="86400">روز</button><button data-w="0">همه</button></div>
+        <div class="seg" id="dcWin"><button data-w="60">۱ دقیقه</button><button data-w="600">۱۰ دقیقه</button><button data-w="3600">۱ ساعت</button><button data-w="7200">۲ ساعت</button><button data-w="-1">کل سفر</button><button data-w="86400">روز</button><button data-w="0">همه</button></div>
       </div>
       <div class="dcv" id="dcBox" style="margin-top:8px"><canvas id="dcCv" aria-label="نمودار قدرت، دور، سرعت در طول زمان"></canvas></div>
       <div class="dctl"><button class="btn" id="dcOld" aria-label="عقب‌تر">→ قبل</button><button class="btn" id="dcZin">بزرگ‌نمایی +</button><button class="btn" id="dcZout">کوچک‌نمایی −</button><button class="btn" id="dcNew" aria-label="جلوتر">بعد ←</button><button class="btn" id="dcEnd">الان</button></div>
@@ -861,6 +874,8 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <div class="set" id="landRow"><div class="t">گوشی افقی<small>گیج نواری: یه گیج بزرگ، اون یکی توی کادرش</small></div><div class="seg" id="landBig"><button data-v="rpm">دور موتور</button><button data-v="spd">سرعت</button></div></div>
       <div class="set"><div class="t">شکل گیج‌ها روی دستگاه</div><div class="seg" data-opt="gstyle"><button data-v="0">گرد</button><button data-v="1">نواری</button><button data-v="2">مدرن</button></div></div>
       <div class="set"><div class="t">تم رنگ<small id="themeName"></small></div><div class="swatches" id="themes"></div></div>
+      <div class="set"><div class="t">ظاهر اپ<small>فقط روی همین گوشی</small></div><div class="seg" id="appLook"><button data-v="auto">خودکار</button><button data-v="light">روشن</button><button data-v="dark">تیره</button></div></div>
+      <div class="set" data-need="daynight"><div class="t">صفحه‌ی دستگاه<small id="dnTxt">خودکار: شب از ۷ عصر تا ۶ صبح</small></div><div class="seg" data-opt="daynight"><button data-v="auto">خودکار</button><button data-v="day">روز</button><button data-v="night">شب</button></div></div>
       <div class="set"><div class="t">نور روز</div><div class="stepper" data-num="bday"><button aria-label="کم کن">−</button><output></output><button aria-label="زیاد کن">+</button></div></div>
       <div class="set"><div class="t">نور شب</div><div class="stepper" data-num="bnight"><button aria-label="کم کن">−</button><output></output><button aria-label="زیاد کن">+</button></div></div>
       <div class="set"><div class="t">نور خودکار شب<small>۷ شب تا ۶ صبح از روی ساعت</small></div><input type="checkbox" class="switch" data-flag="bauto" aria-label="نور خودکار"></div>
@@ -925,7 +940,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.17</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.18</span></div></div>
     </div>
   </section>
 </main>
@@ -947,6 +962,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   <button class="btn primary" id="instGo" hidden>نصب</button>
   <button class="iconbtn" id="instX" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lkpill" id="lkPill" role="status" aria-live="polite"></div>
 <div class="wiz" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wizT">
   <div class="wizbox">
     <div class="row between"><b id="wizT">راه‌اندازی</b><button class="iconbtn" id="wizX" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -982,7 +998,7 @@ function toast(msg, kind="", ms=2200){
 }
 const vib = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
 
-const CFG_DEF = { lang:"fa", gstyle:2, theme:6, rotate:0, saver:1, svdelay:60, svswap:50, istyle:1, welcome:true, demo:false, bday:100, bnight:30, bauto:true,
+const CFG_DEF = { lang:"fa", gstyle:2, theme:6, rotate:0, saver:1, daynight:"auto", svdelay:60, svswap:50, istyle:1, welcome:true, demo:false, bday:100, bnight:30, bauto:true,
   sound:true, vol:80, spifast:true, guard:false, cloud:true, sms:"", wname:"LEXUS", svo:10000, sva:20000, svp:30000, svb:60000, spdal:0,
   weight:1150, tank:50, disp:1600, fcal:100, fuel8:4 };
 const S = {
@@ -2170,7 +2186,7 @@ function lgOpen(v){
   document.querySelectorAll("[data-lgs]").forEach(el=>el.hidden = !el.dataset.lgs.split(" ").includes(v));
   lgSyncTxt();
   if (v==="logs-map" || v==="logs-trip") lgMapInit();
-  if (v==="logs-pwr"){ if (isLive() && !FILEV && Date.now()-(HS.pwrAt||0) > 600000){ HS.pwrAt=Date.now(); send("pwrlog 7200", true); send("runs 8", true); } dcOpen(); pkStats(); }
+  if (v==="logs-pwr"){ if (isLive() && !FILEV && Date.now()-(HS.pwrAt||0) > 600000){ HS.pwrAt=Date.now(); send("pwrlog 7200", true); send("runs 8", true); } dcOpen(); pkStats(); dyOpen(); }
   if (isLive() && !HS.busy && Date.now()-HS.at > 60000) histSyncStart();
   lgRender();
 }
@@ -2318,13 +2334,13 @@ const PDB = {
     const one = dir => new Promise(ok=>{ const c=st.openCursor(null, dir); c.onsuccess=()=>ok(c.result?c.result.key:null); c.onerror=()=>ok(null); });
     const a=await one("next"), b=await one("prev"); return a==null?null:[a,b]; },
 };
-const DSER = [ {k:"hp", n:"اسب", u:"اسب", c:"#5af6bd", on:true, agg:"max", w:2.2}, {k:"tq", n:"گشتاور", u:"Nm", c:"#ffa040", on:true, agg:"max", w:2.2},
+const DSER = [ {k:"hp", n:"اسب", u:"اسب", c:"#5AD2F0", on:true, agg:"max", w:2}, {k:"tq", n:"گشتاور", u:"Nm", c:"#FFB060", on:true, agg:"max", w:2},
   {k:"rpm", n:"دور موتور", u:"rpm", c:"#8a93a6", on:true, agg:"max", w:1, a:.55}, {k:"kmh", n:"سرعت", u:"km/h", c:"#4adaff", on:false, agg:"max"},
   {k:"ign", n:"آوانس", u:"°", c:"#b9a3ff", on:false, agg:"avg"}, {k:"batt", n:"باتری", u:"V", c:"#7bf3ce", on:false, agg:"avg", dec:1}, {k:"cool", n:"دمای آب", u:"°C", c:"#ff8a7b", on:false, agg:"max"} ];
-if (!store.get("dcSer14")){ store.set("dcSer", null); store.set("dcSer14", 1); }
+if (!store.get("dcSer18")){ store.set("dcSer", null); store.set("dcSer18", 1); if (store.get("dcWin")==null) store.set("dcWin", 60); }
 (store.get("dcSer")||[]).forEach(k=>{ const s=DSER.find(x=>x.k===k); if (s) s.on=true; });
 if (store.get("dcSer")) DSER.forEach(s=>s.on = store.get("dcSer").includes(s.k));
-const DC = { x0:0, x1:0, win: store.get("dcWin") ?? 3600, recs:[], bounds:null, cur:null, loadAt:0, demo:null };
+const DC = { x0:0, x1:0, win: store.get("dcWin") ?? 60, recs:[], bounds:null, cur:null, loadAt:0, demo:null };
 $("dcSer").innerHTML = DSER.map(s=>`<button data-k="${s.k}" style="--c:${s.c}" aria-pressed="${s.on}"><i></i>${s.n}</button>`).join("");
 $("dcSer").onclick = e=>{ const b=e.target.closest("button"); if (!b) return; const s=DSER.find(x=>x.k===b.dataset.k); s.on=!s.on; b.setAttribute("aria-pressed", s.on);
   store.set("dcSer", DSER.filter(x=>x.on).map(x=>x.k)); dcDraw(); };
@@ -2346,7 +2362,7 @@ async function dcFill(p){                                        // «pwrlog»: 
   DC.bounds=null; if (S.view==="logs-pwr") dcView(DC.win||3600, true);
 }
 function demoMinutes(){
-  const out=[], now=Math.floor(Date.now()/60)*60;
+  const out=[], now=Math.floor(Date.now()/60000)*60;
   const sess=(t0, mins)=>{ for (let m=0;m<mins;m++){ const r={t:t0+m*60, dt:0.2, hp:[], tq:[], ign:[], rpm:[], kmh:[], batt:[], cool:[]};
     for (let i=0;i<300;i++){ const x=(m*300+i)/600, rpm=1400+Math.abs(Math.sin(x*1.7))*3600*(0.5+0.5*Math.sin(x/3)**2), v=Math.min(120, rpm/45*(0.7+0.3*Math.sin(x/5)));
       r.rpm.push(Math.round(rpm)); r.kmh.push(Math.round(v)); const hp=rpm/6000*95*(0.5+0.5*Math.sin(x*2.3)**2); r.hp.push(+hp.toFixed(1)); r.tq.push(+(hp*7121/rpm).toFixed(1));
@@ -2404,9 +2420,10 @@ function dcDraw(){
     $("dcNote").textContent = ""; DC.cols=null; return; }
   // زمان: خطوط عمودی
   g.strokeStyle=line; g.lineWidth=1; g.fillStyle=dim; g.font="10px Oxanium, sans-serif"; g.textAlign="center";
-  const steps=[60,300,600,1800,3600,7200,10800,21600,43200,86400], st=steps.find(s=>span/s<=6)||86400;
+  const steps=[10,15,30,60,300,600,1800,3600,7200,10800,21600,43200,86400], st=steps.find(s=>span/s<=6)||86400;
+  const mmss = t => { const d=new Date(t*1000); return String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0"); };
   for (let t=Math.ceil(x0/st)*st; t<x1; t+=st){ const x=(t-x0)/span*W; g.beginPath(); g.moveTo(x,top); g.lineTo(x,bot); g.stroke();
-    g.fillText(st>=86400 ? new Date(t*1000).toLocaleDateString("fa-IR",{day:"numeric",month:"short"}) : dTime(t), x, H-6); }
+    g.fillText(st>=86400 ? new Date(t*1000).toLocaleDateString("fa-IR",{day:"numeric",month:"short"}) : st<60 ? mmss(t) : dTime(t), x, H-6); }
   g.beginPath(); g.moveTo(0,bot); g.lineTo(W,bot); g.stroke();
   const NC=Math.round(W), cols={};
   const on=DSER.filter(s=>s.on), calc=on.concat(on.some(s=>s.k==="rpm") ? [] : [DSER.find(s=>s.k==="rpm")]);
@@ -2423,8 +2440,12 @@ function dcDraw(){
     g.strokeStyle=s.c; g.globalAlpha=s.a||1; g.lineWidth=s.w||1.6; g.beginPath(); let pen=false, gap=0;
     for (let i=0;i<NC;i++){ const v=c.v[i]; if (isNaN(v)){ if (++gap>Math.max(3, NC*0.01)) pen=false; continue; } gap=0;
       const y=bot-(v-lo)/(hi-lo)*(bot-top); if (pen) g.lineTo(i,y); else { g.moveTo(i,y); pen=true; } }
-    g.stroke(); g.globalAlpha=1; g.fillStyle=s.c; g.textAlign="right"; g.font="10px Oxanium, sans-serif";
-    g.fillText(`${s.n} ${fmt(hi, s.dec||0)}`, W-4, top+k*12); });
+    g.stroke(); g.globalAlpha=1; g.fillStyle=s.c; g.font="10px Oxanium, sans-serif"; g.direction="ltr";
+    if (s.k==="hp" || s.k==="tq"){                                   // دو محور: اسب چپ، گشتاور راست (مثل داینوی دستگاه)
+      const left=s.k==="hp"; g.textAlign=left?"left":"right";
+      for (let q=1;q<=4;q++){ const v=lo+(hi-lo)*q/4, y=bot-(bot-top)*q/4; g.fillText(String(Math.round(v)), left?2:W-2, y+3); }
+      g.fillText(left?"hp":"Nm", left?2:W-2, bot-2); }
+    else { g.textAlign="right"; g.fillText(`${s.n} ${fmt(hi, s.dec||0)}`, W-30, top+k*12); } });
   // نقطه‌ی بیشینه‌ی اسب و گشتاور با عدد و دورش
   const rc=cols.rpm; let lastLy=-99;
   on.filter(s=>s.k==="hp"||s.k==="tq").forEach(s=>{ const c=cols[s.k]; if (c.hi==null) return; let mi=-1, mv=-Infinity;
@@ -2479,7 +2500,7 @@ async function pkStats(){                                       // بیشتری�
   if (S.mode==="demo"){ (DC.demo ||= demoMinutes()).forEach(eat); }
   else if (FILEV) FILEV.pwr.forEach(eat);
   else { const db=await HDB.open(); if (db) await new Promise(ok=>{ const c=db.transaction("pwr").objectStore("pwr").openCursor(); c.onsuccess=()=>{ const x=c.result; if (!x) return ok(); eat(x.value); x.continue(); }; c.onerror=ok; }); }
-  const row=(n,x)=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal">${x.hp?`<b style="color:#5af6bd">${fa(Math.round(x.hp))} اسب</b>${x.hpR?` <small>@ ${fa(Math.round(x.hpR))} دور</small>`:""}`:"--"} · ${x.tq?`<b style="color:#ffa040">${fa(Math.round(x.tq))} Nm</b>`:"--"}</td></tr>`;
+  const row=(n,x)=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal">${x.hp?`<b style="color:#5AD2F0">${fa(Math.round(x.hp))} اسب</b>${x.hpR?` <small>@ ${fa(Math.round(x.hpR))} دور</small>`:""}`:"--"} · ${x.tq?`<b style="color:#FFB060">${fa(Math.round(x.tq))} Nm</b>`:"--"}</td></tr>`;
   $("pkTbl").innerHTML = row("امروز", P.today) + row("۷ روز گذشته", P.week) + row("همیشه", P.all) +
     (store.get("dynoHp") ? `<tr><td class="n">عدد ${store.get("dynoSrc")==="dyno"?"داینو":"کاتالوگ"}</td><td class="v">${fa(store.get("dynoHp"))} اسب</td></tr>` : "");
   ptrimHint(P.all.hp);
@@ -2490,6 +2511,78 @@ function ptrimHint(meas){                                         // اسب ان
   $("pkTbl").insertAdjacentHTML("beforeend", `<tr><td colspan="2"><div class="note">بیشترین اسبی که دستگاه اندازه گرفته (${fa(Math.round(meas))}) با عدد داینو (${fa(dyno)}) فرق داره.</div>
     <button class="btn primary" style="margin-top:6px" onclick="setCfg('ptrim', ${sug}); toast('ضریب قدرت شد ${fa(sug)}٪','ok')">ضریب قدرت رو بکن ${fa(sug)}٪ (الان ${fa(pt)}٪)</button></td></tr>`);
 }
+// ===== منحنی داینو: اسب (چپ، فیروزه‌ای) و گشتاور (راست، نارنجی) بر حسب دور؛ شتاب‌گیری‌ها کم‌رنگ روی همون =====
+const DY = { dev: store.get("dyno") || null, runsOn: new Set(), cur: null, demo: null };
+const DYC = { hp:"#5AD2F0", tq:"#FFB060" };
+function dyDev(){
+  if (S.mode==="demo"){ if (!DY.demo){ const hp=[], tq=[]; for (let i=0;i<28;i++){ const r=1000+250*i, t=r<1250||r>6750 ? null : 95+70*Math.sin(Math.PI*(r-1000)/6400)+(r<3750?(r-1000)/50:55-(r-3750)/40);
+      tq.push(t==null?null:+t.toFixed(1)); hp.push(t==null?null:+(t*r/7121).toFixed(1)); } DY.demo={rpm0:1000, step:250, hp, tq}; } return DY.demo; }
+  return FILEV ? (FILEV.dyno||null) : DY.dev;
+}
+function dyGot(d){ if (!d || !Array.isArray(d.hp)) return; DY.dev=d; store.set("dyno", d); if (S.view==="logs-pwr") dyDraw(); }
+// هر شتاب‌گیری (سرعت و دور هر ۰.۲ ثانیه) → اسب و گشتاور هر ۲۵۰ دور: نیرو = جرم × شتاب + غلتش + هوا
+function dyFromRun(r){
+  const dt=+r.dt||0.2, v=(r.spd||[]).map(x=>+x/3.6), rp=(r.rpm||[]).map(Number), m=(+S.cfg.weight||1150)+75, n=Math.min(v.length, rp.length);
+  if (n<6) return null; const hp=new Array(28).fill(null), tq=new Array(28).fill(null), cnt=new Array(28).fill(0), sh=new Array(28).fill(0), st=new Array(28).fill(0);
+  for (let i=2;i<n-2;i++){ const a=(v[i+2]-v[i-2])/(4*dt), vv=v[i], rpm=rp[i]; if (a<=0.05 || vv<2 || rpm<1000) continue;
+    const P = m*a*vv + 0.015*m*9.81*vv + 0.5*1.2*0.7*vv*vv*vv, k=Math.round((rpm-1000)/250); if (k<0||k>27) continue;
+    sh[k]+=P/745.7; st[k]+=P/(rpm*2*Math.PI/60); cnt[k]++; }
+  for (let k=0;k<28;k++) if (cnt[k]){ hp[k]=+(sh[k]/cnt[k]).toFixed(1); tq[k]=+(st[k]/cnt[k]).toFixed(1); }
+  return hp.some(x=>x) ? {rpm0:1000, step:250, hp, tq} : null;
+}
+function dyRunsList(){ const rs = FILEV ? FILEV.runs : HS.runs; return (rs||[]).filter(r=>r.spd && r.rpm).slice().sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,6); }
+function dyRunsRender(){ const L_=dyRunsList();
+  $("dyRuns").innerHTML = L_.length ? L_.map((r,i)=>`<button data-ri="${i}" style="--c:${DYC.hp}" aria-pressed="${DY.runsOn.has(r.t)}"><i></i>شتاب ${r.t?dDay(r.t).split(" ").slice(1).join(" ")+" "+dTime(r.t):fa(i+1)}</button>`).join("") : ""; }
+$("dyRuns").onclick=e=>{ const b=e.target.closest("[data-ri]"); if (!b) return; const r=dyRunsList()[+b.dataset.ri]; if (!r) return;
+  DY.runsOn.has(r.t) ? DY.runsOn.delete(r.t) : DY.runsOn.add(r.t); dyRunsRender(); dyDraw(); };
+const dySmooth=(g, pts)=>{ if (pts.length<2) return; g.moveTo(pts[0][0], pts[0][1]);
+  for (let i=0;i<pts.length-1;i++){ const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+    g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6, p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6, p2[0], p2[1]); } };
+function dyAt(c, rpm, key){ if (!c) return null; const f=(rpm-c.rpm0)/c.step, i=Math.floor(f), a=c[key]?.[i], b=c[key]?.[i+1];
+  if (a==null && b==null) return null; if (a==null) return f>i+0.5?b:null; if (b==null) return f<i+0.5?a:null; return a+(b-a)*(f-i); }
+function dyDraw(){
+  const cv=$("dyCv"); if (!cv) return; const box=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1, W=Math.max(220, box.width), H=260;
+  cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const main=dyDev(), runs=dyRunsList().filter(r=>DY.runsOn.has(r.t)).map(dyFromRun).filter(Boolean), all=[main,...runs].filter(Boolean);
+  const L=34, R=W-36, T=12, B=H-24;
+  g.font="10px Oxanium, sans-serif"; g.direction="ltr";
+  if (!all.length){ g.fillStyle="#8ca0b4"; g.textAlign="center"; g.font="13px Vazirmatn, sans-serif"; g.direction="rtl";
+    cvWrap(g, isLive() ? "منحنی داینو هنوز از دستگاه نیومده؛ چند بار تا دور بالا گاز بده." : "به دستگاه وصل شو تا منحنی داینوی ماشین بیاد.", W/2, H/2, W-30, 20);
+    $("dyMax").innerHTML=""; $("dyNote").textContent=""; DY.geo=null; return; }
+  let rMax=0, hpMax=0, tqMax=0;
+  all.forEach(c=>c.hp.forEach((x,i)=>{ if (x!=null){ rMax=Math.max(rMax, c.rpm0+c.step*i); hpMax=Math.max(hpMax,x); } if (c.tq[i]!=null) tqMax=Math.max(tqMax, c.tq[i]); }));
+  const r0=1000, r1=Math.max(7000, Math.ceil(rMax/1000)*1000), nice=v=>{ const s=v<=60?10:v<=150?25:v<=300?50:100; return Math.ceil(v*1.08/s)*s; };
+  const hT=nice(hpMax||100), qT=nice(tqMax||150);
+  const X=r=>L+(r-r0)/(r1-r0)*(R-L), Yh=v=>B-v/hT*(B-T), Yq=v=>B-v/qT*(B-T);
+  g.strokeStyle="#1d2a36"; g.lineWidth=1;
+  for (let r=r0;r<=r1;r+=1000){ g.beginPath(); g.moveTo(X(r),T); g.lineTo(X(r),B); g.stroke(); g.fillStyle="#8ca0b4"; g.textAlign="center"; g.fillText(String(r/1000), X(r), H-8); }
+  g.textAlign="right"; g.fillStyle="#8ca0b4"; g.fillText("rpm", L-4, H-8);
+  for (let k=0;k<=4;k++){ const y=B-(B-T)*k/4; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke();
+    g.fillStyle=DYC.hp; g.textAlign="right"; g.fillText(String(Math.round(hT*k/4)), L-4, y+3); g.fillStyle=DYC.tq; g.textAlign="left"; g.fillText(String(Math.round(qT*k/4)), R+4, y+3); }
+  g.fillStyle=DYC.hp; g.textAlign="left"; g.fillText("hp", 2, T+2); g.fillStyle=DYC.tq; g.textAlign="right"; g.fillText("Nm", W-2, T+2);
+  const curve=(c, key, Y, col, alpha)=>{ g.strokeStyle=col; g.globalAlpha=alpha; g.lineWidth=2; g.beginPath(); let seg=[];
+    const flush=()=>{ if (seg.length>1) dySmooth(g, seg); seg=[]; };
+    c[key].forEach((v,i)=>{ if (v==null){ flush(); return; } seg.push([X(c.rpm0+c.step*i), Y(v)]); }); flush(); g.stroke(); g.globalAlpha=1; };
+  runs.forEach(c=>{ curve(c,"hp",Yh,DYC.hp,.35); curve(c,"tq",Yq,DYC.tq,.35); });
+  const ref = main || runs[0];
+  if (main){ curve(main,"hp",Yh,DYC.hp,1); curve(main,"tq",Yq,DYC.tq,1); }
+  // بیشینه‌ها
+  const mx = key => { let bi=-1, bv=-1; ref[key].forEach((v,i)=>{ if (v!=null && v>bv){ bv=v; bi=i; } }); return bi<0?null:[bv, ref.rpm0+ref.step*bi]; };
+  const mh=mx("hp"), mq=mx("tq");
+  $("dyMax").innerHTML = [mh && `<span style="color:${DYC.hp}">بیشترین <b>${fa(Math.round(mh[0]))}</b> اسب @ <b>${fa(mh[1])}</b></span>`,
+    mq && `<span style="color:${DYC.tq}">بیشترین <b>${fa(Math.round(mq[0]))}</b> Nm @ <b>${fa(mq[1])}</b></span>`].filter(Boolean).join("");
+  $("dyNote").textContent = main ? (S.mode==="demo" ? "نمایشی" : FILEV ? "از فایل" : "از دستگاه") : "از شتاب‌گیری";
+  DY.geo={X, Yh, Yq, r0, r1, L, R, T, B, ref};
+  if (DY.cur!=null){ const r=DY.cur, x=X(r), hv=dyAt(ref,r,"hp"), qv=dyAt(ref,r,"tq");
+    g.strokeStyle="#e8f0f8"; g.lineWidth=1; g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke();
+    [[hv,Yh,DYC.hp],[qv,Yq,DYC.tq]].forEach(([v,Y,c])=>{ if (v==null) return; g.fillStyle=c; g.beginPath(); g.arc(x, Y(v), 4, 0, 7); g.fill(); });
+    $("dyRead").innerHTML = `<b class="num">${fa(Math.round(r/50)*50)}</b> دور · <span style="color:${DYC.hp}">${hv==null?"--":fa(Math.round(hv))} اسب</span> · <span style="color:${DYC.tq}">${qv==null?"--":fa(Math.round(qv))} Nm</span>`; }
+}
+(function(){ const box=$("dyBox"); const at=x=>{ const G=DY.geo; if (!G) return; const px=x-box.getBoundingClientRect().left; DY.cur=clamp(G.r0+(px-G.L)/(G.R-G.L)*(G.r1-G.r0), G.r0, G.r1); dyDraw(); };
+  box.addEventListener("touchstart", e=>at(e.touches[0].clientX), {passive:true}); box.addEventListener("touchmove", e=>at(e.touches[0].clientX), {passive:true});
+  box.addEventListener("mousemove", e=>at(e.clientX)); window.addEventListener("resize", ()=>{ if (S.view==="logs-pwr") dyDraw(); }); })();
+function dyOpen(){ if (isLive() && !FILEV && fwAtLeast("33.36")) send("dyno", true); const L_=dyRunsList(); if (L_[0] && !DY.runsOn.size && !dyDev()) DY.runsOn.add(L_[0].t); dyRunsRender(); dyDraw(); }
+
 // بازه‌های «نگه دار» روی نمودار
 function dcSavedRender(){ const L_=store.get("dcSaved")||[];
   $("dcSaved").innerHTML = L_.map((x,i)=>`<button data-si="${i}" style="--c:var(--accent)"><i></i>${esc(x.n)}<span class="note"> · ${dDay(x.t0).split(" ").slice(1).join(" ")}</span></button>`).join(""); }
@@ -2505,6 +2598,7 @@ $("logExp").onclick=async()=>{
   const d=new Date(), p=n=>String(n).padStart(2,"0");
   const name=`eyebox_log_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
   const data = FILEV ? {hist:FILEV.hist, pwr:FILEV.pwr, runs:FILEV.runs} : S.mode==="demo" ? {hist:demoHist(), pwr:(DC.demo ||= demoMinutes()), runs:[]} : {hist:await HDB.all(), pwr:await pwrAll(), runs:HS.runs};
+  data.dyno = FILEV ? FILEV.dyno : dyDev();
   const out = Object.assign({app:"ibox", v:1, at:Math.floor(Date.now()/1000), car:store.get("carName")||"", fw:S.d.fw||"", saved:store.get("dcSaved")||[]}, data);
   const url=URL.createObjectURL(new Blob([JSON.stringify(out)], {type:"application/json"}));
   const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
@@ -2513,16 +2607,16 @@ $("logExp").onclick=async()=>{
 $("logImpBtn").onclick=()=>$("logImp").click();
 $("logImp").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if (!f) return;
   try{ const j=JSON.parse(await f.text()); if (!Array.isArray(j.hist) && !Array.isArray(j.pwr)) throw 0;
-    FILEV={ name:f.name, hist:(j.hist||[]).filter(r=>r && typeof r.s==="number"), pwr:(j.pwr||[]).filter(r=>r && r.t).sort((a,b)=>a.t-b.t), runs:j.runs||[], model:null };
+    FILEV={ name:f.name, hist:(j.hist||[]).filter(r=>r && typeof r.s==="number"), pwr:(j.pwr||[]).filter(r=>r && r.t).sort((a,b)=>a.t-b.t), runs:j.runs||[], dyno:j.dyno||null, model:null };
     LG.range=0; fileViewSync(); toast("فایل باز شد؛ فقط برای دیدن", "ok"); }
   catch(err){ toast("این فایل لاگ آی‌باکس نیست", "hot"); } };
 $("fileClose").onclick=()=>{ FILEV=null; LG.range=store.get("lgRange") ?? 7; fileViewSync(); };
 function fileViewSync(){
   $("fileBar").hidden=!FILEV; $("syncBar").hidden=!!FILEV; if (FILEV) $("fileName").textContent=`${FILEV.name} · ${fa(FILEV.hist.length)} رکورد · ${fa(FILEV.pwr.length)} دقیقه نمودار`;
   DC.bounds=null; onDevSync();
-  if (S.view==="logs-pwr"){ dcOpen(); pkStats(); } lgRender();
+  if (S.view==="logs-pwr"){ dcOpen(); pkStats(); dyOpen(); } lgRender();
 }
-function runGot(r){ HS.runs = HS.runs.filter(x=>x.t!==r.t || x.km!==r.km).concat([r]); if (S.view==="logs-pwr") lgRender(); }
+function runGot(r){ HS.runs = HS.runs.filter(x=>x.t!==r.t || x.km!==r.km).concat([r]); if (S.view==="logs-pwr"){ lgRender(); dyRunsRender(); dyDraw(); } }
 function lgRuns(evRuns){
   const rs = FILEV ? (FILEV.runs.length ? FILEV.runs.map(r=>({t:r.t, t100:r.sp?.["100"], qm:r.qm, vmax:r.vmax})) : evRuns) : HS.runs.length ? HS.runs.map(r=>({t:r.t, t100:r.sp?.["100"], qm:r.qm, vmax:r.vmax})) : evRuns;
   $("lgRuns").innerHTML = rs.length ? rs.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(r=>`<tr><td>${r.t?dDay(r.t)+" "+dTime(r.t):"--"}</td><td class="num">${r.t100?fa((+r.t100).toFixed(1)):"--"}</td><td class="num">${r.qm?fa((+r.qm).toFixed(1)):"--"}</td><td class="num">${fa(r.vmax||"--")}</td></tr>`).join("")
@@ -2575,12 +2669,14 @@ $("themes").innerHTML = THEMES.map(([k,n,bg,fg],i)=>`<button class="swatch" data
 function setCfg(k,v){
   if (!isLive()) toast(S.mode==="demo" ? "حالت نمایشی: فقط توی اپ عوض شد" : "به دستگاه وصل نیستیم؛ ذخیره نشد", S.mode==="demo"?"":"hot", 2600);
   S.cfg[k]=v; store.set("cfg",S.cfg);
-  if (isLive()) send(k==="rf" ? `rf ${v?"on":"off"}` : `set ${k} ${typeof v==="boolean"?(v?"on":"off"):v}`);
+  if (isLive()) send(k==="rf" ? `rf ${v?"on":"off"}` : k==="daynight" ? `daynight ${v}` : `set ${k} ${typeof v==="boolean"?(v?"on":"off"):v}`);
   renderSettings();
 }
 function renderSettings(){
   document.querySelectorAll(".seg[data-opt]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(String(S.cfg[g.dataset.opt])===b.dataset.v))));
   document.querySelectorAll("[data-flag]").forEach(c=>c.checked=!!S.cfg[c.dataset.flag]);
+  if ($("dnTxt")) $("dnTxt").textContent = (S.cfg.daynight==="day" ? "همیشه نور روز" : S.cfg.daynight==="night" ? "همیشه نور شب" : "خودکار: شب از ۷ عصر تا ۶ صبح") + (S.cfg.isnight!=null && isLive() ? ` · الان ${S.cfg.isnight?"شب":"روز"}` : "");
+  document.querySelectorAll("#appLook button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===(store.get("appLook")||"auto")));
   document.querySelectorAll("[data-need]").forEach(el=>el.classList.toggle("needoff", isLive() && !!S.devCfg && !(el.dataset.need in S.devCfg)));
   if ($("carIdTxt")) $("carIdTxt").textContent = [store.get("carName"), store.get("carVin"), store.get("dynoHp") && fa(store.get("dynoHp"))+" اسب"].filter(Boolean).join(" · ") || "تنظیم نشده";
   document.querySelectorAll(".stepper[data-num]").forEach(s=>{ const k=s.dataset.num; if (!NUMS[k]) return; const [u,,, ,dec]=NUMS[k]; s.querySelector("output").textContent=(S.cfg[k]==null?"--":Number(S.cfg[k]).toFixed(dec))+" "+u; });
@@ -2598,6 +2694,9 @@ document.querySelectorAll("[data-flag]").forEach(c=>c.addEventListener("change",
   if (c.dataset.flag==="guard") addLog("info", c.checked?"محافظ پارک روشن شد":"محافظ پارک خاموش شد");
 }));
 document.querySelectorAll("[data-theme-i]").forEach(b=>b.addEventListener("click",()=>setCfg("theme", +b.dataset.themeI)));
+function applyLook(){ const v=store.get("appLook")||"auto"; if (v==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=v; }
+applyLook();
+document.querySelectorAll("#appLook button").forEach(b=>b.onclick=()=>{ store.set("appLook", b.dataset.v); applyLook(); renderSettings(); if (S.view==="logs-pwr"){ dcDraw(); dyDraw(); } });
 function bindStepper(s){
   const k=s.dataset.num, [minus,plus]=s.querySelectorAll("button");
   const bump=dir=>{ const [,min,max,step,dec]=NUMS[k]; setCfg(k, +clamp(+(S.cfg[k]??min)+dir*step, min, max).toFixed(dec)); };
@@ -2753,8 +2852,18 @@ function linkLost(){
   if (S.mode==="live"){ S.mode="off"; if (S.last){ S.last.t=Date.now(); store.set("carLast", S.last); } }
   updateStatus();
 }
+// وصل/قطع: یه قرص کوچیک ۱.۵ ثانیه‌ای بالای صفحه؛ قطعی زیر ۳ ثانیه اصلاً نشون داده نمی‌شه؛ هر کدوم جای قبلی رو می‌گیره
+const LP = { was:false, offShown:true, t:null, h:null };
+function linkPill(on){ const el=$("lkPill"); el.className="lkpill show "+(on?"on":"off"); el.innerHTML = on ? `<b>●</b>وصل شد` : `<b>○</b>قطع شد`;
+  clearTimeout(LP.h); LP.h=setTimeout(()=>el.classList.remove("show"), 1500); }
+function linkPillTick(){
+  const on=!!linkName(); if (on===LP.was) return; LP.was=on; clearTimeout(LP.t);
+  if (on){ if (LP.offShown){ LP.offShown=false; linkPill(true); } }
+  else LP.t=setTimeout(()=>{ if (!linkName()){ LP.offShown=true; linkPill(false); } }, 3000);
+}
 function updateStatus(){
   if (typeof wizRefresh==="function") setTimeout(wizRefresh, 0);
+  linkPillTick();
   const s=$("status"), via=linkName();
   if (via){ s.className="pill on"; s.textContent = "وصل · " + via; }
   else if (S.mode==="demo"){ s.className="pill demo"; s.textContent="نمایشی"; }
@@ -2772,7 +2881,7 @@ function mapLive(j){
   d.boost = p.boost!=null ? p.boost*100 : null;                 // bar → kPa
   d.lp100 = d.lph!=null && d.spd>5 ? d.lph/d.spd*100 : null;
   d.chg = d.bat!=null ? (d.bat>13.2?1:0) : null;
-  d.gear = j.gear && j.gear!=="-" ? String(j.gear).replace(/^D(?=\d)/,"") : null;
+  d.gear = j.gear && j.gear!=="-" ? String(j.gear) : null;           // v33.36: «D1..D5» یا «N»، همون‌طور که هست
   S.raw = j;
   d.pitch=n(j.pitch); d.roll=n(j.roll); d.demo=!!j.demo; d.ecuLive=!!j.ecu; d.dtcCount=j.dtc; d.tripKm=n(j.trip);
   const L=j.loc; if (L){ d.fix=L.fix?1:0; if (L.fix){ d.lat=L.lat; d.lon=L.lon; d.gspd=L.kmh; d.hdg=L.course; d.alt=L.alt; } d.sat=L.sats; }
@@ -2818,6 +2927,7 @@ function handleMsg(m){
   if (m.histinfo){ histInfo(m.histinfo); return; }
   if (m.pwrlog){ dcFill(m.pwrlog); return; }
   if (m.pwrmin){ dcMin(m.pwrmin); return; }
+  if (m.dyno){ dyGot(m.dyno); return; }
   if (m.run){ runGot(m.run); return; }
   if ("rpm" in m || "kmh" in m){ const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
     S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix(); }
@@ -2839,6 +2949,7 @@ function replyMsg(r){
   if (r.startsWith("ok hist ")){ histReply(r); return; }
   if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
   if (r==="ok hello" || (r==="err unknown command" && Date.now()-(LK.helloAt||0)<4000)) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
+  if (/^ok (daynight|dyno)/.test(r)) return;
   if (/^ok (cfgmeta|cfg|data|pair|key|nlog|navlink|histinfo|pwrlog|runs|clock|set (?!fuel))/.test(r)) return;
   if (r.startsWith("err navlink")){ navLinkReply({ok:0, err:r}); return; }      // جواب‌های بی‌صدا
   if (REPLY_FA[r]){ toast(REPLY_FA[r], r.startsWith("err") ? "hot" : "ok"); if (r.startsWith("err")) addLog("warn", REPLY_FA[r]); return; }
