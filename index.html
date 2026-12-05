@@ -1001,6 +1001,8 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <div class="set"><div class="t">ارتباط با ماشین<small id="obdTxt">—</small></div><div class="row"><button class="btn" data-cmd="reconnect">دوباره</button><button class="btn" data-cmd="elmforget">جفت شدن از نو</button></div></div>
       <div class="set"><div class="t">قطعه‌ها<small id="hwTxt">—</small></div></div>
       <div class="set"><div class="t">نرم‌افزار دستگاه<small>نسخه‌ی فعلی: <span class="num" id="fwTxt">—</span></small></div><button class="btn" data-cmd="update">بررسی</button></div>
+      <div class="set" data-need="blelock"><div class="t">قفل بلوتوث<small>گوشی تازه باید یه بار کد روی صفحه‌ی دستگاه رو بزنه</small></div><input type="checkbox" class="switch" data-flag="blelock" aria-label="قفل بلوتوث"></div>
+      <div class="set" data-need="blelock"><div class="t">گوشی‌های تأییدشده<small>پاک کردن همه: هر گوشی (حتی این یکی، دفعه‌ی بعد) باید دوباره کد بزنه</small></div><button class="btn danger" data-c="blereset" data-ask>پاک کن</button></div>
       <div class="set" data-need="iph"><div class="t">اعلان و موزیک آیفون<small>اعلان‌های آیفون و کنترل موزیک روی دستگاه</small></div><input type="checkbox" class="switch" data-flag="iph" aria-label="اعلان و موزیک آیفون"></div>
       <div class="set" data-need="rf"><div class="t">ریموت<small>ریموت در پارکینگ و دکمه‌های ریموت</small></div><input type="checkbox" class="switch" data-flag="rf" aria-label="ریموت"></div>
       <div id="metaDev"></div>
@@ -1019,7 +1021,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.23</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.24</span></div></div>
     </div>
   </section>
 </main>
@@ -1042,6 +1044,15 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   <button class="iconbtn" id="instX" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lkpill" id="lkPill" role="status" aria-live="polite"></div>
+<div class="wiz" id="bindDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bindT">
+  <div class="wizbox">
+    <b id="bindT" style="font-size:18px">تأیید این گوشی</b>
+    <p class="note" style="margin:0;line-height:1.8">برای امنیت، هر گوشی فقط بار اول باید کدی که روی صفحه‌ی آی‌باکس میاد رو اینجا بزنه. بعدش خودش وصل می‌شه.</p>
+    <input id="bindIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" aria-label="کد ۶ رقمی">
+    <p class="note" id="bindSt" role="status" style="text-align:center;margin:0"></p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="bindGo">تأیید</button><button class="btn" id="bindNew">کد تازه</button><button class="btn" id="bindX">بعداً</button></div>
+  </div>
+</div>
 <div class="wiz" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wizT">
   <div class="wizbox">
     <div class="row between"><b id="wizT">راه‌اندازی</b><button class="iconbtn" id="wizX" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -2906,6 +2917,11 @@ function dgText(){
 function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
 $("dgGet").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم"); dgRender(); return; } if (!fwAtLeast("34.0")){ toast("این کار آی‌باکس v34 رو لازم داره"); dgRender(); return; } send("diaglog"); };
 $("dgCopy").onclick=async()=>{ dgRender(); try{ await navigator.clipboard.writeText(dgText()); toast("کپی شد", "ok"); }catch(e){ toast("کپی نشد"); } };
+$("bindGo").onclick=()=>{ const c=$("bindIn").value.replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"");
+  if (c.length!==6){ $("bindSt").textContent="کد ۶ رقمیه"; return; } $("bindSt").textContent="در حال تأیید…"; send(`bind ${c} ${bleTok()}`, true); };
+$("bindIn").addEventListener("input", ()=>{ if ($("bindIn").value.replace(/\D/g,"").length===6 || /^[۰-۹]{6}$/.test($("bindIn").value)) $("bindGo").click(); });
+$("bindNew").onclick=()=>{ $("bindSt").textContent="کد تازه…"; send("bind", true); };
+$("bindX").onclick=()=>{ bindClose(); toast("تا تأیید نکنی، دستگاه به این گوشی داده نمی‌ده"); };
 $("smsBtn").onclick=()=>{ const v=$("smsIn").value.replace(/[^\d+]/g,""); setCfg("sms", v); toast(v ? "شماره ذخیره شد" : "پیامک خاموش شد"); };
 $("offAsk").onclick=()=>$("offConfirm").classList.add("show");
 $("offNo").onclick=()=>$("offConfirm").classList.remove("show");
@@ -3138,6 +3154,7 @@ const REPLY_FA = { "ok find":"دستگاه چشمک زد و بوق زد", "ok sc
   "err navlink: device has no internet":"دستگاه اینترنت نداره؛ لینک رو خود گوشی باز می‌کنه" };
 function replyMsg(r){
   r=String(r).trim();
+  if (authReply(r)) return;
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
   if (r.startsWith("ok hist ")){ histReply(r); return; }
   if (r.startsWith("ok histt ")){ histTReply(r); return; }
@@ -3213,9 +3230,40 @@ async function bleOpen(){
   await tx.startNotifications();
   const quick = LK.bleAt && Date.now()-(LKSTAT.drops[0]?.[0]||0) < 8000;   // همین الان قطع شده بود
   LK.ble=true; LK.bleAt=Date.now(); clearTimeout(LK.lostT); goLive();
+  const au = await bleAuth();                                  // v34.1: قفل بلوتوث
+  if (au==="need"){ bindOpen(); return; }                       // این گوشی هنوز تأیید نشده: کد روی صفحه‌ی دستگاه
+  await bleReady(quick);
+}
+async function bleReady(quick){
   await send("pair", true); if (!quick){ await send("cfg", true); await send("data", true); }
   if (!quick) addLog("ok","با بلوتوث وصل شد");
   onLinkUp();
+}
+// شناسه‌ی تصادفی همین گوشی (فقط روی همین گوشی؛ دستگاه تا ۸ گوشی یادش می‌مونه)
+function bleTok(){ let t=store.get("bleTok"); if (!t){ const a=new Uint8Array(12); crypto.getRandomValues(a); t=[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); store.set("bleTok", t); } return t; }
+const AUTH = { wait:null };
+function bleAuth(){
+  return new Promise(res=>{ const done=v=>{ if (!AUTH.wait) return; AUTH.wait=null; clearTimeout(t); res(v); };
+    AUTH.wait=done; const t=setTimeout(()=>done("old"), 2500);           // جواب نیومد: یا نسخه‌ی قدیمی، یا بعداً «err locked» میاد
+    send("auth "+bleTok(), true); });
+}
+function bindOpen(){
+  if (!$("bindDlg").hidden) return;
+  $("bindDlg").hidden=false; $("bindIn").value=""; $("bindSt").textContent="در حال گرفتن کد از دستگاه…"; send("bind", true);
+  setTimeout(()=>$("bindIn").focus(), 200);
+}
+function bindClose(){ $("bindDlg").hidden=true; }
+function authReply(r){
+  if (r==="ok auth"){ AUTH.wait?.("ok"); return true; }
+  if (r==="err auth"){ AUTH.wait?.("need"); return true; }
+  if (r==="err unknown command" && AUTH.wait){ AUTH.wait("old"); return true; }
+  if (r==="ok bind wait"){ $("bindSt").textContent="کد ۶ رقمی روی صفحه‌ی آی‌باکس اومد؛ ۲ دقیقه وقت داری."; return true; }
+  if (r==="ok bind"){ bindClose(); toast("این گوشی تأیید شد ✓", "ok"); addLog("ok","گوشی روی آی‌باکس تأیید شد"); bleReady(false); return true; }
+  if (r==="err bind"){ $("bindSt").textContent="کد اشتباهه؛ دوباره بزن."; $("bindIn").select(); vib([60,40,60]); return true; }
+  if (r==="err bind expired"){ $("bindSt").textContent="وقتش تموم شد؛ «کد تازه» رو بزن."; return true; }
+  if (r==="err locked"){ if (LK.ble) bindOpen(); return true; }
+  if (r==="ok blereset"){ toast("همه‌ی گوشی‌ها پاک شدن؛ هر گوشی باید دوباره کد بزنه", "ok", 3500); return true; }
+  return false;
 }
 // تا وقتی دستگاه رو می‌خوایم، بی‌صدا تلاش می‌کنیم (۲ ثانیه، بعد کم‌کم تا ۲۰ ثانیه)
 async function bleLoop(){
