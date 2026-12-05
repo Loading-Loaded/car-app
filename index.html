@@ -166,6 +166,7 @@ tr.live td:first-child::after{content:" ●";color:var(--ok);font-size:10px}
 .status .v{font-size:20px;font-weight:700}
 .cmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .cmd{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.krow{display:grid;grid-template-columns:1fr 1fr;gap:10px} .krow .k.home{width:100%}
 .cmd b{font-size:14px} .cmd span{font-size:12px;color:var(--dim)}
 .wiz{position:fixed;inset:0;z-index:2500;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;
   padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
@@ -396,7 +397,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 body.gbar #dual svg{max-width:96vw}
 body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 @media (orientation:landscape) and (max-height:560px){
-  body.dualok #dual{display:flex}
+  body.dualok.landok #dual{display:flex}
 }
 #intro{position:fixed;inset:0;z-index:4000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   background:radial-gradient(120% 80% at 50% 42%,#0d1a26 0%,#060b11 55%,#020407 100%);color:#e8f0f8;transition:opacity .5s ease,transform .5s ease}
@@ -623,11 +624,11 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <button class="btn primary" data-go="settings">اتصال</button></div>
     <div class="pad" id="padBig">
       <span class="sp"></span><button class="k" data-key="up" aria-label="بالا">▲</button><span class="sp"></span>
-      <button class="k" data-key="back" aria-label="برگشت">◀</button><button class="k ok" data-key="ok" aria-label="تأیید">OK</button><button class="k" data-key="ok" aria-label="ورود">▶</button>
+      <button class="k" data-key="left" aria-label="چپ">◀</button><button class="k ok" data-key="ok" aria-label="تأیید">OK</button><button class="k" data-key="right" aria-label="راست">▶</button>
       <span class="sp"></span><button class="k" data-key="down" aria-label="پایین">▼</button><span class="sp"></span>
     </div>
-    <button class="k home" data-key="home">منو</button>
-    <p class="note" style="text-align:center">▲ و ▼ رو نگه داری پشت سر هم می‌ره.</p>
+    <div class="krow"><button class="k home" data-key="back">برگشت</button><button class="k home" data-key="home">منو</button></div>
+    <p class="note" style="text-align:center">▲ ▼ ◀ ▶ توی منوی دستگاه جابه‌جا می‌کنن؛ نگه داری پشت سر هم می‌رن.</p>
     <div class="card"><h3>دستگاه</h3><div class="cmds" id="ctlCmds">
       <button class="cmd" data-c="screen on"><b>روشن کردن صفحه</b><span>صفحه‌ی دستگاه روشن می‌شه</span></button>
       <button class="cmd" data-c="screen off" data-ask><b>خاموش کردن صفحه</b><span>دستگاه کار می‌کنه، فقط صفحه خاموش</span></button>
@@ -653,7 +654,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div class="lcd" id="lcd" role="img" aria-label="صفحه‌ی دستگاه"><div class="hd"><span id="lcdEn">--</span><span id="lcdFa"></span></div><div class="bd" id="lcdBody"></div></div>
     <div class="pad small" id="padSmall">
       <span class="sp"></span><button class="k" data-key="up" aria-label="بالا">▲</button><span class="sp"></span>
-      <button class="k" data-key="back" aria-label="برگشت">◀</button><button class="k ok" data-key="ok" aria-label="تأیید">OK</button><button class="k" data-key="ok" aria-label="ورود">▶</button>
+      <button class="k" data-key="left" aria-label="چپ">◀</button><button class="k ok" data-key="ok" aria-label="تأیید">OK</button><button class="k" data-key="right" aria-label="راست">▶</button>
       <span class="sp"></span><button class="k" data-key="down" aria-label="پایین">▼</button><span class="sp"></span>
     </div>
     <div class="row" style="justify-content:center"><button class="btn" data-key-solo="home">منوی دستگاه</button><button class="btn" data-go="control">کنترل تمام‌صفحه</button></div>
@@ -915,6 +916,8 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 
     <div data-stab="conn" class="card">
       <h3>نقشه</h3>
+      <div class="set"><div class="t">سرور باز کردن لینک‌ها<small>برای لینک‌های کوتاه گوگل‌مپ و نشان (maps.app.goo.gl). آدرس Worker خودت روی Cloudflare.</small></div></div>
+      <div class="row" style="margin-bottom:10px"><input id="lsUrl" class="btn" dir="ltr" style="flex:1;min-width:0" placeholder="https://….workers.dev" autocomplete="off" aria-label="آدرس سرور لینک"><button class="btn" id="lsTest">امتحان</button><button class="btn primary" id="lsSave">ذخیره</button></div>
       <div class="set"><div class="t">کلید نشان<small>برای زمان رسیدن با ترافیک. رایگان از platform.neshan.org؛ فقط روی همین گوشی می‌مونه. بدون کلید، زمان بدون ترافیکه.</small></div></div>
       <div class="row"><input id="nsKey" class="btn" dir="ltr" style="flex:1;min-width:0" placeholder="service.…" autocomplete="off" aria-label="کلید نشان"><button class="btn primary" id="nsSave">ذخیره</button></div>
     </div>
@@ -1016,7 +1019,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.22</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.23</span></div></div>
     </div>
   </section>
 </main>
@@ -1386,10 +1389,20 @@ pagerSync(0);
 
 /* ===== landscape: فقط دو گیج ===== */
 const landMq = matchMedia("(orientation:landscape) and (max-height:560px)");
+// واقعاً افقیه؟ (کیبورد که باز می‌شه صفحه کوتاه می‌شه و «افقی» به نظر میاد) — از جهت خود گوشی، و نه وقتی داری چیزی تایپ می‌کنی
+function landReal(){
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  const o = screen.orientation?.type || (Math.abs(window.orientation||0)===90 ? "landscape" : "portrait");
+  const scr = screen.width > screen.height || /landscape/.test(o);
+  document.body.classList.toggle("landok", scr && !typing);
+}
+["focusin","focusout","resize","orientationchange"].forEach(ev=>window.addEventListener(ev, ()=>setTimeout(landReal, 60)));
+screen.orientation?.addEventListener?.("change", landReal);
+setTimeout(landReal, 0);
 function updateDual(){ document.body.classList.toggle("dualok", !["map","control"].includes(S.view));
   const bar = appGStyle()==="bar", big = store.get("landBig") || "rpm";
   document.body.classList.toggle("gbar", bar); document.body.classList.toggle("land-rpm", big==="rpm"); document.body.classList.toggle("land-spd", big==="spd"); }
-const dualOn = () => landMq.matches && document.body.classList.contains("dualok");
+const dualOn = () => landMq.matches && document.body.classList.contains("dualok") && document.body.classList.contains("landok");
 landMq.addEventListener?.("change", ()=>render(true));
 
 /* ===== screens ===== */
@@ -1611,6 +1624,8 @@ function demoKey(k){
   if (k==="home"){ m.lvl=0; m.f=0; }
   else if (k==="back"){ if (m.lvl>0) m.lvl--; }
   else if (k==="ok"){ if (m.lvl<2){ if (m.lvl===0) m.i=0; m.lvl++; } }
+  else if (k==="left"||k==="right"){ const s = k==="left" ? -1 : 1;          // نمایشی: چپ و راست مثل بالا و پایین
+    if (m.lvl===0) m.f=(m.f+s+nf)%nf; else m.i=(m.i+s+ni)%ni; }
   else { const s = k==="up" ? -1 : 1;
     if (m.lvl===0) m.f=(m.f+s+nf)%nf; else m.i=(m.i+s+ni)%ni; }
   S.d.page = demoPage();
@@ -1854,6 +1869,22 @@ function parseRoute(s){                                          // لینک م�
 }
 const qName = s => { const m=String(s).match(/[?&]q=([^&]+)/); if (!m) return ""; let n=""; try{ n=decodeURIComponent(m[1].replace(/\+/g," ")).trim(); }catch(e){} return /^-?\d/.test(n) ? "" : n.slice(0,80); };
 const isShort = u => /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|nshn\.ir|balad\.ir\/p\/)/i.test(u||"");
+// لینک کوتاه رو سرور کوچیک خودمون باز می‌کنه (tools/link-worker.js روی Cloudflare Workers)؛ آدرسش توی تنظیمات
+const linkSrv = () => (store.get("linkSrv")||"").trim().replace(/\/+$/,"");
+async function openViaSrv(link){
+  const s=linkSrv(); if (!s) return null;
+  try{ const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(), 15000);
+    const j=await (await fetch(`${s}/?u=${encodeURIComponent(link)}`, {signal:ctl.signal})).json(); clearTimeout(to); return j; }
+  catch(e){ return null; }
+}
+function useOpened(j, words){                                      // جواب سرور یا دستگاه → مقصد / مسیر
+  if (!j) return false;
+  const url=j.url||"", nm=words[0] || qName(url);
+  const rt=parseRoute(url); if (rt){ useRoute(rt, nm); return true; }
+  const c = parseLoc(url) || (j.lat!=null && j.lon!=null ? [+j.lat, +j.lon] : null);
+  if (c){ setDest(c[0], c[1], (nm||"مقصد اشتراکی").slice(0,40)); toast("مقصد از لینک گرفته شد", "ok"); return true; }
+  return false;
+}
 function useRoute(pts, name){ const d=pts[pts.length-1]; setDest(d[0], d[1], (name||"مقصد").slice(0,40), pts[0], pts.slice(1,-1));
   toast(pts.length>2 ? `مسیر با ${fa(pts.length-2)} ایستگاه` : "مسیر از لینک گرفته شد", "ok"); }
 function searchName(n){ if (!n) return false; $("q").value=n; findPlace(); toast("از فهرست، جای درست رو انتخاب کن"); return true; }
@@ -1865,6 +1896,12 @@ function handleShared(txt){
   const link = (txt.match(/https?:\/\/\S+/)||[])[0];
   const rt = parseRoute(txt); if (rt){ useRoute(rt, words[0]); return; }          // مسیر با شروع و مقصد، بی‌نیاز به دستگاه
   const viaDev = link && isLive() && fwAtLeast("32.45");
+  if (link && !ll && linkSrv() && !handleShared.srvTried){                          // اول سرور خودمون (سریع، بی‌نیاز به حافظه‌ی دستگاه)
+    $("rtState").textContent=""; toast("در حال باز کردن لینک…");
+    openViaSrv(link).then(j=>{ if (useOpened(j, words)) return; if (j?.url && searchName(qName(j.url))) return;
+      handleShared.srvTried=true; try{ handleShared(txt); } finally { handleShared.srvTried=false; } });
+    return;
+  }
   if (link && isShort(link) && !viaDev && !ll){                                  // لینک کوتاه: فقط آی‌باکس بازش می‌کنه (مرورگر اجازه نمی‌ده)
     toast(isLive() ? "این نسخه‌ی آی‌باکس لینک کوتاه رو باز نمی‌کنه" : "لینک کوتاهه؛ به آی‌باکس وصل شو تا بازش کنه", "", 3500);
     if (!words.length){ $("shareHint").textContent = "لینک‌های کوتاه گوگل‌مپ (maps.app.goo.gl) رو خود آی‌باکس از راه اینترنتش باز می‌کنه. وقتی وصلی دوباره بچسبون، یا اسم جا رو جستجو کن."; return; } }
@@ -2853,6 +2890,10 @@ function bindStepper(s){
 }
 document.querySelectorAll(".stepper[data-num]").forEach(bindStepper);
 if (store.get("cfgmeta")) setTimeout(()=>cfgMeta(store.get("cfgmeta")), 0);
+$("lsUrl").value = linkSrv();
+$("lsSave").onclick=()=>{ const v=$("lsUrl").value.trim(); if (v && !/^https:\/\//.test(v)){ toast("آدرس باید با https:// شروع بشه", "hot"); return; } store.set("linkSrv", v||null); toast(v ? "سرور لینک ذخیره شد" : "سرور لینک پاک شد", "ok"); };
+$("lsTest").onclick=async()=>{ const v=$("lsUrl").value.trim(); if (!v){ toast("اول آدرس رو بنویس"); return; } store.set("linkSrv", v); toast("در حال امتحان…");
+  const j=await openViaSrv("https://maps.app.goo.gl/9i1hM7rBE6qMQ2sp7"); toast(j && (j.ok || j.url) ? "سرور کار می‌کنه ✓" : "سرور جواب نداد", j && (j.ok||j.url) ? "ok" : "hot", 3500); };
 $("nsKey").value = store.get("neshanKey") || "";
 $("nsSave").onclick=()=>{ const v=$("nsKey").value.trim(); store.set("neshanKey", v||null); toast(v ? "کلید نشان ذخیره شد" : "کلید نشان پاک شد", "ok"); if (RT.dest) calcRoute(); };
 $("odoBtn").onclick=()=>{ const v=Math.round(+$("odoIn").value); if (!(v>0)){ toast("عدد کیلومتر رو بنویس"); return; } setCfg("odo", v); toast("کیلومتر ماشین ذخیره شد", "ok"); };

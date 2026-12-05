@@ -1,0 +1,63 @@
+// EyeBox link opener — Cloudflare Worker (free plan).
+// The phone app sends a short map link (maps.app.goo.gl, goo.gl/maps, nshn.ir, balad.ir ...).
+// This worker follows the redirects on the server side, and if the final link has no coordinates
+// it reads the start of the page for them (Google puts "center=lat%2Clon" near the top).
+// Answer: {"ok":1,"url":"<final long link>","lat":..,"lon":..}  or  {"ok":0,"err":"..."}
+// Only map hosts are allowed, so this is not an open proxy.
+
+const ALLOW_HOST = /(^|\.)(goo\.gl|g\.co|google\.[a-z.]+|nshn\.ir|neshan\.org|balad\.ir)$/i;
+const ALLOW_ORIGIN = /^https:\/\/loading-loaded\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
+function cors(req) {
+  const o = req.headers.get("Origin") || "";
+  return { "Access-Control-Allow-Origin": ALLOW_ORIGIN.test(o) ? o : "https://loading-loaded.github.io",
+           "Access-Control-Allow-Methods": "GET, OPTIONS", "Vary": "Origin", "Cache-Control": "no-store" };
+}
+const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...cors(req) } });
+
+function coordsIn(s) {
+  s = s.replace(/%2C/gi, ",").replace(/%2B/gi, "+").replace(/\+/g, " ");
+  const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /center=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+                /[?&](?:q|ll|daddr|destination|query)=(?:loc:)?(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /\/search\/(-?\d+\.\d+),\s*(-?\d+\.\d+)/,
+                /[?&]lat(?:itude)?=(-?\d+\.\d+)&(?:lng|lon|longitude)=(-?\d+\.\d+)/];
+  for (const p of pats) { const m = s.match(p); if (m) { const a = +m[1], b = +m[2]; if (Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b)) return [a, b]; } }
+  return null;
+}
+
+export default {
+  async fetch(req) {
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+    const u = new URL(req.url).searchParams.get("u") || "";
+    let url;
+    try { url = new URL(u); } catch (e) { return json(req, { ok: 0, err: "bad link" }, 400); }
+    if (!/^https?:$/.test(url.protocol) || !ALLOW_HOST.test(url.hostname)) return json(req, { ok: 0, err: "not a map link" }, 400);
+    let cur = url.href;
+    try {
+      for (let hop = 0; hop < 8; hop++) {
+        const h = new URL(cur).hostname;
+        if (!ALLOW_HOST.test(h)) break;                                    // redirected somewhere else: stop here
+        const r = await fetch(cur, { redirect: "manual", headers: { "User-Agent": UA, "Accept-Language": "fa,en;q=0.8" } });
+        const loc = r.headers.get("Location");
+        if (r.status >= 300 && r.status < 400 && loc) { cur = new URL(loc, cur).href; continue; }
+        // final link: coordinates in the link itself (Google routes ?saddr/daddr, /dir/, /search/lat,lon, !3d!4d ...)
+        let c = coordsIn(cur);
+        // Neshan / Balad pages carry the place's own latitude/longitude; Google pages only carry the map
+        // viewport (the visitor's area), so they are NOT read — a Google «place» link (?q=name) goes back
+        // to the app with its name and the app searches for it.
+        if (!c && r.ok && r.body && !/google\./i.test(new URL(cur).hostname)) {
+          const reader = r.body.getReader(); let text = "", got = 0;
+          while (got < 150000) { const { value, done } = await reader.read(); if (done) break; got += value.length; text += new TextDecoder().decode(value, { stream: true });
+            const m = text.match(/"?lat(?:itude)?"?\s*[:=]\s*(-?\d+\.\d+)[\s\S]{0,40}?"?(?:lng|lon|longitude)"?\s*[:=]\s*(-?\d+\.\d+)/i); if (m) { c = [+m[1], +m[2]]; break; } }
+          try { reader.cancel(); } catch (e) {}
+        }
+        let name = ""; try { name = new URL(cur).searchParams.get("q") || ""; } catch (e) {}
+        return json(req, c ? { ok: 1, url: cur, lat: c[0], lon: c[1] } : { ok: 0, url: cur, name, err: "no coordinates in link" });
+      }
+      const c = coordsIn(cur);
+      return json(req, c ? { ok: 1, url: cur, lat: c[0], lon: c[1] } : { ok: 0, url: cur, err: "too many redirects" });
+    } catch (e) {
+      return json(req, { ok: 0, url: cur, err: "fetch failed" }, 502);
+    }
+  }
+};
