@@ -244,6 +244,7 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .fxrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px} .fxrow .seg{flex-wrap:wrap}
 .fxrow label{display:flex;align-items:center;gap:6px;font-size:13px}
 .fxrow input[type=datetime-local]{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px}
+.dglog{margin:8px 0 0;max-height:260px;overflow:auto;font:11px/1.5 ui-monospace,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre-wrap;word-break:break-word;text-align:left}
 .filebar{border-color:var(--accent2)} .filebar b{color:var(--accent2)}
 .dtcrow{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .dtcrow:last-child{border-bottom:0} .dtcrow b{font:700 16px var(--f-num);color:var(--warn)} .dtcrow small{color:var(--dim);font-size:12px;line-height:1.6}
@@ -1007,10 +1008,15 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <div class="confirm" id="offConfirm"><span>دستگاه خاموش بشه؟ با دکمه یا روشن شدن ماشین دوباره روشن می‌شه.</span>
         <button class="btn danger" id="offYes">بله</button><button class="btn" id="offNo">نه</button></div>
     </div>
+    <div data-stab="dev" class="card">
+      <div class="row between"><h3 style="margin:0">دفترچه‌ی اتصال</h3><div class="row"><button class="btn" id="dgGet">بگیر</button><button class="btn" id="dgCopy">کپی</button></div></div>
+      <p class="note">رویدادهای اتصال دستگاه (ماشین، بلوتوث، وای‌فای، حافظه) و قطعی‌های بلوتوث همین گوشی. برای پیدا کردن علت قطع و وصل، کپی کن و بفرست.</p>
+      <pre class="dglog" id="dgLog" dir="ltr">—</pre>
+    </div>
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.21</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.22</span></div></div>
     </div>
   </section>
 </main>
@@ -2151,7 +2157,7 @@ function histStart(job){
   if (!k.includes("t") && !k.includes("e")){ setTimeout(histDone, 1500); return; }
   send("histinfo", true);
   clearTimeout(HS.timer);
-  if (job.t0 && fwAtLeast("33.40")){ HS.waitT=true; send("histt "+job.t0, true); HS.timer=setTimeout(()=>{ HS.waitT=false; HS.cur=HS.last; histReq(); }, 6000); }   // دستگاه جای اون زمان رو پیدا می‌کنه
+  if (job.t0 && fwAtLeast("34.1")){ HS.waitT=true; send("histt "+job.t0, true); HS.timer=setTimeout(()=>{ HS.waitT=false; HS.cur=HS.last; histReq(); }, 6000); }   // دستگاه جای اون زمان رو پیدا می‌کنه
   else { HS.cur = job.from ?? HS.last; HS.timer=setTimeout(histReq, 900); }
 }
 function histTReply(r){ if (!HS.busy || !HS.waitT) return; HS.waitT=false; clearTimeout(HS.timer); HS.cur = +r.split(" ")[2] || 0; histReq(); }
@@ -2164,7 +2170,7 @@ function histPause(){                                           // وسط گرف
 function histReq(){
   clearTimeout(HS.timer);
   if (!isLive()){ histPause(); return; }
-  const k=(HS.job?.kinds||"te").replace("p",""), filt = fwAtLeast("33.40") && k && k!=="te" ? " "+k : "";
+  const k=(HS.job?.kinds||"te").replace("p",""), filt = fwAtLeast("34.1") && k && k!=="te" ? " "+k : "";
   HS.bGot=0; send(`hist ${HS.cur} 6${filt}`, true);
   HS.timer=setTimeout(histDone, 9000);                      // جوابی نیومد
 }
@@ -2226,7 +2232,7 @@ $("lgSyncBtn").onclick=()=>{
   if (!isLive()){ toast(S.mode==="demo"?"نمایشی: به دستگاه وصل نیستیم":"به دستگاه وصل نیستیم"); return; }
   const f = FX.win==="range" ? Math.floor(new Date($("fxFrom").value)/1000)||0 : 0, t = FX.win==="range" ? Math.floor(new Date($("fxTo").value)/1000)||0 : 0;
   if (FX.win==="range" && !f){ toast("اول «از» رو انتخاب کن"); return; }
-  if (FX.win!=="new" && !fwAtLeast("33.40")) toast("این نسخه‌ی دستگاه فقط تازه‌ها رو می‌ده؛ برای بازه، آی‌باکس v33.40", "", 3500);
+  if (FX.win!=="new" && !fwAtLeast("34.1")) toast("این نسخه‌ی دستگاه فقط تازه‌ها رو می‌ده؛ برای بازه، آی‌باکس v34.1", "", 3500);
   histStart(fxJob(FX.win, FX.kinds, f, t));
 };
 // پنل «گرفتن از دستگاه»
@@ -2764,6 +2770,7 @@ function lgRuns(evRuns){
 
 // تنظیمات: بخش‌بخش (هر بار یکی)، آخرین بخش یادش می‌مونه
 function setTab(k){
+  if (k==="dev") setTimeout(()=>typeof dgRender==="function" && dgRender(), 0);
   document.querySelectorAll("#setTabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.st===k));
   document.querySelectorAll("[data-stab]").forEach(c=>c.hidden = c.dataset.stab!==k);
   store.set("setTab", k);
@@ -2849,6 +2856,15 @@ if (store.get("cfgmeta")) setTimeout(()=>cfgMeta(store.get("cfgmeta")), 0);
 $("nsKey").value = store.get("neshanKey") || "";
 $("nsSave").onclick=()=>{ const v=$("nsKey").value.trim(); store.set("neshanKey", v||null); toast(v ? "کلید نشان ذخیره شد" : "کلید نشان پاک شد", "ok"); if (RT.dest) calcRoute(); };
 $("odoBtn").onclick=()=>{ const v=Math.round(+$("odoIn").value); if (!(v>0)){ toast("عدد کیلومتر رو بنویس"); return; } setCfg("odo", v); toast("کیلومتر ماشین ذخیره شد", "ok"); };
+function dgText(){
+  const pad=n=>String(n).padStart(2,"0"), tm=t=>{ const d=new Date(t); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const dev = S.diag ? S.diag.join("\n") : (isLive() ? "(برای دیدن رویدادهای دستگاه «بگیر» رو بزن)" : "(به دستگاه وصل نیستی)");
+  const ph = LKSTAT.drops.slice(0,15).map(([t,sec])=>`${tm(t)}  BLE drop after ${sec}s`).join("\n") || "(no drops)";
+  return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
+}
+function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
+$("dgGet").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم"); dgRender(); return; } if (!fwAtLeast("34.0")){ toast("این کار آی‌باکس v34 رو لازم داره"); dgRender(); return; } send("diaglog"); };
+$("dgCopy").onclick=async()=>{ dgRender(); try{ await navigator.clipboard.writeText(dgText()); toast("کپی شد", "ok"); }catch(e){ toast("کپی نشد"); } };
 $("smsBtn").onclick=()=>{ const v=$("smsIn").value.replace(/[^\d+]/g,""); setCfg("sms", v); toast(v ? "شماره ذخیره شد" : "پیامک خاموش شد"); };
 $("offAsk").onclick=()=>$("offConfirm").classList.add("show");
 $("offNo").onclick=()=>$("offConfirm").classList.remove("show");
@@ -3063,6 +3079,7 @@ function handleMsg(m){
   if (m.pwrlog){ dcFill(m.pwrlog); return; }
   if (m.pwrmin){ dcMin(m.pwrmin); return; }
   if (m.dyno){ dyGot(m.dyno); return; }
+  if (m.diaglog){ S.diag=m.diaglog; dgRender(); return; }
   if (m.run){ runGot(m.run); return; }
   if ("rpm" in m || "kmh" in m){ const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
     S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix(); }
@@ -3085,7 +3102,7 @@ function replyMsg(r){
   if (r.startsWith("ok histt ")){ histTReply(r); return; }
   if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
   if (r==="ok hello" || (r==="err unknown command" && Date.now()-(LK.helloAt||0)<4000)) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
-  if (/^ok (daynight|dyno)/.test(r)) return;
+  if (/^ok (daynight|dyno|diaglog)/.test(r)) return;
   if (/^ok (cfgmeta|cfg|data|pair|key|nlog|navlink|histinfo|pwrlog|runs|clock|set (?!fuel))/.test(r)) return;
   if (r.startsWith("err navlink")){ navLinkReply({ok:0, err:r}); return; }      // جواب‌های بی‌صدا
   if (REPLY_FA[r]){ toast(REPLY_FA[r], r.startsWith("err") ? "hot" : "ok"); if (r.startsWith("err")) addLog("warn", REPLY_FA[r]); return; }
