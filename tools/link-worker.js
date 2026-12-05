@@ -25,9 +25,34 @@ function coordsIn(s) {
   return null;
 }
 
+// ---- Neshan (traffic-aware route + place search) with the owner's key ----
+// The key lives only here, as a Cloudflare secret named NESHAN_KEY (Settings → Variables and Secrets).
+// The app never sees it, and every EyeBox app uses this one server.
+const LL = /^-?\d{1,2}\.\d+,-?\d{1,3}\.\d+$/;
+async function neshan(req, env, path) {
+  if (!env || !env.NESHAN_KEY) return json(req, { ok: 0, err: "no NESHAN_KEY secret on the server" }, 503);
+  const q = new URL(req.url).searchParams, H = { "Api-Key": env.NESHAN_KEY };
+  let api;
+  if (path === "/nav") {                                   // /nav?o=lat,lon&d=lat,lon[&w=lat,lon|lat,lon]
+    const o = q.get("o") || "", d = q.get("d") || "", w = (q.get("w") || "").split("|").filter(x => LL.test(x)).slice(0, 10);
+    if (!LL.test(o) || !LL.test(d)) return json(req, { ok: 0, err: "bad points" }, 400);
+    api = `https://api.neshan.org/v4/direction?type=car&origin=${o}&destination=${d}&alternative=true` + (w.length ? `&waypoints=${w.join("|")}` : "");
+  } else if (path === "/search") {                         // /search?q=text&near=lat,lon
+    const t = (q.get("q") || "").slice(0, 120), n = q.get("near") || "35.7,51.4";
+    if (!t || !LL.test(n)) return json(req, { ok: 0, err: "bad search" }, 400);
+    const [la, lo] = n.split(",");
+    api = `https://api.neshan.org/v1/search?term=${encodeURIComponent(t)}&lat=${la}&lng=${lo}`;
+  } else return json(req, { ok: 0, err: "unknown" }, 404);
+  const r = await fetch(api, { headers: H });
+  const body = await r.text();
+  return new Response(body, { status: r.status, headers: { "Content-Type": "application/json; charset=utf-8", ...cors(req) } });
+}
+
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+    const path = new URL(req.url).pathname;
+    if (path === "/nav" || path === "/search") return neshan(req, env, path);
     const u = new URL(req.url).searchParams.get("u") || "";
     let url;
     try { url = new URL(u); } catch (e) { return json(req, { ok: 0, err: "bad link" }, 400); }
