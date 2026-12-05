@@ -33,10 +33,22 @@ export default {
     try { url = new URL(u); } catch (e) { return json(req, { ok: 0, err: "bad link" }, 400); }
     if (!/^https?:$/.test(url.protocol) || !ALLOW_HOST.test(url.hostname)) return json(req, { ok: 0, err: "not a map link" }, 400);
     let cur = url.href;
+    const unwrap = s => {                                                 // google.com/sorry/…?continue=<the real link> → the real link
+      try { const x = new URL(s); if (/\/sorry\/|consent\./i.test(x.href) && x.searchParams.get("continue")) return x.searchParams.get("continue"); } catch (e) {}
+      return s;
+    };
+    const done = (c, err) => {
+      let name = ""; try { name = new URL(cur).searchParams.get("q") || ""; if (/^-?\d/.test(name)) name = ""; } catch (e) {}
+      return json(req, c ? { ok: 1, url: cur, lat: c[0], lon: c[1] } : { ok: 0, url: cur, name, err });
+    };
     try {
       for (let hop = 0; hop < 8; hop++) {
+        cur = unwrap(cur);
         const h = new URL(cur).hostname;
         if (!ALLOW_HOST.test(h)) break;                                    // redirected somewhere else: stop here
+        // the long Google link already has everything (coordinates or the place name): don't load Google pages
+        // (that only gets the server a «sorry / unusual traffic» page and gives nothing more)
+        if (/(^|\.)google\.[a-z.]+$/i.test(h)) return done(coordsIn(cur), "no coordinates in link");
         const r = await fetch(cur, { redirect: "manual", headers: { "User-Agent": UA, "Accept-Language": "fa,en;q=0.8" } });
         const loc = r.headers.get("Location");
         if (r.status >= 300 && r.status < 400 && loc) { cur = new URL(loc, cur).href; continue; }

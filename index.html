@@ -1021,7 +1021,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.24</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.25</span></div></div>
     </div>
   </section>
 </main>
@@ -1881,15 +1881,19 @@ function parseRoute(s){                                          // لینک م�
 const qName = s => { const m=String(s).match(/[?&]q=([^&]+)/); if (!m) return ""; let n=""; try{ n=decodeURIComponent(m[1].replace(/\+/g," ")).trim(); }catch(e){} return /^-?\d/.test(n) ? "" : n.slice(0,80); };
 const isShort = u => /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|nshn\.ir|balad\.ir\/p\/)/i.test(u||"");
 // لینک کوتاه رو سرور کوچیک خودمون باز می‌کنه (tools/link-worker.js روی Cloudflare Workers)؛ آدرسش توی تنظیمات
-const linkSrv = () => (store.get("linkSrv")||"").trim().replace(/\/+$/,"");
+const LINK_SRV_DEF = "https://blue-river-ddaf.eemailgame2016.workers.dev";   // سرور لینک آی‌باکس (Cloudflare Worker)؛ از تنظیمات عوض می‌شه
+const linkSrv = () => (store.get("linkSrv")||LINK_SRV_DEF).trim().replace(/\/+$/,"");
 async function openViaSrv(link){
   const s=linkSrv(); if (!s) return null;
   try{ const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(), 15000);
     const j=await (await fetch(`${s}/?u=${encodeURIComponent(link)}`, {signal:ctl.signal})).json(); clearTimeout(to); return j; }
   catch(e){ return null; }
 }
+// google.com/sorry/…?continue=<لینک اصلی> (گوگل سرور رو «ربات» دیده): لینک اصلی همون توشه
+function unwrapG(u){ try{ const x=new URL(u); const c=x.searchParams.get("continue"); if (c && /\/sorry\/|consent\./i.test(x.href)) return c; }catch(e){} return u||""; }
 function useOpened(j, words){                                      // جواب سرور یا دستگاه → مقصد / مسیر
   if (!j) return false;
+  if (j.url) j.url = unwrapG(j.url);
   const url=j.url||"", nm=words[0] || qName(url);
   const rt=parseRoute(url); if (rt){ useRoute(rt, nm); return true; }
   const c = parseLoc(url) || (j.lat!=null && j.lon!=null ? [+j.lat, +j.lon] : null);
@@ -1909,7 +1913,7 @@ function handleShared(txt){
   const viaDev = link && isLive() && fwAtLeast("32.45");
   if (link && !ll && linkSrv() && !handleShared.srvTried){                          // اول سرور خودمون (سریع، بی‌نیاز به حافظه‌ی دستگاه)
     $("rtState").textContent=""; toast("در حال باز کردن لینک…");
-    openViaSrv(link).then(j=>{ if (useOpened(j, words)) return; if (j?.url && searchName(qName(j.url))) return;
+    openViaSrv(link).then(j=>{ if (useOpened(j, words)) return; if (j?.url && searchName(qName(unwrapG(j.url)))) return;
       handleShared.srvTried=true; try{ handleShared(txt); } finally { handleShared.srvTried=false; } });
     return;
   }
