@@ -1021,7 +1021,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.25</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.26</span></div></div>
     </div>
   </section>
 </main>
@@ -1902,7 +1902,10 @@ function useOpened(j, words){                                      // جواب �
 }
 function useRoute(pts, name){ const d=pts[pts.length-1]; setDest(d[0], d[1], (name||"مقصد").slice(0,40), pts[0], pts.slice(1,-1));
   toast(pts.length>2 ? `مسیر با ${fa(pts.length-2)} ایستگاه` : "مسیر از لینک گرفته شد", "ok"); }
-function searchName(n){ if (!n) return false; $("q").value=n; findPlace(); toast("از فهرست، جای درست رو انتخاب کن"); return true; }
+function searchName(n){ if (!n) return false; $("q").value=n; findPlace(); toast("این لینک فقط اسم جا رو داره؛ از فهرست انتخاب کن", "", 3500);
+  $("shareHint").innerHTML = "لینک «مکان» گوگل‌مپ آیفون فقط <b>اسم</b> جا رو داره، نه مختصات؛ برای همین از فهرست بالا جای درست رو انتخاب کن.<br>"+
+    "راه دقیق: توی گوگل‌مپ روی خود نقطه <b>انگشت نگه دار</b> تا سنجاق قرمز بیفته، بعد «اشتراک» → لینکش مختصات داره و دقیق باز می‌شه.";
+  return true; }
 function handleShared(txt){
   txt = String(txt||"").trim(); if (!txt) return;
   if (S.view!=="map") go("map");
@@ -1942,13 +1945,15 @@ $("qPaste").onclick=async()=>{
   catch(e){ toast("لینک رو توی کادر جستجو بچسبون"); $("q").focus(); }
 };
 async function findPlace(){
-  const q=$("q").value.trim(); if (!q) return;
+  let q=$("q").value.trim(); if (!q) return;
   if (parseLoc(q) || /^https?:\/\//.test(q)){ $("qRes").hidden=true; handleShared(q); return; }
   const res=$("qRes"); res.hidden=false; res.innerHTML='<button disabled>در حال جستجو…</button>';
   let near=""; const c = S.last || (S.phone.lat!=null ? {lat:S.phone.lat, lon:S.phone.lon} : null);
   if (c) near=`&viewbox=${c.lon-0.6},${c.lat+0.6},${c.lon+0.6},${c.lat-0.6}`;
   try{
-    const a = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=fa${near}&q=${encodeURIComponent(q)}`)).json();
+    let a = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=fa${near}&q=${encodeURIComponent(q)}`)).json();
+    if (!a.length && q.includes(",")){ const last=q.split(",").pop().trim();                  // «استان، محله، اسم جا» → فقط اسم جا
+      if (last.length>2) a = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=fa${near}&q=${encodeURIComponent(last)}`)).json(); }
     let html = a.map(p=>`<button data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.display_name.split(",")[0])}">${esc(p.display_name.split(",").slice(0,3).join("،"))}</button>`).join("");
     const key=store.get("neshanKey");
     if (!a.length && key){ try{ const c0=c||{lat:35.7, lon:51.4};
@@ -2059,8 +2064,11 @@ function navLinkReply(x){
   const nm = x.name || qName(x.url||"") || w.name;
   if (!x.ok && x.url){ const c=parseLoc(x.url); if (c){ setDest(c[0], c[1], String(nm||"مقصد اشتراکی").slice(0,40)); toast("مقصد از لینک گرفته شد", "ok"); return; }
     if (pts.length<2 && searchName(qName(x.url))) return; }                             // لینک «مکان» بدون مختصات: با اسم جا بگرد
-  if (pts.length>=2) useRoute(pts.slice(0,22), String(nm||"مقصد"));
-  else if (x.ok && x.lat!=null){ setDest(+x.lat, +x.lon, String(nm||"مقصد اشتراکی").slice(0,40)); toast("مقصد از لینک گرفته شد", "ok"); }
+  if (pts.length>=2){ useRoute(pts.slice(0,22), String(nm||"مقصد")); return; }
+  // لینک گوگلی که خودش مختصات نداره: عددی که دستگاه داده از صفحه‌ی گوگله = حدود جای خودمون، نه مقصد → قبول نکن
+  const gNoCoord = x.url && /google\./i.test(unwrapG(x.url)) && !parseLoc(unwrapG(x.url)) && !parseRoute(unwrapG(x.url));
+  if (x.ok && x.lat!=null && !gNoCoord){ setDest(+x.lat, +x.lon, String(nm||"مقصد اشتراکی").slice(0,40)); toast("مقصد از لینک گرفته شد", "ok"); }
+  else if (gNoCoord && searchName(qName(unwrapG(x.url)))) return;
   else w.fallback();
 }
 function routeReply(ok, why){ RT.sentAt=0; $("rtState").textContent = ok ? "✓ روی آی‌باکس باز شد. برای راهنمای صوتی دکمه‌ی گوگل‌مپ رو بزن." : "آی‌باکس مسیر رو قبول نکرد" + (why ? " ("+why+")" : ""); toast(ok ? "مسیر روی آی‌باکس باز شد" : "مسیر فرستاده نشد", ok ? "ok" : "hot"); }
