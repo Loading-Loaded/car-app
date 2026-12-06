@@ -1022,7 +1022,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.31</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.32</span></div></div>
     </div>
   </section>
 </main>
@@ -1895,7 +1895,7 @@ function unwrapG(u){ try{ const x=new URL(u); const c=x.searchParams.get("contin
 function useOpened(j, words){                                      // جواب سرور یا دستگاه → مقصد / مسیر
   if (!j) return false;
   if (j.url) j.url = unwrapG(j.url);
-  const url=j.url||"", nm=words[0] || qName(url);
+  const url=j.url||"", nm=words[0] || j.name || qName(url);
   const rt=parseRoute(url); if (rt){ useRoute(rt, nm); return true; }
   const c = parseLoc(url) || (j.lat!=null && j.lon!=null ? [+j.lat, +j.lon] : null);
   if (c){ setDest(c[0], c[1], (nm||"مقصد اشتراکی").slice(0,40)); toast("مقصد از لینک گرفته شد", "ok"); return true; }
@@ -1917,7 +1917,7 @@ function handleShared(txt){
   const viaDev = link && isLive() && fwAtLeast("32.45");
   if (link && !ll && linkSrv() && !handleShared.srvTried){                          // اول سرور خودمون (سریع، بی‌نیاز به حافظه‌ی دستگاه)
     $("rtState").textContent=""; toast("در حال باز کردن لینک…");
-    openViaSrv(link).then(j=>{ if (useOpened(j, words)) return; if (j?.url && searchName(qName(unwrapG(j.url)))) return;
+    openViaSrv(link).then(j=>{ if (useOpened(j, words)) return; if (j?.url && searchName(qName(unwrapG(j.url)))) return; if (j?.name && searchName(j.name)) return;
       handleShared.srvTried=true; try{ handleShared(txt); } finally { handleShared.srvTried=false; } });
     return;
   }

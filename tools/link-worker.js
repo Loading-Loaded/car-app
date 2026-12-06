@@ -48,6 +48,44 @@ async function neshan(req, env, path) {
   return new Response(body, { status: r.status, headers: { "Content-Type": "application/json; charset=utf-8", ...cors(req) } });
 }
 
+// Neshan share page → {name, address} (public og: tags, the same as a chat app's link preview)
+const ogTag = (html, p) => { const m = html.match(new RegExp(`<meta[^>]+property="og:${p}"[^>]+content="([^"]*)"`, "i")) || html.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+property="og:${p}"`, "i"));
+  return m ? m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'").trim() : ""; };
+const kmBetween = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * Math.cos(a[0] * Math.PI / 180));
+async function neshanGeocode(env, text) {                       // Neshan «address to point» (official). v6, then v4.
+  for (const v of ["v6", "v4"]) {
+    try {
+      const r = await fetch(`https://api.neshan.org/${v}/geocoding?address=${encodeURIComponent(text)}`, { headers: { "Api-Key": env.NESHAN_KEY } });
+      if (!r.ok) continue;
+      const j = await r.json(); const L = j.location || j.items?.[0]?.location;
+      if (L && L.y != null && L.x != null) return [+L.y, +L.x];
+    } catch (e) {}
+  }
+  return null;
+}
+async function neshanSearchNear(env, term, near) {             // Neshan «search» (only if that service is on the key)
+  try {
+    const r = await fetch(`https://api.neshan.org/v1/search?term=${encodeURIComponent(term)}&lat=${near[0]}&lng=${near[1]}`, { headers: { "Api-Key": env.NESHAN_KEY } });
+    if (!r.ok) return null;
+    const j = await r.json(); const it = (j.items || []).find(p => p.location);
+    return it ? [+it.location.y, +it.location.x] : null;
+  } catch (e) { return null; }
+}
+async function neshanShare(req, env, cur) {
+  const r = await fetch(cur, { headers: { "User-Agent": UA, "Accept-Language": "fa,en;q=0.8" } });
+  const html = r.ok ? (await r.text()).slice(0, 60000) : "";
+  const name = ogTag(html, "title"), addr = ogTag(html, "description");
+  if (!name && !addr) return json(req, { ok: 0, url: cur, err: "neshan share page has no place" });
+  if (!env || !env.NESHAN_KEY) return json(req, { ok: 0, url: cur, name, err: "no NESHAN_KEY secret on the server" });
+  const full = [name, addr && addr !== name ? addr : ""].filter(Boolean).join("، ");
+  // 1) the address (street-level), 2) the exact place by its name near that address (if «search» is on the key)
+  const a = (await neshanGeocode(env, full + "، تهران")) || (await neshanGeocode(env, full)) || (addr ? await neshanGeocode(env, addr) : null);
+  const s = await neshanSearchNear(env, name || full, a || [35.70, 51.40]);
+  const c = s && (!a || kmBetween(s, a) < 3) ? s : a;
+  return json(req, c ? { ok: 1, url: cur, lat: c[0], lon: c[1], name, addr, via: s && c === s ? "search" : "geocode" }
+                     : { ok: 0, url: cur, name: full, err: "address not found" });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
@@ -74,6 +112,9 @@ export default {
         // the long Google link already has everything (coordinates or the place name): don't load Google pages
         // (that only gets the server a «sorry / unusual traffic» page and gives nothing more)
         if (/(^|\.)google\.[a-z.]+$/i.test(h)) return done(coordsIn(cur), "no coordinates in link");
+        // Neshan app share link (nshn.ir/… → neshan.org/maps/share/<code>): the code isn't coordinates, so use the
+        // share page's public preview (place name + address) and turn it into a point with Neshan's official services
+        if (/(^|\.)neshan\.org$/i.test(h) && /\/maps\/share\//.test(new URL(cur).pathname) && !coordsIn(cur)) return neshanShare(req, env, cur);
         const r = await fetch(cur, { redirect: "manual", headers: { "User-Agent": UA, "Accept-Language": "fa,en;q=0.8" } });
         const loc = r.headers.get("Location");
         if (r.status >= 300 && r.status < 400 && loc) { cur = new URL(loc, cur).href; continue; }
