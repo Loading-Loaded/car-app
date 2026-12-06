@@ -1022,7 +1022,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.28</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.29</span></div></div>
     </div>
   </section>
 </main>
@@ -2082,7 +2082,8 @@ function navText(){
   let tol=2, s, steps=rtSteps().filter((st,i,a)=>st.maneuver.type!=="arrive" || i===a.length-1);
   if (steps.length>cap.s){ const keep=steps.filter((st,i)=>i===0 || i===steps.length-1 || stepCode(st)!==0); steps = keep.length<=cap.s ? keep : keep.slice(0,cap.s-1).concat([steps[steps.length-1]]); }
   for (;;){ s=simplify(c,tol); if (s.length<=cap.p && s.length*21 + steps.length*60 < cap.bytes) break; tol*=1.5; }
-  let t="EYEBOXNAV1\nD "+(RT.name||"مقصد").replace(/[\n|]/g," ").slice(0,24)+"\nP"; s.forEach(p=>{ t+=" "+p[0].toFixed(6)+","+p[1].toFixed(6); }); t+="\n";
+  // T = زمان کل مسیر با ترافیک (ثانیه، از نشان)؛ آی‌باکس v34.1+ زمان مونده رو از همین حساب می‌کنه (قبلی‌ها این خط رو نادیده می‌گیرن)
+  let t="EYEBOXNAV1\nD "+(RT.name||"مقصد").replace(/[\n|]/g," ").slice(0,24)+(RT.route?.duration>0 ? "\nT "+Math.round(RT.route.duration) : "")+"\nP"; s.forEach(p=>{ t+=" "+p[0].toFixed(6)+","+p[1].toFixed(6); }); t+="\n";
   steps.forEach(st=>{ const l=st.maneuver.location, n=(st.name||st.ref||"").replace(/[,\n]/g," ").slice(0,24);
     t+="S "+l[1].toFixed(6)+","+l[0].toFixed(6)+","+stepCode(st)+","+n+"\n"; });
   return t;
