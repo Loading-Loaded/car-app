@@ -1022,7 +1022,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.30</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.31</span></div></div>
     </div>
   </section>
 </main>
@@ -1865,7 +1865,7 @@ const RT = { dest:null, name:"", route:null, sentAt:0 };
 // مختصات از لینک یا متن اشتراکی گوگل‌مپ / نشان / اپل‌مپ / geo:
 function parseLoc(s){
   s = String(s).replace(/%2B/gi, "+").replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g, ".").replace(/%2C/gi, ",").replace(/%40/g, "@");
-  const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /[?&]lat(?:itude)?=(-?\d+\.\d+)&(?:lng|lon|longitude)=(-?\d+\.\d+)/, /[?&](?:q|ll|sll|daddr|destination|query|center|dst|p)=(?:loc:)?(-?\d+\.\d+),\s*(-?\d+\.\d+)/,
+  const pats = [/#c(-?\d+\.\d+)-(-?\d+\.\d+)-/, /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /[?&]lat(?:itude)?=(-?\d+\.\d+)&(?:lng|lon|longitude)=(-?\d+\.\d+)/, /[?&](?:q|ll|sll|daddr|destination|query|center|dst|p)=(?:loc:)?(-?\d+\.\d+),\s*(-?\d+\.\d+)/,
     /@(-?\d+\.\d+),(-?\d+\.\d+)/, /geo:(-?\d+\.\d+),(-?\d+\.\d+)/, /(-?\d{1,2}\.\d{3,})\s*[,،]\s*\+?\s*(-?\d{1,3}\.\d{3,})/];
   for (const p of pats){ const m=s.match(p); if (m){ const a=+m[1], b=+m[2]; if (Math.abs(a)<=90 && Math.abs(b)<=180 && (a||b)) return [a,b]; } }
   return null;
@@ -1945,31 +1945,41 @@ $("qPaste").onclick=async()=>{
   try{ const t=await navigator.clipboard.readText(); if (!t.trim()){ toast("چیزی کپی نشده"); return; } handleShared(t); }
   catch(e){ toast("لینک رو توی کادر جستجو بچسبون"); $("q").focus(); }
 };
+const kmTo = (a, b) => { const dy=(a.lat-b.lat)*111, dx=(a.lon-b.lon)*111*Math.cos(a.lat*Math.PI/180); return Math.hypot(dx, dy); };
+const kmTxt = k => k<1 ? fa(Math.round(k*1000))+" متر" : fa(k<10 ? k.toFixed(1) : Math.round(k))+" کیلومتر";
 async function findPlace(){
   let q=$("q").value.trim(); if (!q) return;
   if (parseLoc(q) || /^https?:\/\//.test(q)){ $("qRes").hidden=true; handleShared(q); return; }
   const res=$("qRes"); res.hidden=false; res.innerHTML='<button disabled>در حال جستجو…</button>';
-  let near=""; const c = S.last || (S.phone.lat!=null ? {lat:S.phone.lat, lon:S.phone.lon} : null);
-  if (c) near=`&viewbox=${c.lon-0.6},${c.lat+0.6},${c.lon+0.6},${c.lat-0.6}`;
+  // مرکز جستجو: ماشین، بعد گوشی، بعد تهران
+  const here = S.last ? {lat:+S.last.lat, lon:+S.last.lon} : S.phone.lat!=null ? {lat:+S.phone.lat, lon:+S.phone.lon} : {lat:35.70, lon:51.40};
+  let items=[];                                                   // {lat, lon, n, sub}
+  // ۱) نشان (اگه سرویس «جستجو» روی کلید فعاله): خودش اطراف ما رو اول می‌ده
+  try{ const s=linkSrv(); if (s){ const nj=await (await fetch(`${s}/search?q=${encodeURIComponent(q)}&near=${here.lat.toFixed(5)},${here.lon.toFixed(5)}`)).json();
+    items=(nj.items||[]).filter(p=>p.location).map(p=>({lat:+p.location.y, lon:+p.location.x, n:p.title||"", sub:p.region||p.address||""})); } }catch(e){}
+  // ۲) OpenStreetMap: اول فقط اطراف ما (حدود ۶۰ کیلومتر)، فقط ایران
+  const osm = async (qq, box) => { try{
+      const vb = box ? `&viewbox=${here.lon-0.55},${here.lat+0.55},${here.lon+0.55},${here.lat-0.55}&bounded=1` : "";
+      const a = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=8&addressdetails=1&countrycodes=ir&accept-language=fa${vb}&q=${encodeURIComponent(qq)}`)).json();
+      return a.map(p=>{ const ad=p.address||{}, city=ad.city||ad.town||ad.village||ad.county||ad.state||"";
+        return {lat:+p.lat, lon:+p.lon, n:p.display_name.split(",")[0], sub:[ad.road||ad.neighbourhood||ad.suburb, city].filter(Boolean).join("، ")}; });
+    }catch(e){ return []; } };
   try{
-    const c0 = c || {lat:35.7, lon:51.4};
-    try{ const s=linkSrv(); if (s){ const nj=await (await fetch(`${s}/search?q=${encodeURIComponent(q)}&near=${(+c0.lat).toFixed(5)},${(+c0.lon).toFixed(5)}`)).json();
-      const it=(nj.items||[]).filter(p=>p.location).slice(0,7);
-      if (it.length){ res.innerHTML = it.map(p=>`<button data-lat="${p.location.y}" data-lon="${p.location.x}" data-n="${esc(p.title||"")}">${esc([p.title, p.region||p.address].filter(Boolean).join("، "))}</button>`).join(""); return; } } }catch(e){}
-    let a = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=fa${near}&q=${encodeURIComponent(q)}`)).json();
-    if (!a.length && q.includes(",")){ const last=q.split(",").pop().trim();                  // «استان، محله، اسم جا» → فقط اسم جا
-      if (last.length>2) a = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=fa${near}&q=${encodeURIComponent(last)}`)).json(); }
-    let html = a.map(p=>`<button data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.display_name.split(",")[0])}">${esc(p.display_name.split(",").slice(0,3).join("،"))}</button>`).join("");
-    const key=store.get("neshanKey");
-    if (!a.length && key){ try{ const c0=c||{lat:35.7, lon:51.4};
-      const j=await (await fetch(`https://api.neshan.org/v1/search?term=${encodeURIComponent(q)}&lat=${c0.lat}&lng=${c0.lon}`, {headers:{"Api-Key":key}})).json();
-      html=(j.items||[]).slice(0,6).map(p=>`<button data-lat="${p.location?.y}" data-lon="${p.location?.x}" data-n="${esc(p.title||"")}">${esc([p.title,p.address].filter(Boolean).join("، "))}</button>`).join(""); }catch(e){} }
-    res.innerHTML = html || `<button disabled>چیزی پیدا نشد${key?"":" · با کلید نشان (تنظیمات) جاهای بیشتری پیدا می‌شه"}</button>`;
+    if (!items.length) items = await osm(q, true);
+    if (!items.length && q.includes(",")){ const last=q.split(",").pop().trim(); if (last.length>2) items = await osm(last, true); }   // «استان، محله، اسم جا» → اسم جا
+    let far=false;
+    if (!items.length){ items = await osm(q, false); far = items.length>0; }       // اطراف ما نبود: کل ایران، با هشدار
+    items.forEach(p=>p.km=kmTo(here, p)); items.sort((x,y)=>x.km-y.km); items=items.slice(0,8);
+    res.innerHTML = items.length ? (far ? `<button disabled>نزدیک شما پیدا نشد؛ این‌ها شهرهای دیگه‌ان، با دقت انتخاب کن</button>` : "") +
+      items.map(p=>`<button data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.n)}"><b>${esc(p.n)}</b>${p.sub?` <span class="note">${esc(p.sub)}</span>`:""} <span class="note" style="white-space:nowrap">· ${kmTxt(p.km)}${p.km>80?" ⚠":""}</span></button>`).join("")
+      : '<button disabled>چیزی پیدا نشد؛ اسم رو کوتاه‌تر یا دقیق‌تر بنویس</button>';
   }catch(e){ res.innerHTML='<button disabled>جستجو کار نکرد (اینترنت گوشی؟)</button>'; }
 }
 $("qBtn").onclick=findPlace;
 $("q").addEventListener("keydown", e=>{ if (e.key==="Enter"){ e.preventDefault(); $("q").blur(); findPlace(); } });
 $("qRes").addEventListener("click", e=>{ const b=e.target.closest("button[data-lat]"); if (!b) return;
+  const here = S.last ? {lat:+S.last.lat, lon:+S.last.lon} : S.phone.lat!=null ? {lat:+S.phone.lat, lon:+S.phone.lon} : null;
+  if (here && kmTo(here, {lat:+b.dataset.lat, lon:+b.dataset.lon}) > 80 && !b.classList.contains("armed")){ b.classList.add("armed"); toast("این جا خیلی دوره (شهر دیگه)؛ اگه مطمئنی دوباره بزن", "", 3500); return; }
   $("qRes").hidden=true; setDest(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
 function setDest(lat, lon, name, start, vias){
   RT.dest=[lat,lon]; RT.name=name; RT.route=null; RT.start=start||null; RT.vias=vias||[];

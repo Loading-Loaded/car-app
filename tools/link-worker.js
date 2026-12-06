@@ -18,7 +18,7 @@ const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), { sta
 
 function coordsIn(s) {
   s = s.replace(/%2C/gi, ",").replace(/%2B/gi, "+").replace(/\+/g, " ");
-  const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /center=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+  const pats = [/#c(-?\d+\.\d+)-(-?\d+\.\d+)-/, /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /center=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/,
                 /[?&](?:q|ll|daddr|destination|query)=(?:loc:)?(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /\/search\/(-?\d+\.\d+),\s*(-?\d+\.\d+)/,
                 /[?&]lat(?:itude)?=(-?\d+\.\d+)&(?:lng|lon|longitude)=(-?\d+\.\d+)/];
   for (const p of pats) { const m = s.match(p); if (m) { const a = +m[1], b = +m[2]; if (Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b)) return [a, b]; } }
