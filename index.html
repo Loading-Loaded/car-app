@@ -824,7 +824,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       </div>
       <div class="ralts" id="rtAlts" hidden></div>
       <div class="note" id="rtState" style="margin:6px 0 10px"></div>
-      <div class="row"><button class="btn primary" id="rtSend" disabled>فرستادن به آی‌باکس</button><button class="btn" id="rtVoice">راهنمای صوتی با گوگل‌مپ</button></div>
+      <div class="row"><button class="btn primary" id="rtSend" disabled>فرستادن به آی‌باکس</button><button class="btn danger" id="rtEnd">پایان مسیریابی</button><button class="btn" id="rtVoice">راهنمای صوتی با گوگل‌مپ</button></div>
       <details id="rtStepsBox" hidden><summary class="note" style="margin-top:10px;cursor:pointer">پیچ‌های مسیر</summary><ol class="steps2" id="rtSteps"></ol></details>
     </div>
     <div class="card">
@@ -1022,7 +1022,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.32</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.33</span></div></div>
     </div>
   </section>
 </main>
@@ -1826,6 +1826,10 @@ function initMap(){
     .on("tileerror", ()=>{ if (++tileErr===3) toast("نقشه‌ی زمینه باز نشد (اینترنت؟)"); }).addTo(map);
   trailLn = L.polyline([], {color:"#38e1ff", weight:4, opacity:.6}).addTo(map);
   map.on("dragstart", ()=>{ follow=false; });
+  { const el=map.getContainer(), stop=()=>{ follow=false; };            // دو انگشت / چرخ موس = خودت داری نقشه رو می‌بینی
+    el.addEventListener("touchstart", e=>{ if (e.touches.length>=2) stop(); }, {passive:true});
+    el.addEventListener("wheel", stop, {passive:true}); el.addEventListener("dblclick", stop);
+    map.on("zoomstart", e=>{ if (!map._eyeboxZoom) stop(); }); }
   map.on("click", e=>setDest(e.latlng.lat, e.latlng.lng, "نقطه‌ی انتخابی روی نقشه"));
   updateMap();
 }
@@ -1848,7 +1852,7 @@ $("walkCar").onclick=()=>{
   const c=S.last; if (!c){ toast("هنوز موقعیت ماشین ثبت نشده"); return; }
   location.href = isIOS ? `https://maps.apple.com/?daddr=${c.lat},${c.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}&travelmode=walking`;
 };
-$("centerCar").onclick=()=>{ follow=true; if(map&&S.last) map.setView([S.last.lat,S.last.lon],17); else toast("موقعیت ماشین نداریم"); };
+$("centerCar").onclick=()=>{ follow=true; if(map&&S.last){ map._eyeboxZoom=1; map.setView([S.last.lat,S.last.lon],17); setTimeout(()=>map._eyeboxZoom=0, 400); } else toast("موقعیت ماشین نداریم"); };
 $("centerMe").onclick=()=>{ follow=false; startGeo(); if(map&&S.phone.lat!=null) map.setView([S.phone.lat,S.phone.lon],17); else toast(window.isSecureContext?"در حال گرفتن موقعیت گوشی…":"موقعیت گوشی فقط روی https"); };
 let lastSave=0;
 function onCarFix(){
@@ -2052,7 +2056,7 @@ async function rerouteTick(){
   if (!RT.route || RT.route.src!=="neshan" || !RT.sentAt && !RT.navOn) return;
   if (!isLive() || !S.d.lat || (S.d.spd||0) < 8) return;
   if (Date.now()-(RT.calcAt||0) < 4*60000) return;
-  const here=[S.d.lat, S.d.lon]; if (Math.hypot((here[0]-RT.dest[0])*111, (here[1]-RT.dest[1])*90) < 0.6){ RT.navOn=false; return; }   // رسیدیم
+  const here=[S.d.lat, S.d.lon]; if (Math.hypot((here[0]-RT.dest[0])*111, (here[1]-RT.dest[1])*90) < 0.6) return;   // نزدیک مقصد: راه عوض نکن
   RT.calcAt=Date.now(); RT.start=null;
   let rs; try{ rs=await routeFetch(here); }catch(e){ return; } if (!rs?.length || rs[0].src!=="neshan") return;
   const cur = rs.find(r=>r.summary && r.summary===RT.route.summary), best=rs[0];
@@ -2064,6 +2068,10 @@ async function rerouteTick(){
   } else { RT.pick = Math.max(0, rs.indexOf(cur)); RT.route = cur || best; drawRoutes(); renderAlts(); $("rtInfo").textContent=routeInfoTxt(); }
 }
 setInterval(rerouteTick, 30000);
+// رسیدیم: ماشین تا ۷۰ متری مقصد و تقریباً ایستاده (یا ۳۰ متری) → خودش تموم می‌کنه
+setInterval(()=>{ if (!RT.dest || !(RT.navOn || RT.sentAt) || !isLive() || !S.d.lat) return;
+  const m = Math.hypot((S.d.lat-RT.dest[0])*111000, (S.d.lon-RT.dest[1])*111000*Math.cos(S.d.lat*Math.PI/180));
+  if (m < 30 || (m < 70 && (S.d.spd||0) < 8)) endNav(true); }, 3000);
 // همون قالب صفحه‌ی نقشه‌ی خود دستگاه: EYEBOXNAV1 (حداکثر ۳۰۰ نقطه، ۴۰ پیچ)
 function simplify(p,tol){ if(p.length<3) return p; const k=Math.cos(p[0][0]*Math.PI/180)*111320, q=110540;
   const d=(r,a,b)=>{ const x=(r[1]-a[1])*k,y=(r[0]-a[0])*q,X=(b[1]-a[1])*k,Y=(b[0]-a[0])*q,L2=X*X+Y*Y,t=L2?clamp((x*X+y*Y)/L2,0,1):0; return Math.hypot(x-t*X,y-t*Y); };
@@ -2116,6 +2124,14 @@ async function sendRoute(){
   }catch(e){ $("rtState").textContent="فرستادن نشد؛ دوباره امتحان کن."; }
 }
 $("rtSend").onclick=sendRoute;
+// پایان: اینجا پاک، روی دستگاه هم (آی‌باکس v34.6+ «navend»)
+function endNav(arrived){
+  const wasOn = RT.navOn || RT.sentAt;
+  if (wasOn && isLive()){ RT.endAt=Date.now(); send("navend", true); }
+  $("rtClear").click(); $("rtState").textContent="";
+  toast(arrived ? "به مقصد رسیدید 🏁" : "مسیریابی تموم شد", "ok");
+}
+$("rtEnd").onclick=()=>endNav(false);
 $("rtAlts").addEventListener("click", e=>{ const b=e.target.closest("[data-ri]"); if (b) pickRoute(+b.dataset.ri); });
 $("rtVoice").onclick=()=>{ if (!RT.dest) return; const ll=RT.dest.join(",");
   location.href = isIOS ? `https://maps.apple.com/?daddr=${ll}&dirflg=d` : `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving&dir_action=navigate`; };
@@ -2999,7 +3015,8 @@ function dgText(){
   const pad=n=>String(n).padStart(2,"0"), tm=t=>{ const d=new Date(t); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
   const dev = S.diag ? S.diag.join("\n") : (isLive() ? "(برای دیدن رویدادهای دستگاه «بگیر» رو بزن)" : "(به دستگاه وصل نیستی)");
   const ph = LKSTAT.drops.slice(0,15).map(([t,sec])=>`${tm(t)}  BLE drop after ${sec}s`).join("\n") || "(no drops)";
-  return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
+  const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""}`;
+  return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""} · car ${S.d.ecuLive?"connected":"not connected"}\n${rx}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
 }
 function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
 $("dgGet").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم"); dgRender(); return; } if (!fwAtLeast("34.0")){ toast("این کار آی‌باکس v34 رو لازم داره"); dgRender(); return; } send("diaglog"); };
@@ -3246,7 +3263,7 @@ function replyMsg(r){
   if (r.startsWith("ok hist ")){ histReply(r); return; }
   if (r.startsWith("ok histt ")){ histTReply(r); return; }
   if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
-  if (r==="ok hello" || (r==="err unknown command" && Date.now()-(LK.helloAt||0)<4000)) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
+  if (r==="ok hello" || r==="ok navend" || (r==="err unknown command" && (Date.now()-(LK.helloAt||0)<4000 || Date.now()-(RT.endAt||0)<4000))) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
   if (/^ok (daynight|dyno|diaglog)/.test(r)) return;
   if (/^ok (cfgmeta|cfg|data|pair|key|nlog|navlink|histinfo|pwrlog|runs|clock|set (?!fuel))/.test(r)) return;
   if (r.startsWith("err navlink")){ navLinkReply({ok:0, err:r}); return; }      // جواب‌های بی‌صدا
@@ -3258,11 +3275,20 @@ function replyMsg(r){
   if (r.startsWith("ok gate")){ toast("در "+fa(r.split(" ")[2]||"")+" باز شد", "ok"); return; }
   if (r.startsWith("err")){ toast("دستگاه این کار رو انجام نداد", "hot"); addLog("warn", "دستگاه این کار رو انجام نداد"); }
 }
+// یه عدد خراب از ماشین (nan / inf) نباید کل پیام رو خراب کنه: همون عدد «نامعلوم» بشه، بقیه بمونه
+const RX = { ok:0, bad:0, lastBad:"", lastOk:0 };
+function safeJSON(s){
+  try{ return JSON.parse(s); }
+  catch(e){
+    try{ return JSON.parse(String(s).replace(/:\s*-?(nan|inf|infinity|ovf)\b/gi, ":null").replace(/,\s*([}\]])/g, "$1")); }
+    catch(e2){ RX.bad++; RX.lastBad = String(s).slice(0,160); throw e2; }
+  }
+}
 function parseLines(buf){
   let i; while((i=buf.indexOf("\n"))>=0){
     const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
     if (!line) continue;
-    if (line[0]==="{"){ try{ handleMsg(JSON.parse(line)); }catch(e){} }
+    if (line[0]==="{"){ try{ const m=safeJSON(line); RX.ok++; RX.lastOk=Date.now(); handleMsg(m); }catch(e){} }
     else if (line.startsWith("nav ")) replyMsg(line);
   }
   return buf.length>8192 ? "" : buf;
@@ -3441,11 +3467,11 @@ function netConnect(){
       if (a.lvl>=2) vib([200,100,200]); }catch(e){} return; }
     if (sub==="live"){
       LK.teleMs=Date.now(); LK.devOnline=true;
-      try{ S.park=mapLive(JSON.parse(txt)); }catch(e){}
+      try{ S.park=mapLive(safeJSON(txt)); }catch(e){}
       if (!LK.net){ LK.net=true; goLive(); addLog("ok","از راه اینترنت وصل شد"); send("cfg",true); send("data",true); onLinkUp(); }
     }
     if (sub==="live" && (LK.ble || LK.wifi)) return;                // نزدیکیم: داده‌ی زنده از راه نزدیک
-    try{ handleMsg(JSON.parse(txt)); }catch(e){}
+    try{ const m=safeJSON(txt); RX.ok++; RX.lastOk=Date.now(); handleMsg(m); }catch(e){}
   });
 }
 setInterval(()=>{ if (LK.net && Date.now()-LK.teleMs > (HS.busy ? 25000 : 15000)){ LK.net=false; linkLost(); } }, 2000);
