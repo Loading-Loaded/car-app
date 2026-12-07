@@ -250,6 +250,13 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .ralt{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:right;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--fg);font:inherit}
 .ralt b{grid-row:span 2;font:700 15px var(--f-num)} .ralt span{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ralt small{color:var(--dim);font-size:11.5px}
 .ralt[aria-pressed="true"]{border-color:#ff8a1e;box-shadow:0 0 0 1px #ff8a1e inset}
+.places{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px} .plc{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px}
+.plc.unset{color:var(--dim);border-style:dashed}
+.pllist{display:flex;flex-direction:column;gap:6px} .plrow{display:flex;gap:6px;align-items:center} .plrow .go{flex:1;min-width:0;text-align:right;background:transparent;border:0;color:var(--fg);font:inherit;padding:6px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plrow input{flex:1;min-width:0}
+.recent{display:flex;flex-direction:column;margin:2px 0 8px} .recent button{display:flex;gap:8px;align-items:center;text-align:right;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--fg);font:inherit;font-size:14px;padding:8px 4px}
+.recent button:last-child{border-bottom:0} .recent .ic{color:var(--dim)} .recent .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plsave{margin-top:8px;display:flex;flex-direction:column;gap:8px}
 .filebar{border-color:var(--accent2)} .filebar b{color:var(--accent2)}
 .dtcrow{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .dtcrow:last-child{border-bottom:0} .dtcrow b{font:700 16px var(--f-num);color:var(--warn)} .dtcrow small{color:var(--dim);font-size:12px;line-height:1.6}
@@ -811,9 +818,12 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 
   <!-- ===== نقشه و مسیر ===== -->
   <section id="v-map">
+    <div class="places" id="plBar"><button class="plc" data-pl="home">🏠 خونه</button><button class="plc" data-pl="work">💼 کار</button><button class="plc" id="plMore">⭐ ذخیره‌ها</button></div>
+    <div class="card pllist" id="plList" hidden></div>
     <div class="search"><input id="q" type="search" placeholder="کجا می‌ری؟ جستجو کن یا روی نقشه بزن" autocomplete="off" enterkeyhint="search" aria-label="جستجوی مقصد">
       <button class="btn primary" id="qBtn">جستجو</button></div>
     <div class="results" id="qRes" hidden></div>
+    <div class="recent" id="recent"></div>
     <div class="row"><button class="btn" id="qPaste">چسباندن لینک گوگل‌مپ یا نشان</button></div>
     <p class="note" id="shareHint">توی گوگل‌مپ یا نشان مقصد رو «اشتراک» کن و آی‌باکس رو انتخاب کن، یا لینکش رو کپی کن و اینجا بچسبون.</p>
     <div id="map" role="region" aria-label="نقشه"></div>
@@ -821,6 +831,11 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <div class="row between" style="flex-wrap:nowrap">
         <div style="min-width:0"><b id="rtDest">مقصد</b><div class="note" id="rtInfo"></div></div>
         <button class="iconbtn" id="rtClear" aria-label="پاک کردن مسیر"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="plSave">⭐ ذخیره‌ی این جا</button></div>
+      <div class="plsave" id="plSaveBox" hidden>
+        <div class="row"><button class="btn" data-sv="home">🏠 خونه</button><button class="btn" data-sv="work">💼 کار</button></div>
+        <div class="row"><input id="plName" class="btn" style="flex:1;min-width:0" placeholder="یا یه اسم دلخواه" autocomplete="off" aria-label="اسم مکان"><button class="btn primary" id="plNameSave">ذخیره</button></div>
       </div>
       <div class="ralts" id="rtAlts" hidden></div>
       <div class="note" id="rtState" style="margin:6px 0 10px"></div>
@@ -874,14 +889,14 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div class="card"><h3>رویدادها</h3><ul class="log" id="log"></ul></div>
   </section>
 
-  <!-- ===== وصل شدن با کد ۵ رقمی (آیفون) ===== -->
+  <!-- ===== وصل شدن با کد ۶ رقمی (آیفون) ===== -->
   <section id="v-paircode">
     <div class="card">
       <ol class="steps">
         <li>روی آی‌باکس برو «تنظیمات ← PHONE APP» و دکمه رو یه بار فشار بده.</li>
-        <li>کد ۵ رقمی که روی صفحه‌ش اومده رو اینجا بزن (۲ دقیقه وقت داری).</li>
+        <li>کد ۶ رقمی که روی صفحه‌ش اومده رو اینجا بزن (۲ دقیقه وقت داری).</li>
       </ol>
-      <input id="pcIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="one-time-code" placeholder="•••••" aria-label="کد ۵ رقمی">
+      <input id="pcIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" aria-label="کد ۶ رقمی">
       <div class="row" style="justify-content:center"><button class="btn primary" id="pcGo">وصل شو</button></div>
       <p class="note" id="pcState" style="text-align:center;margin-top:10px" role="status"></p>
     </div>
@@ -904,7 +919,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <div class="set"><div class="t">الان<small id="lkNow">—</small></div><button class="btn primary" id="lkBleBtn">وصل شدن با بلوتوث</button></div>
       <div class="set"><div class="t">پایداری بلوتوث<small id="bleDropTxt">—</small></div></div>
       <div class="set"><div class="t">از راه دور (اینترنت)<small id="lkNet">—</small></div><input type="checkbox" class="switch" data-flag="cloud" aria-label="اتصال از راه دور"></div>
-      <div class="set"><div class="t">وصل شدن با کد ۵ رقمی<small>آیفون یا هر گوشی بدون بلوتوث: کد روی صفحه‌ی دستگاه میاد</small></div><button class="btn" data-go="paircode">کد دارم</button></div>
+      <div class="set"><div class="t">وصل شدن با کد ۶ رقمی<small>آیفون یا هر گوشی بدون بلوتوث: کد روی صفحه‌ی دستگاه میاد</small></div><button class="btn" data-go="paircode">کد دارم</button></div>
       <details class="adv"><summary>پیشرفته: کد اتصال دستی (EBX1)</summary>
         <div class="set"><div class="t">کد اتصال این گوشی<small>با اولین اتصال بلوتوث خودکار گرفته می‌شه</small></div>
         <div class="row"><b class="num" id="lkCode">—</b><button class="btn" id="lkCopy">کپی</button></div></div>
@@ -1022,7 +1037,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.33</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.34</span></div></div>
     </div>
   </section>
 </main>
@@ -1048,7 +1063,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 <div class="wiz" id="bindDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bindT">
   <div class="wizbox">
     <b id="bindT" style="font-size:18px">تأیید این گوشی</b>
-    <p class="note" style="margin:0;line-height:1.8">برای امنیت، هر گوشی فقط بار اول باید کدی که روی صفحه‌ی آی‌باکس میاد رو اینجا بزنه. بعدش خودش وصل می‌شه.</p>
+    <p class="note" style="margin:0;line-height:1.8">برای امنیت، هر گوشی فقط بار اول باید کد ۶ رقمی روی صفحه‌ی آی‌باکس (یا تنظیمات ← PHONE APP ← فشار) رو اینجا بزنه. بعدش خودش وصل می‌شه.</p>
     <input id="bindIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" aria-label="کد ۶ رقمی">
     <p class="note" id="bindSt" role="status" style="text-align:center;margin:0"></p>
     <div class="row" style="justify-content:center"><button class="btn primary" id="bindGo">تأیید</button><button class="btn" id="bindNew">کد تازه</button><button class="btn" id="bindX">بعداً</button></div>
@@ -1438,7 +1453,9 @@ function renderRpm(){
   renderKv($("pager").children[4]);
   const off = S.mode==="off" && !LK.ble && !LK.net && !LK.wifi;
   $("connectCard").hidden = !off;
-  if (off) $("connectNote").textContent = LK.pair ? "منتظر آی‌باکس… (خودش وصل می‌شه)" : "نزدیک ماشین یه بار وصل شو؛ از اون به بعد خودش وصل می‌شه.";
+  if (off) $("connectNote").textContent = !navigator.bluetooth
+      ? (LK.pair ? "منتظر آی‌باکس از راه اینترنت… آی‌باکس رو به هات‌اسپات همین گوشی (یا یه وای‌فای با اینترنت) وصل کن." : "این مرورگر بلوتوث نداره. آی‌باکس رو به هات‌اسپات گوشی وصل کن، بعد «وصل شو» و کد ۶ رقمی رو بزن.")
+      : LK.pair ? "منتظر آی‌باکس… (خودش وصل می‌شه)" : "نزدیک ماشین یه بار وصل شو؛ از اون به بعد خودش وصل می‌شه.";
 }
 function renderDual(){ G.dRpm.set(S.d.rpm); G.dSpd.set(S.d.spd); }
 function renderOverview(){
@@ -1987,10 +2004,54 @@ $("qRes").addEventListener("click", e=>{ const b=e.target.closest("button[data-l
   $("qRes").hidden=true; setDest(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
 function setDest(lat, lon, name, start, vias){
   RT.dest=[lat,lon]; RT.name=name; RT.route=null; RT.start=start||null; RT.vias=vias||[];
+  recentAdd(name, lat, lon); $("plSaveBox").hidden=true;
   if (destMk) destMk.setLatLng(RT.dest); else destMk=L.marker(RT.dest,{icon:L.divIcon({className:"",html:'<div class="destpin"></div>',iconSize:[20,20],iconAnchor:[10,20]})}).addTo(map);
   $("routeCard").hidden=false; $("rtDest").textContent=name; $("rtInfo").textContent=""; $("rtSend").disabled=true;
   calcRoute();
 }
+// ===== مکان‌های ذخیره‌شده (خونه، کار، بقیه) و ۳ مقصد آخر — فقط روی همین گوشی =====
+const PL = Object.assign({home:null, work:null, list:[]}, store.get("places")||{});
+const plSave = () => { store.set("places", PL); plRender(); };
+const sameSpot = (a, b) => a && b && Math.abs(a.lat-b.lat)<0.0005 && Math.abs(a.lon-b.lon)<0.0005;   // ~۵۰ متر
+function recentAdd(n, lat, lon){
+  if (lat==null || lon==null) return;
+  let R = (store.get("recent")||[]).filter(x=>!sameSpot(x, {lat, lon}));
+  R.unshift({n:String(n||"مقصد").slice(0,40), lat:+lat, lon:+lon}); store.set("recent", R.slice(0,3)); recentRender();
+}
+function recentRender(){ const R=store.get("recent")||[];
+  $("recent").innerHTML = R.map((x,i)=>`<button data-rc="${i}"><span class="ic">🕘</span><span class="nm">${esc(x.n)}</span></button>`).join(""); }
+function placeGo(p){ if (!p) return; $("qRes").hidden=true; $("plList").hidden=true; setDest(p.lat, p.lon, p.n); }   // مسیر از جای ماشین + فرستادن (calcRoute)
+function plRender(){
+  document.querySelectorAll("#plBar [data-pl]").forEach(b=>b.classList.toggle("unset", !PL[b.dataset.pl]));
+  if ($("plList").hidden) return;
+  const row = (p, key, i) => `<div class="plrow"><button class="go" data-pg="${key}" data-pi="${i}">${key==="home"?"🏠":key==="work"?"💼":"⭐"} ${esc(p.n)}</button>
+    <button class="iconbtn" data-pe="${key}" data-pi="${i}" aria-label="ویرایش اسم">✎</button><button class="iconbtn" data-pd="${key}" data-pi="${i}" aria-label="پاک کردن">🗑</button></div>`;
+  const rows = [PL.home && row(PL.home,"home",0), PL.work && row(PL.work,"work",0), ...PL.list.map((p,i)=>row(p,"list",i))].filter(Boolean);
+  $("plList").innerHTML = rows.length ? rows.join("") : `<p class="note">هنوز جایی ذخیره نکردی. مقصد رو انتخاب کن و «⭐ ذخیره‌ی این جا» رو بزن.</p>`;
+}
+const plGet = (key, i) => key==="list" ? PL.list[+i] : PL[key];
+$("plBar").addEventListener("click", e=>{ const b=e.target.closest("[data-pl]"); if (!b) return; const p=PL[b.dataset.pl];
+  if (!p){ toast(`اول یه جا رو به‌عنوان ${b.dataset.pl==="home"?"خونه":"کار"} ذخیره کن`); return; } placeGo(p); });
+$("plMore").onclick=()=>{ $("plList").hidden=!$("plList").hidden; plRender(); };
+$("plList").addEventListener("click", e=>{
+  const g=e.target.closest("[data-pg]"); if (g){ placeGo(plGet(g.dataset.pg, g.dataset.pi)); return; }
+  const d=e.target.closest("[data-pd]"); if (d){ if (!d.classList.contains("armed")){ d.classList.add("armed"); toast("برای پاک کردن دوباره بزن"); setTimeout(()=>d.classList.remove("armed"), 3000); return; }
+    if (d.dataset.pd==="list") PL.list.splice(+d.dataset.pi,1); else PL[d.dataset.pd]=null; plSave(); toast("پاک شد"); return; }
+  const ed=e.target.closest("[data-pe]"); if (ed){ const p=plGet(ed.dataset.pe, ed.dataset.pi); if (!p) return;
+    const r=ed.closest(".plrow"); r.innerHTML=`<input class="btn" value="${esc(p.n)}" aria-label="اسم تازه"><button class="btn primary">ثبت</button>`;
+    const inp=r.querySelector("input"); inp.focus(); inp.select();
+    r.querySelector("button").onclick=()=>{ const v=inp.value.trim(); if (v){ p.n=v.slice(0,40); plSave(); toast("اسم عوض شد","ok"); } else plRender(); }; }
+});
+$("recent").addEventListener("click", e=>{ const b=e.target.closest("[data-rc]"); if (!b) return; placeGo((store.get("recent")||[])[+b.dataset.rc]); });
+$("plSave").onclick=()=>{ if (!RT.dest) return; $("plSaveBox").hidden=!$("plSaveBox").hidden; $("plName").value = RT.name && !/^نقطه‌ی انتخابی/.test(RT.name) ? RT.name : ""; };
+const curSpot = () => ({n:RT.name||"مقصد", lat:RT.dest[0], lon:RT.dest[1]});
+document.querySelectorAll("#plSaveBox [data-sv]").forEach(b=>b.onclick=()=>{ if (!RT.dest) return; const k=b.dataset.sv;
+  PL[k]=Object.assign(curSpot(), {n: k==="home"?"خونه":"کار"}); plSave(); $("plSaveBox").hidden=true; toast(`به‌عنوان ${k==="home"?"خونه":"کار"} ذخیره شد`, "ok"); });
+$("plNameSave").onclick=()=>{ if (!RT.dest) return; const n=$("plName").value.trim(); if (!n){ toast("یه اسم بنویس"); $("plName").focus(); return; }
+  const s=Object.assign(curSpot(), {n:n.slice(0,40)}); PL.list = PL.list.filter(x=>!sameSpot(x,s)); PL.list.unshift(s); PL.list=PL.list.slice(0,20);
+  plSave(); $("plSaveBox").hidden=true; toast("ذخیره شد ⭐", "ok"); };
+plRender(); recentRender();
+
 // خط کدشده‌ی مسیر (Google polyline، دقت ۵ رقم) → [[lng,lat], ...]
 function polyDec(s){ const out=[]; let i=0, la=0, lo=0;
   while (i<s.length){ for (const k of [0,1]){ let r=0, sh=0, b; do { b=s.charCodeAt(i++)-63; r|=(b&31)<<sh; sh+=5; } while (b>=32 && i<=s.length); const d=(r&1)?~(r>>1):(r>>1); if (k===0) la+=d; else lo+=d; } out.push([lo/1e5, la/1e5]); }
@@ -2011,7 +2072,8 @@ async function routeFetch(from){
   const s=linkSrv(), ll=p=>`${(+p[0]).toFixed(6)},${(+p[1]).toFixed(6)}`;
   if (s){ try{ const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(), 12000);
       const w=(RT.vias||[]).length ? "&w="+RT.vias.map(ll).join("|") : "";
-      const j=await (await fetch(`${s}/nav?o=${ll(from)}&d=${ll(RT.dest)}${w}`, {signal:ctl.signal})).json(); clearTimeout(to);
+      const b = RT.course!=null && RT.start ? `&b=${Math.round(RT.course)}` : "";
+      const j=await (await fetch(`${s}/nav?o=${ll(from)}&d=${ll(RT.dest)}${w}${b}`, {signal:ctl.signal})).json(); clearTimeout(to);
       const rs=neshanRoutes(j); if (rs.length) return rs; }catch(e){} }
   const pts=[from, ...(RT.vias||[]), RT.dest].map(p=>`${p[1]},${p[0]}`).join(";");       // بدون نشان: OSRM (بدون ترافیک)
   const j=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${pts}?overview=full&geometries=geojson&steps=true&alternatives=true`)).json();
@@ -2068,6 +2130,17 @@ async function rerouteTick(){
   } else { RT.pick = Math.max(0, rs.indexOf(cur)); RT.route = cur || best; drawRoutes(); renderAlts(); $("rtInfo").textContent=routeInfoTxt(); }
 }
 setInterval(rerouteTick, 30000);
+// آی‌باکس v34.7: «از مسیر بیرون رفتی» {"reroute":{"lat","lon","course"}} → از همون نقطه تا همون مقصد، با ترافیک، و فرستادن
+async function onReroute(r){
+  if (!RT.dest || !(RT.navOn || RT.sentAt) || r==null || r.lat==null || r.lon==null) return;
+  if (Date.now()-(RT.rrAt||0) < 20000 || RT.rrBusy) return;
+  RT.rrAt=Date.now(); RT.rrBusy=true; RT.course = r.course!=null ? +r.course : null;
+  try{
+    RT.start=[+r.lat, +r.lon];
+    await calcRoute();                                  // calcRoute خودش به آی‌باکس می‌فرسته
+    toast("مسیر تازه فرستاده شد", "ok");
+  } finally { RT.start=null; RT.rrBusy=false; RT.calcAt=Date.now(); }
+}
 // رسیدیم: ماشین تا ۷۰ متری مقصد و تقریباً ایستاده (یا ۳۰ متری) → خودش تموم می‌کنه
 setInterval(()=>{ if (!RT.dest || !(RT.navOn || RT.sentAt) || !isLive() || !S.d.lat) return;
   const m = Math.hypot((S.d.lat-RT.dest[0])*111000, (S.d.lon-RT.dest[1])*111000*Math.cos(S.d.lat*Math.PI/180));
@@ -3048,10 +3121,10 @@ const WZS = [
   { t:"وصل شدن", html:()=>`<h2>به آی‌باکس وصل شو</h2>
       <div class="slide">${WZ_IC.car}<p>دستگاه رو به ماشین وصل کن و سوئیچ رو باز کن.</p></div>
       <div class="slide">${WZ_IC.ble}<p>نزدیک ماشین: «وصل شدن با بلوتوث» رو بزن و آی‌باکس رو از فهرست انتخاب کن.</p></div>
-      <div class="slide">${WZ_IC.code}<p>آیفون: روی دستگاه برو «تنظیمات ← PHONE APP» و کد ۵ رقمی رو اینجا بزن.</p></div>
+      <div class="slide">${WZ_IC.code}<p>آیفون: روی دستگاه برو «تنظیمات ← PHONE APP» و کد ۶ رقمی رو اینجا بزن.</p></div>
       <div class="slide">${WZ_IC.net}<p>دور از ماشین هم خودش از راه اینترنت وصل می‌شه.</p></div>
       <p class="note" id="wzLink">${linkName() ? "✓ وصلی · "+linkName() : "هنوز وصل نیستی"}</p>
-      <div class="row"><button class="btn primary" onclick="$('lkBleBtn').click()">وصل شدن با بلوتوث</button><button class="btn" onclick="wizHide();go('paircode')">کد ۵ رقمی دارم</button></div>` },
+      <div class="row"><button class="btn primary" onclick="$('lkBleBtn').click()">وصل شدن با بلوتوث</button><button class="btn" onclick="wizHide();go('paircode')">کد ۶ رقمی دارم</button></div>` },
   { t:"چک قطعه‌ها", html:()=>`<h2>قطعه‌های دستگاه</h2><div id="wzHw"></div><p class="note">سبز یعنی کار می‌کنه، قرمز یعنی جواب نمی‌ده، خاکستری یعنی روی این دستگاه نصب نیست.</p>`,
     show(){ wzHw(); WZ.timer=setInterval(wzHw, 1000); } },
   { t:"ماشین", html:()=>`<h2>ماشینت</h2>
@@ -3240,6 +3313,7 @@ function handleMsg(m){
   if (m.pwrlog){ dcFill(m.pwrlog); return; }
   if (m.pwrmin){ dcMin(m.pwrmin); return; }
   if (m.dyno){ dyGot(m.dyno); return; }
+  if (m.reroute){ onReroute(m.reroute); return; }
   if (m.diaglog){ S.diag=m.diaglog; dgRender(); return; }
   if (m.run){ runGot(m.run); return; }
   if ("rpm" in m || "kmh" in m){ const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
@@ -3525,7 +3599,7 @@ $("wifiSend").onclick=()=>{
   send(`wifi add ${ss}\t${pw}`); $("wifiPass").value="";
 };
 
-/* ===== وصل شدن با کد ۵ رقمی (طرح PAIR_CODE_DESIGN.md، آی‌باکس v32.3+) =====
+/* ===== وصل شدن با کد ۶ رقمی (طرح PAIR_CODE_DESIGN.md؛ آی‌باکس v34.7+ ۶ رقم، قبلی‌ها ۵ رقم) =====
    a = phonePub(65) | HMAC(کد، phonePub)[16]  →  eyebox/p/<h>/a
    b = devPub(65) | iv(12) | AES-GCM(K، {"tid","k"})  ←  eyebox/p/<h>/b
    K = HKDF-SHA256(ECDH، salt=کد، info="eyebox-pair-v1")، عدد تأیید = SHA-256(phonePub|devPub) → ۴ رقم */
@@ -3542,7 +3616,7 @@ function pcState(t){ $("pcState").textContent=t; }
 function pcClose(){ if (PC){ clearTimeout(PC.timer); try{ PC.c && PC.c.end(true); }catch(e){} PC.c=null; } }
 function pcReset(){ pcClose(); PC=null; $("pcIn").value=""; $("pcSasCard").hidden=true; $("pcGo").disabled=false; pcState(""); }
 async function pairWithCode(code){
-  if (!/^\d{5}$/.test(code)){ pcState("کد باید ۵ رقم باشه"); return; }
+  if (!/^\d{5,6}$/.test(code)){ pcState("کد باید ۶ رقم باشه"); return; }
   if (!window.mqtt || !crypto.subtle){ pcState("این مرورگر رمزنگاری لازم رو نداره (آدرس https؟)"); return; }
   pcClose(); $("pcSasCard").hidden=true; $("pcGo").disabled=true; pcState("در حال وصل شدن…");
   try{
@@ -3580,7 +3654,7 @@ async function pairWithCode(code){
   }catch(e){ pcState("وصل نشد؛ دوباره امتحان کن."); $("pcGo").disabled=false; }
 }
 $("pcGo").onclick=()=>pairWithCode($("pcIn").value.trim().replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-$("pcIn").addEventListener("input", e=>{ const v=e.target.value.replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").slice(0,5); e.target.value=v; if (v.length===5 && !$("pcGo").disabled) $("pcGo").click(); });
+$("pcIn").addEventListener("input", e=>{ const v=e.target.value.replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").slice(0,6); e.target.value=v; if (v.length===6 && !$("pcGo").disabled) $("pcGo").click(); });   // ۶ رقم = خودکار؛ ۵ رقم (آی‌باکس قدیمی‌تر) با دکمه
 $("pcYes").onclick=()=>{
   if (!PC?.result) return;
   LK.pair = PC.result; store.set("pair3", LK.pair); PC=null;

@@ -37,6 +37,14 @@ async function neshan(req, env, path) {
     const o = q.get("o") || "", d = q.get("d") || "", w = (q.get("w") || "").split("|").filter(x => LL.test(x)).slice(0, 10);
     if (!LL.test(o) || !LL.test(d)) return json(req, { ok: 0, err: "bad points" }, 400);
     api = `https://api.neshan.org/v4/direction?type=car&origin=${o}&destination=${d}&alternative=true` + (w.length ? `&waypoints=${w.join("|")}` : "");
+    // car heading (degrees) after leaving the route, so the new route doesn't start with a U-turn; if Neshan
+    // doesn't take it, ask again without it
+    const b = q.get("b");
+    if (b != null && /^\d{1,3}$/.test(b) && +b <= 360) {
+      const r1 = await fetch(api + `&bearing=${b}`, { headers: H });
+      const t1 = await r1.text();
+      if (r1.ok && t1.includes('"routes"')) return new Response(t1, { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", ...cors(req) } });
+    }
   } else if (path === "/search") {                         // /search?q=text&near=lat,lon
     const t = (q.get("q") || "").slice(0, 120), n = q.get("near") || "35.7,51.4";
     if (!t || !LL.test(n)) return json(req, { ok: 0, err: "bad search" }, 400);
