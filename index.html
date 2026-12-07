@@ -1037,7 +1037,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.34</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.35</span></div></div>
     </div>
   </section>
 </main>
@@ -3427,10 +3427,13 @@ async function bleReady(quick){
   onLinkUp();
 }
 // شناسه‌ی تصادفی همین گوشی (فقط روی همین گوشی؛ دستگاه تا ۸ گوشی یادش می‌مونه)
+// فقط بار اول ساخته می‌شه و دیگه هیچ‌وقت عوض نمی‌شه (دستگاه با همین این گوشی رو می‌شناسه)
 function bleTok(){ let t=store.get("bleTok"); if (!t){ const a=new Uint8Array(12); crypto.getRandomValues(a); t=[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); store.set("bleTok", t); } return t; }
-const AUTH = { wait:null };
+// last = جواب آخرین auth همین اتصال: "ok" | "need" (err auth) | "old" (جواب نیومد) | null (هنوز نپرسیدیم)
+const AUTH = { wait:null, last:null };
 function bleAuth(){
-  return new Promise(res=>{ const done=v=>{ if (!AUTH.wait) return; AUTH.wait=null; clearTimeout(t); res(v); };
+  AUTH.last=null;
+  return new Promise(res=>{ const done=v=>{ if (!AUTH.wait) return; AUTH.wait=null; AUTH.last=v; clearTimeout(t); res(v); };
     AUTH.wait=done; const t=setTimeout(()=>done("old"), 2500);           // جواب نیومد: یا نسخه‌ی قدیمی، یا بعداً «err locked» میاد
     send("auth "+bleTok(), true); });
 }
@@ -3441,14 +3444,16 @@ function bindOpen(){
 }
 function bindClose(){ $("bindDlg").hidden=true; }
 function authReply(r){
-  if (r==="ok auth"){ AUTH.wait?.("ok"); return true; }
-  if (r==="err auth"){ AUTH.wait?.("need"); return true; }
+  if (r==="ok auth"){ if (AUTH.wait) AUTH.wait("ok"); else AUTH.last="ok";       // دستگاه این گوشی رو می‌شناسه
+    if (!$("bindDlg").hidden) bindClose(); return true; }                        // پنجره‌ی کد بی‌خودی باز مونده بود: ببند
+  if (r==="err auth"){ if (AUTH.wait) AUTH.wait("need"); else AUTH.last="need"; return true; }
   if (r==="err unknown command" && AUTH.wait){ AUTH.wait("old"); return true; }
   if (r==="ok bind wait"){ $("bindSt").textContent="کد ۶ رقمی روی صفحه‌ی آی‌باکس اومد؛ ۲ دقیقه وقت داری."; return true; }
-  if (r==="ok bind"){ bindClose(); toast("این گوشی تأیید شد ✓", "ok"); addLog("ok","گوشی روی آی‌باکس تأیید شد"); bleReady(false); return true; }
+  if (r==="ok bind"){ AUTH.last="ok"; bindClose(); toast("این گوشی تأیید شد ✓", "ok"); addLog("ok","گوشی روی آی‌باکس تأیید شد"); bleReady(false); return true; }
   if (r==="err bind"){ $("bindSt").textContent="کد اشتباهه؛ دوباره بزن."; $("bindIn").select(); vib([60,40,60]); return true; }
   if (r==="err bind expired"){ $("bindSt").textContent="وقتش تموم شد؛ «کد تازه» رو بزن."; return true; }
-  if (r==="err locked"){ if (LK.ble) bindOpen(); return true; }
+  // پنجره‌ی کد فقط وقتی: auth در جریان نیست، و جوابش «err auth» بوده یا اصلاً نیومده (نه وقتی «ok auth» گرفتیم)
+  if (r==="err locked"){ if (LK.ble && !AUTH.wait && AUTH.last!=="ok") bindOpen(); return true; }
   if (r==="ok blereset"){ toast("همه‌ی گوشی‌ها پاک شدن؛ هر گوشی باید دوباره کد بزنه", "ok", 3500); return true; }
   return false;
 }
