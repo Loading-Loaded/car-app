@@ -1038,7 +1038,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.36</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.37</span></div></div>
     </div>
   </section>
 </main>
@@ -3129,7 +3129,7 @@ function dgText(){
   const pad=n=>String(n).padStart(2,"0"), tm=t=>{ const d=new Date(t); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
   const dev = S.diag ? S.diag.join("\n") : (isLive() ? "(برای دیدن رویدادهای دستگاه «بگیر» رو بزن)" : "(به دستگاه وصل نیستی)");
   const ph = LKSTAT.drops.slice(0,15).map(([t,sec])=>`${tm(t)}  BLE drop after ${sec}s`).join("\n") || "(no drops)";
-  const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""} · ble ${LK.ble?"on":"off"} rx ${LK.bleRxMs?Math.round((Date.now()-LK.bleRxMs)/1000)+"s":"never"} · net ${LK.net?"on":"off"}`;
+  const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""} · ble ${LK.ble?"on":"off"} rx ${LK.bleRxMs?Math.round((Date.now()-LK.bleRxMs)/1000)+"s":"never"} live ${LK.bleLiveMs?Math.round((Date.now()-LK.bleLiveMs)/1000)+"s":"never"} · net ${LK.net?"on":"off"}`;
   return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""} · car ${S.d.ecuLive?"connected":"not connected"}\n${rx}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
 }
 function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
@@ -3399,12 +3399,33 @@ function safeJSON(s){
     catch(e2){ RX.bad++; RX.lastBad = String(s).slice(0,160); throw e2; }
   }
 }
+// v0.37: آیفون (Bluefy) وقتی تکه‌های یه پیام بلند پشت هم می‌رسن گاهی یکی رو گم یا تکرار می‌کنه.
+// خط خراب شمرده می‌شه (توی گزارش اتصال)، و اگه وسطش شروع یه پیام سالم هست، از همون‌جا خونده می‌شه.
+const MSG_KEYS = ["rpm","kmh","pair","cfg","cfgmeta","data","dtc","reply","notif","nlog","navlink","hist","histinfo","pwrlog","pwrmin","dyno","reroute","diaglog","run"];
+function rxBad(line){ RX.bad++; RX.lastBad = String(line).slice(0,160); }
+function rxRescue(line){                                  // دنبال آخرین «{"کلید» سالم توی خط بگرد
+  const re=/\{"([a-z]+)"/g, at=[]; let mm;
+  while ((mm=re.exec(line))) if (mm.index>0 && MSG_KEYS.includes(mm[1])) at.push(mm.index);
+  for (const k of at.slice(-4).reverse()){
+    try{ const m=JSON.parse(line.slice(k).replace(/:\s*-?(nan|inf|infinity|ovf)\b/gi, ":null")); if (m && typeof m==="object") return m; }catch(e){}
+  }
+  return null;
+}
+function rxGot(m){
+  RX.ok++; RX.lastOk=Date.now();
+  if (m && ("rpm" in m || "kmh" in m)) LK.bleLiveMs=Date.now();       // داده‌ی زنده‌ی سالم از بلوتوث
+  handleMsg(m);
+}
 function parseLines(buf){
   let i; while((i=buf.indexOf("\n"))>=0){
     const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
     if (!line) continue;
-    if (line[0]==="{"){ try{ const m=safeJSON(line); RX.ok++; RX.lastOk=Date.now(); handleMsg(m); }catch(e){} }
-    else if (line.startsWith("nav ")) replyMsg(line);
+    if (line.startsWith("nav ")){ replyMsg(line); continue; }
+    let m=null;
+    if (line[0]==="{"){ try{ m=safeJSON(line); }catch(e){} }          // safeJSON خودش خراب رو می‌شمره
+    else rxBad(line);
+    if (m==null) m=rxRescue(line);
+    if (m!=null) rxGot(m);
   }
   return buf.length>8192 ? "" : buf;
 }
@@ -3454,10 +3475,11 @@ async function bleOpen(){
   const svc = await (await bleDev.gatt.connect()).getPrimaryService(NUS_SVC);
   bleRx = await svc.getCharacteristic(NUS_RX);
   const tx = await svc.getCharacteristic(NUS_TX);
-  tx.addEventListener("characteristicvaluechanged", e=>{ LK.bleRxMs=Date.now(); bleBuf = parseLines(bleBuf + dec.decode(e.target.value,{stream:true})); });
+  tx.addEventListener("characteristicvaluechanged", e=>{ LK.bleRxMs=Date.now(); const v=e.target.value;
+    bleBuf = parseLines(bleBuf + dec.decode(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset+v.byteLength)),{stream:true})); });
   await tx.startNotifications();
   const quick = LK.bleAt && Date.now()-(LKSTAT.drops[0]?.[0]||0) < 8000;   // همین الان قطع شده بود
-  LK.ble=true; LK.bleAt=Date.now(); LK.bleRxMs=0; clearTimeout(LK.lostT); goLive();
+  LK.ble=true; LK.bleAt=Date.now(); LK.bleRxMs=0; LK.bleLiveMs=0; clearTimeout(LK.lostT); goLive();
   const au = await bleAuth();                                  // v34.1: قفل بلوتوث
   if (au==="need"){ bindOpen(); return; }                       // این گوشی هنوز تأیید نشده: کد روی صفحه‌ی دستگاه
   await bleReady(quick);
@@ -3510,11 +3532,12 @@ async function bleLoop(){
   bleBusy=false;
 }
 // v0.35: بلوتوث «وصل» ولی هیچ داده‌ای نمیاد (آیفون/Bluefy) ← داده از اینترنت نشون داده می‌شه؛ ۶ ثانیه سکوت = «get»، ۱۵ ثانیه = از نو وصل شو
-const bleFresh = () => Date.now()-(LK.bleRxMs||0) < 4000;
+const bleFresh = () => Date.now()-(LK.bleLiveMs||0) < 4000;          // v0.37: آخرین داده‌ی زنده‌ی سالم، نه هر بسته‌ای
 setInterval(()=>{
   if (!LK.ble || !bleRx) return;
   const q = Date.now() - Math.max(LK.bleRxMs||0, LK.bleAt||0);
   if (q > 6000 && q < 8500){ bleQueue("get").catch(()=>{}); netHello(); }
+  else if (!bleFresh() && Date.now()-(LK.bleAt||0) > 6000 && Date.now()-(LK.helloAt||0) > 25000) netHello();   // بسته میاد ولی خرابه: اینترنت هم بگه «یکی نگاه می‌کنه»
   if (q > 15000 && !LK.bleKick){ LK.bleKick=true; addLog("warn","بلوتوث وصل بود ولی داده نمی‌داد؛ از نو وصل می‌شه");
     try{ bleDev.gatt.disconnect(); }catch(e){} setTimeout(()=>LK.bleKick=false, 20000); }
 }, 2000);
