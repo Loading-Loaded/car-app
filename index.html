@@ -201,6 +201,7 @@ tr.live td:first-child::after{content:" ●";color:var(--ok);font-size:10px}
 #map{height:min(52vh,500px);border-radius:14px;border:1px solid var(--line);z-index:0;overflow:hidden;position:relative}
 .leaflet-container{background:var(--panel);font-family:var(--f-text)}
 .carpin{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px var(--accent)}
+.stale .carpin{opacity:.45;filter:grayscale(1)}
 .mepin{width:16px;height:16px;border-radius:50%;background:var(--accent2);border:3px solid #fff}
 .destpin{width:20px;height:20px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--hot);border:3px solid #fff}
 .search{display:flex;gap:8px}
@@ -1037,7 +1038,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.35</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.36</span></div></div>
     </div>
   </section>
 </main>
@@ -1854,6 +1855,8 @@ function updateMap(){
   if (!map) return;
   if (S.last){ const ll=[S.last.lat,S.last.lon];
     if (!carMk) carMk=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="carpin"></div>',iconSize:[22,22]})}).addTo(map).bindTooltip("ماشین"); else carMk.setLatLng(ll);
+    const stale = Date.now()-S.last.t > 10*60000; carMk.getElement()?.classList.toggle("stale", stale);
+    carMk.setTooltipContent(stale ? `ماشین — آخرین جای معلوم، ${ago(S.last.t)}` : "ماشین");
     if (follow && S.view==="map" && !RT.route) map.panTo(ll,{animate:false}); }
   if (S.phone.lat!=null){ const ll=[S.phone.lat,S.phone.lon];
     if (!meMk) meMk=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="mepin"></div>',iconSize:[16,16]})}).addTo(map).bindTooltip("من"); else meMk.setLatLng(ll); }
@@ -1862,7 +1865,8 @@ function updateMap(){
 function ago(t){ const m=Math.round((Date.now()-t)/60000); return m<1 ? "همین الان" : m<60 ? fa(m)+" دقیقه پیش" : fa(Math.round(m/60))+" ساعت پیش"; }
 function renderCarPos(){
   const c=S.last;
-  $("carPos").innerHTML = c ? `<span class="num">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</span> · ${ago(c.t)}` : "هنوز موقعیتی ثبت نشده";
+  const old = c && Date.now()-c.t > 10*60000, live = isLive() && S.d.fix;
+  $("carPos").innerHTML = c ? `${old ? "آخرین جای معلوم: " : ""}<span class="num">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</span> · ${ago(c.t)}${old && isLive() && !S.d.fix ? " <span class=\"note\">(GPS دستگاه الان موقعیت نداره)</span>" : ""}` : "هنوز موقعیتی ثبت نشده";
   renderFind();
 }
 $("walkCar").onclick=()=>{
@@ -1872,8 +1876,20 @@ $("walkCar").onclick=()=>{
 $("centerCar").onclick=()=>{ follow=true; if(map&&S.last){ map._eyeboxZoom=1; map.setView([S.last.lat,S.last.lon],17); setTimeout(()=>map._eyeboxZoom=0, 400); } else toast("موقعیت ماشین نداریم"); };
 $("centerMe").onclick=()=>{ follow=false; startGeo(); if(map&&S.phone.lat!=null) map.setView([S.phone.lat,S.phone.lon],17); else toast(window.isSecureContext?"در حال گرفتن موقعیت گوشی…":"موقعیت گوشی فقط روی https"); };
 let lastSave=0;
+// پرش GPS: نقطه‌ای که یعنی ماشین بیشتر از ۲۵۰ کیلومتر در ساعت رفته قبول نمی‌شه، مگه اینکه ۲ نقطه‌ی بعدی هم همون‌جا باشن
+const GJ = { cand:null, n:0 };
+const kmLL = (a, b) => Math.hypot((a[0]-b[0])*111, (a[1]-b[1])*111*Math.cos(a[0]*Math.PI/180));
+function gpsOk(lat, lon){
+  if (!isFinite(lat) || !isFinite(lon) || (Math.abs(lat)<1 && Math.abs(lon)<1)) return false;     // ۰،۰ یعنی GPS خالی
+  const L0=S.last; if (!L0) return true;
+  const km=kmLL([L0.lat,L0.lon],[lat,lon]), h=Math.max(1, (Date.now()-L0.t)/1000)/3600;
+  if (km < 0.3 || km/h <= 250 || Date.now()-L0.t > 30*60000) { GJ.cand=null; return true; }      // عادی، یا خیلی وقته خبری نبود
+  if (GJ.cand && kmLL(GJ.cand,[lat,lon]) < 0.3){ if (++GJ.n >= 2){ GJ.cand=null; return true; } return false; }
+  GJ.cand=[lat,lon]; GJ.n=0; return false;                                                         // پرش: صبر تا تأیید
+}
 function onCarFix(){
   const d=S.d; if (d.lat==null || !d.fix) return;
+  if (!gpsOk(+d.lat, +d.lon)) return;
   S.last={lat:d.lat, lon:d.lon, t:Date.now()};
   const p=S.trail[S.trail.length-1];
   if (!p || dist(p,[d.lat,d.lon])>5){ S.trail.push([d.lat,d.lon]); if (S.trail.length>2000) S.trail.shift(); }
@@ -2475,6 +2491,23 @@ document.querySelectorAll("#fxKinds input").forEach(c=>c.onchange=()=>{ FX.kinds
 
 // ساختن سفرها از رکوردها (قالب جدید tstart/trk/trip و قالب قدیمی trip+trk)
 const TRIP_C = ["#4adaff","#ff8eb5","#7bf3ce","#ffb96b","#b9a3ff","#ffe27b","#5af6bd","#ff8a7b"];
+// مسیر سفر: نقطه‌ای که یه‌دفعه بیشتر از ۸۰۰ متر از قبلی دوره و نقطه‌های بعدی برنمی‌گردن کنارش = پرش GPS
+function trackClean(p){
+  const ok = q => isFinite(q[0]) && isFinite(q[1]) && !(Math.abs(q[0])<1 && Math.abs(q[1])<1);
+  p = p.filter(ok);
+  if (p.length===2 && kmLL(p[0], p[1]) > 0.8) return [p[0]];         // فقط دو نقطه، دور از هم = پرش
+  if (p.length<3) return p;
+  const out=[p[0]];
+  for (let i=1;i<p.length;i++){
+    const prev=out[out.length-1], d=kmLL(prev, p[i]);
+    if (d < 0.8){ out.push(p[i]); continue; }
+    const nx=p.slice(i+1, i+3);                                       // دو نقطه‌ی بعدی هم اونجان؟ یعنی واقعاً رفته (مثلاً بعد از تونل)
+    if (nx.length===2 && nx.every(q=>kmLL(p[i], q) < 0.8)) out.push(p[i]);
+  }
+  if (out.length>2 && kmLL(out[0], out[1]) > 0.8 && kmLL(out[1], out[2]) < 0.8) out.shift();   // اولین نقطه خودش پرش بود
+  return out;
+}
+const trackKm = p => { let s=0; for (let i=1;i<p.length;i++) s+=kmLL(p[i-1], p[i]); return s; };
 function histModel(recs){
   recs = recs.slice().sort((a,b)=>a.s-b.s);
   const trips=new Map(), ev=[];
@@ -2489,8 +2522,8 @@ function histModel(recs){
   const out=[];
   for (const t of trips.values()){
     t.segs.sort((a,b)=>a.p-b.p);
-    const pts=[]; t.segs.forEach(sg=>{ const g=sg.g||[]; for (let i=0;i+1<g.length;i+=2) pts.push([g[i]/1e5, g[i+1]/1e5, sg.t||0]); });
-    t.pts=pts;
+    const raw=[]; t.segs.forEach(sg=>{ const g=sg.g||[]; for (let i=0;i+1<g.length;i+=2) raw.push([g[i]/1e5, g[i+1]/1e5, sg.t||0]); });
+    const pts=trackClean(raw); t.pts=pts; t.jumps=raw.length-pts.length;
     const ls=t.segs[t.segs.length-1], e=t.end;
     t.dist = e ? e.dist : ls ? ls.dist : 0;
     t.sec  = e ? e.sec  : ls ? ls.sec  : 0;
@@ -2505,7 +2538,14 @@ function histModel(recs){
     t.stop = e?.t || (t.start && t.sec ? t.start + t.sec : ls?.t || 0);
     t.cut = !e;                                               // برق یهو رفت (سوئیچ): خلاصه‌ی آخر نیومد
     t.odo0 = t.odo ?? (e ? e.odo - t.dist : null);
+    // پرش GPS: سرعت ناممکن نشون داده نشه؛ مسافتی که با پرش بزرگ شده از مسیر تمیزشده حساب بشه
+    if (!(t.vmax <= 260)){ const ok=t.segs.map(s=>s.vmax||0).filter(v=>v>0 && v<=260); t.vmax = ok.length ? Math.max(...ok) : 0; t.vmaxBad=true; }
+    const pathKm = trackKm(pts);
+    if (t.sec > 60 && t.dist/(t.sec/3600) > 200 && pathKm > 0){ t.dist = pathKm; t.distFixed=true; }
     if ((e?.short || (t.dist<0.2 && t.sec<120)) && pts.length<3) continue;
+    if (t.jumps && pts.length<3 && pathKm<0.3 && !(t.rpmMax>0)) continue;                  // «سفر»ی که فقط یه پرش GPS بود
+    if (t.sec > 0 && t.dist/(t.sec/3600) > 250 && !(t.rpmMax>0) && pathKm<0.3) continue;   // میانگین بیشتر از ۲۵۰ و موتور خاموش = پرش، نه سفر
+    if (t.sec > 0 && t.dist/(t.sec/3600) > 250){ t.dist = pathKm; t.distFixed=true; }
     out.push(t);
   }
   out.sort((a,b)=>(b.start||b.id) - (a.start||a.id) || b.id-a.id);
@@ -2632,12 +2672,13 @@ function lgTrip(t, allEv){
     L.circleMarker([f.lat,f.lon],{radius:8, color:"#fff", weight:2, fillColor:EVK[e.k]?.c||"#ff8a7b", fillOpacity:1}).bindPopup(`${evText(e)}<br>${dTime(e.t)}`).addTo(lgLayer); });
   const avg = t.sec>30 ? t.dist/(t.sec/3600) : 0;
   const rows = [["شروع", `${dDay(t.start)} · ${dTime(t.start)}`], ["پایان", t.stop?dTime(t.stop)+(t.cut?" (برق قطع شد)":""):"--"], ["مسافت", fa((t.dist||0).toFixed(2))+" کیلومتر"],
-    ["مدت", dDur(t.sec||0)], ["میانگین سرعت", fa(avg.toFixed(0))+" کیلومتر بر ساعت"], ["بیشترین سرعت", fa(t.vmax||0)+" کیلومتر بر ساعت"],
+    ["مدت", dDur(t.sec||0)], ["میانگین سرعت", fa(avg.toFixed(0))+" کیلومتر بر ساعت"], ["بیشترین سرعت", (t.vmax ? fa(t.vmax)+" کیلومتر بر ساعت" : "--")],
+    (t.jumps || t.vmaxBad || t.distFixed) && ["GPS", `${t.jumps ? fa(t.jumps)+" نقطه‌ی پرش‌دار حذف شد" : ""}${t.vmaxBad ? (t.jumps?" · ":"")+"سرعت ناممکن نادیده گرفته شد" : ""}${t.distFixed ? " · مسافت از مسیر حساب شد" : ""}`],
     t.fuel>0.02 && ["سوخت", fa(t.fuel.toFixed(2))+" لیتر"+(t.dist>1?` (${fa((t.fuel/t.dist*100).toFixed(1))} در ۱۰۰)`:"")],
     t.rpmMax>0 && ["بیشترین دور موتور", fa(Math.round(t.rpmMax))], t.hpMax>0 && ["بیشترین قدرت", fa(Math.round(t.hpMax))+" اسب"],
     t.coolMax>-99 && ["بیشترین دمای آب", fa(Math.round(t.coolMax))+"°"], t.battMin<99 && ["کمترین ولتاژ باتری", fa(t.battMin.toFixed(1))+" ولت"],
     t.odo0!=null && ["کیلومتر ماشین", fa(Math.round(t.odo0))]].filter(Boolean);
-  $("lgTripCard").innerHTML = `<table class="kv">${rows.map(([n,v])=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal">${v}</td></tr>`).join("")}</table>` +
+  $("lgTripCard").innerHTML = `<table class="kv">${rows.map(([n,v])=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal;direction:rtl;text-align:left;font-size:16px">${v}</td></tr>`).join("")}</table>` +
     (tev.length ? `<h3 style="margin-top:14px">توی این سفر</h3>` + tev.map(evRow).join("") : `<p class="note" style="margin-top:10px">توی این سفر هشدار، کد خطا یا ناکی نبود.</p>`);
   lineChart($("lgTripChart"), t.segs.map(s=>s.t||0), [{v:t.segs.map(s=>s.kmh), c:"#4adaff"}, {v:t.segs.map(s=>s.rpm), c:"#ffb96b"}, {v:t.segs.map(s=>s.hpMax), c:"#ff8eb5", dash:true}]);
 }
@@ -2679,7 +2720,7 @@ function lgEvents(ev){
   const cyl={}; kn.forEach(e=>{ if (e.cyl) cyl[e.cyl]=(cyl[e.cyl]||0)+1; });
   const rpms=kn.map(e=>e.ff?.rpm).filter(v=>v>0), loads=kn.map(e=>e.ff?.load).filter(v=>v!=null);
   const kHtml = kn.length ? `<div class="status" style="margin-bottom:8px"><div><div class="label">تعداد</div><div class="v num">${fa(kn.length)}</div></div>
-      <div><div class="label">سیلندر</div><div class="v">${Object.keys(cyl).length ? Object.entries(cyl).map(([c,n])=>`${fa(c)}: ${fa(n)}`).join(" · ") : "--"}</div></div>
+      <div><div class="label">سیلندر</div><div class="v">${Object.keys(cyl).length ? Object.entries(cyl).map(([c,n])=>`<span dir="rtl">سیلندر ${fa(c)}: ${fa(n)} بار</span>`).join("، ") : "--"}</div></div>
       <div><div class="label">دور</div><div class="v num">${rpms.length ? fa(Math.min(...rpms))+"–"+fa(Math.max(...rpms)) : "--"}</div></div>
       <div><div class="label">بار موتور</div><div class="v num">${loads.length ? fa(Math.round(Math.min(...loads)))+"–"+fa(Math.round(Math.max(...loads)))+"٪" : "--"}</div></div></div>` + kn.slice(0,30).map(evRow).join("")
     : `<p class="note">توی این بازه ناکی ثبت نشده.</p>`;
@@ -3088,7 +3129,7 @@ function dgText(){
   const pad=n=>String(n).padStart(2,"0"), tm=t=>{ const d=new Date(t); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
   const dev = S.diag ? S.diag.join("\n") : (isLive() ? "(برای دیدن رویدادهای دستگاه «بگیر» رو بزن)" : "(به دستگاه وصل نیستی)");
   const ph = LKSTAT.drops.slice(0,15).map(([t,sec])=>`${tm(t)}  BLE drop after ${sec}s`).join("\n") || "(no drops)";
-  const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""}`;
+  const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""} · ble ${LK.ble?"on":"off"} rx ${LK.bleRxMs?Math.round((Date.now()-LK.bleRxMs)/1000)+"s":"never"} · net ${LK.net?"on":"off"}`;
   return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""} · car ${S.d.ecuLive?"connected":"not connected"}\n${rx}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
 }
 function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
@@ -3413,10 +3454,10 @@ async function bleOpen(){
   const svc = await (await bleDev.gatt.connect()).getPrimaryService(NUS_SVC);
   bleRx = await svc.getCharacteristic(NUS_RX);
   const tx = await svc.getCharacteristic(NUS_TX);
-  tx.addEventListener("characteristicvaluechanged", e=>{ bleBuf = parseLines(bleBuf + dec.decode(e.target.value,{stream:true})); });
+  tx.addEventListener("characteristicvaluechanged", e=>{ LK.bleRxMs=Date.now(); bleBuf = parseLines(bleBuf + dec.decode(e.target.value,{stream:true})); });
   await tx.startNotifications();
   const quick = LK.bleAt && Date.now()-(LKSTAT.drops[0]?.[0]||0) < 8000;   // همین الان قطع شده بود
-  LK.ble=true; LK.bleAt=Date.now(); clearTimeout(LK.lostT); goLive();
+  LK.ble=true; LK.bleAt=Date.now(); LK.bleRxMs=0; clearTimeout(LK.lostT); goLive();
   const au = await bleAuth();                                  // v34.1: قفل بلوتوث
   if (au==="need"){ bindOpen(); return; }                       // این گوشی هنوز تأیید نشده: کد روی صفحه‌ی دستگاه
   await bleReady(quick);
@@ -3468,6 +3509,15 @@ async function bleLoop(){
   }
   bleBusy=false;
 }
+// v0.35: بلوتوث «وصل» ولی هیچ داده‌ای نمیاد (آیفون/Bluefy) ← داده از اینترنت نشون داده می‌شه؛ ۶ ثانیه سکوت = «get»، ۱۵ ثانیه = از نو وصل شو
+const bleFresh = () => Date.now()-(LK.bleRxMs||0) < 4000;
+setInterval(()=>{
+  if (!LK.ble || !bleRx) return;
+  const q = Date.now() - Math.max(LK.bleRxMs||0, LK.bleAt||0);
+  if (q > 6000 && q < 8500){ bleQueue("get").catch(()=>{}); netHello(); }
+  if (q > 15000 && !LK.bleKick){ LK.bleKick=true; addLog("warn","بلوتوث وصل بود ولی داده نمی‌داد؛ از نو وصل می‌شه");
+    try{ bleDev.gatt.disconnect(); }catch(e){} setTimeout(()=>LK.bleKick=false, 20000); }
+}, 2000);
 function onBleLostHello(){ setTimeout(netHello, 500); }
 function onBleLost(){
   onBleLostHello();
@@ -3549,13 +3599,13 @@ function netConnect(){
       try{ S.park=mapLive(safeJSON(txt)); }catch(e){}
       if (!LK.net){ LK.net=true; goLive(); addLog("ok","از راه اینترنت وصل شد"); send("cfg",true); send("data",true); onLinkUp(); }
     }
-    if (sub==="live" && (LK.ble || LK.wifi)) return;                // نزدیکیم: داده‌ی زنده از راه نزدیک
+    if (sub==="live" && ((LK.ble && bleFresh()) || LK.wifi)) return;   // v0.35: فقط اگه بلوتوث واقعاً داده می‌ده؛ «وصل ولی ساکت» جلوی اینترنت رو نگیره
     try{ const m=safeJSON(txt); RX.ok++; RX.lastOk=Date.now(); handleMsg(m); }catch(e){}
   });
 }
 setInterval(()=>{ if (LK.net && Date.now()-LK.teleMs > (HS.busy ? 25000 : 15000)){ LK.net=false; linkLost(); } }, 2000);
 // «سلام» از راه اینترنت (فقط وقتی از نزدیک وصل نیستیم): آی‌باکس v33.29 فقط وقتی کسی از راه دور نگاه می‌کنه داده رو تند می‌فرسته
-function netHello(){ if (!LK.mq || !LK.netSrv || !LK.pair || LK.ble || LK.wifi || document.visibilityState!=="visible") return; LK.helloAt=Date.now(); netSend("hello"); }
+function netHello(){ if (!LK.mq || !LK.netSrv || !LK.pair || (LK.ble && bleFresh()) || LK.wifi || document.visibilityState!=="visible") return; LK.helloAt=Date.now(); netSend("hello"); }
 setInterval(netHello, 30000);
 // برگشتن به برنامه (از پس‌زمینه): همه‌چیز رو بی‌صدا تازه کن
 document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible"){
