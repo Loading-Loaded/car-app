@@ -1038,7 +1038,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.37</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.38</span></div></div>
     </div>
   </section>
 </main>
@@ -3332,7 +3332,7 @@ function mapData(x){
   const tot = (x.trips||[]).find(r=>r[0]==="کل");
   if (tot && tot[1]>20) S.d.avg = tot[3]/tot[1]*100;
   if (x.ecu) S.d.ecu = { pids:x.ecu.pids, vin:x.ecu.vin||"--", car:[x.ecu.car,x.ecu.model].filter(Boolean).join(" ")||"--", live:x.ecu.live };
-  if (x.dtc){ S.dtc=x.dtc; renderDtc(); }
+  if (Array.isArray(x.dtc)){ S.dtc=x.dtc; renderDtc(); }
   S.devInfo = x;
   render(true);
 }
@@ -3344,7 +3344,8 @@ function handleMsg(m){
     if (S.view==="settings") renderSettings(); wizRefresh(); return; }
   if (m.cfgmeta){ cfgMeta(m.cfgmeta); return; }
   if (m.data){ mapData(m.data); return; }
-  if (m.dtc){ S.dtc=m.dtc; renderDtc(); if (S.view==="car-diag") toast(m.dtc.length ? `${fa(m.dtc.length)} کد خطا` : "کد خطایی نیست"); return; }
+  // v0.38: داده‌ی زنده هم «dtc» داره (تعداد کدها)؛ اگه ماشین کد داشت کل داده‌ی زنده اینجا دور ریخته می‌شد
+  if (Array.isArray(m.dtc)){ S.dtc=m.dtc; renderDtc(); if (S.view==="car-diag") toast(m.dtc.length ? `${fa(m.dtc.length)} کد خطا` : "کد خطایی نیست"); return; }
   if (m.reply!=null){ replyMsg(m.reply); return; }
   if (m.notif){ nfAdd(m.notif, true); return; }
   if (m.nlog){ nfFromLog(m); return; }
