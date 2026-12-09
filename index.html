@@ -1151,7 +1151,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.42</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.43</span></div></div>
     </div>
   </section>
 </main>
@@ -2473,7 +2473,7 @@ function devGoCmd(v){
 }
 $("onDev").onclick=async()=>{ vib(12);
   if (!isLive()){ toast("به دستگاه وصل نیستیم", "hot"); return; }
-  if ((!PG.list.length || PG.fw!==(S.d.fw||"")) && fwAtLeast("34.16")){ const w=hsWait("pages", 2500); send("pages", true); await w; }
+  if ((!PG.list.length || PG.fw!==(S.d.fw||"")) && fwAtLeast("34.16")){ const w=hsWait("pages", 8000); send("pages", true); await w; }
   const v=S.view||"", c=devGoCmd(v), name=devPageName(v); if (!c) return;
   const before=S.d.page; send(c);
   // v0.40: چک کن واقعاً عوض شد؛ نشد ← یه بار دیگه با اسم صفحه
@@ -2555,20 +2555,20 @@ async function histRun(job){
   HS.resume=false; HS.busy=true; HS.part=false; HS.stop=false; lgSyncTxt();
   const k=job.kinds||"tep";
   const hk=hsKinds(job); if (!hk){ await hsHeavy(job); histDone(); return; }
-  const pi=hsWait("info", 6000); send("histinfo", true); if (await pi==null || !HS.busy){ return histPause(); }
+  const pi=hsWait("info", 10000); send("histinfo", true); if (await pi==null || !HS.busy){ return histPause(); }
   let hi = HS.devLast|0, lo = 0;
   if (job.t1){ const s=await histT(job.t1); if (s!=null) hi=Math.min(hi, s); }
   if (job.t0){ const s=await histT(job.t0); if (s!=null) lo=s; }
   if (!HS.busy) return histPause();
   HS.lo=lo; HS.hi=hi; HS.need=hi-lo; HS.reachT=0;
   const newest = (FX.order||"new")==="new" && fwAtLeast("34.1");
-  if (!newest) await hsFetch(lo, hi);
+  if (!newest) await hsFetch(lo, hi, !job.t1);
   else { let top=hi;
     for (const L of HS_LADDER){
       if (!HS.busy || top<=lo || !hsGaps(hk, lo, top).length) break;
       const tt=nowS()-L, bottom = L===Infinity || (job.t0 && tt<=job.t0) ? lo : Math.max(lo, (await histT(tt)) ?? lo);
       if (!HS.busy) break;
-      if (bottom<top){ if (!await hsFetch(bottom, top)) break; }
+      if (bottom<top){ if (!await hsFetch(bottom, top, top===hi && !job.t1)) break; }
       top=Math.min(top, bottom); HS.reachT = L===Infinity ? (job.t0||0) : Math.max(tt, job.t0||0); await histFlush(); hsShowPart();
     } }
   if (HS.busy) await hsHeavy(job);
@@ -2580,15 +2580,19 @@ async function hsHeavy(job){
   if (k.includes("e") && HS.busy){ const w=hsWait("heavy", 25000); send("runs 8", true); await w; await sleep(800); }
   if (k.includes("p") && HS.busy){ const sec = job.t0 ? Math.min(7200, Math.max(60, (job.t1||nowS())-job.t0)) : 7200; const w=hsWait("heavy", 25000); send("pwrlog "+sec, true); HS.pwrAt=Date.now(); await w; }
 }
-async function hsFetch(a, b){                                    // بازه‌ی (a, b] رو بگیر، فقط جاهایی که نداریم
+async function hsFetch(a, b, toEnd){                             // بازه‌ی (a, b] رو بگیر، فقط جاهایی که نداریم؛ toEnd = تا وقتی دستگاه بگه «بیشتر = ۰»
+  if (toEnd) b = 2e9;                                             // v0.43: پایان = جواب «بیشتر ۰»، نه شماره‌ی histinfo
   const hk=hsKinds(HS.job), filt = fwAtLeast("34.1") && hk!=="te" ? " "+hk : "";
   for (const [x,y] of hsGaps(hk, a, b)){
-    let cur=x;
+    let cur=x, busyTry=0;
     while (cur<y){
       if (!HS.busy || !isLive()) return false;
       HS.cur=cur; HS.bGot=0; const pr=hsWait("page", 30000); send(`hist ${cur} ${Math.max(1, Math.min(6, y-cur))}${filt}`, true);   // بیشتر از چیزی که لازمه نخواه
       const r=await pr; if (!r){ HS.busy && histPause(); return false; }       // ۳۰ ثانیه جوابی نیومد = ناقص (v0.42: دستگاه گاهی چند ثانیه فایل می‌خونه)
-      const end = r.more ? r.last : Math.max(r.last, y, HS.devLast|0);
+      if (r.more && r.n===0 && !(r.last>cur)){                           // v34.27+: «ok hist 0 <from> 1» = هنوز فرصت نکرد؛ همون درخواست دوباره
+        if (++busyTry > 40){ HS.busy && histPause(); return false; } await sleep(400); continue; }
+      busyTry=0;
+      const end = r.more ? r.last : Math.max(r.last, Math.min(y, (HS.devLast|0) || r.last));
       if (!(end>cur)) return true;
       for (const k of hk) iv.add(HS.have[k] ||= [], cur, end);
       store.set("histHave", HS.have); cur=end; HS.cur=cur; lgSyncTxt();
@@ -2627,7 +2631,7 @@ function histReply(r){                                          // ok hist <تع
   if (!HS.w?.page) return;
   const [, , n, last, more] = r.split(" "), need=+n||0, t0=Date.now();
   const wait = ()=>{ if (!HS.w?.page) return;                    // رکوردهای همین دسته بعد از جواب می‌رسن؛ صبر تا برسن
-    if (HS.bGot>=need || Date.now()-t0>3000) hsWake("page", {n:need, last:+last||HS.cur, more:more==="1"});
+    if (HS.bGot>=need || Date.now()-t0>3000) hsWake("page", {n:need, last:+last||HS.cur, more:more==="1"});   // n=0 & more=1: دوباره
     else setTimeout(wait, 120); };
   wait();
 }
@@ -3775,7 +3779,7 @@ function dgText(){
   const pad=n=>String(n).padStart(2,"0"), tm=t=>{ const d=new Date(t); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
   const dev = S.diag ? S.diag.join("\n") : (isLive() ? "(برای دیدن رویدادهای دستگاه «بگیر» رو بزن)" : "(به دستگاه وصل نیستی)");
   const ph = LKSTAT.drops.slice(0,15).map(([t,sec])=>`${tm(t)}  BLE drop after ${sec}s`).join("\n") || "(no drops)";
-  const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""} · ble ${LK.ble?"on":"off"} rx ${LK.bleRxMs?Math.round((Date.now()-LK.bleRxMs)/1000)+"s":"never"} live ${["ble","net","wifi"].map(k=>k+":"+(LK.liveMs[k]?Math.round((Date.now()-LK.liveMs[k])/1000)+"s":"-")).join(" ")} · net ${LK.net?"on":"off"}`;
+  const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""}${RX.lastErr?` · last err: ${RX.lastErr}`:""} · ble ${LK.ble?"on":"off"} rx ${LK.bleRxMs?Math.round((Date.now()-LK.bleRxMs)/1000)+"s":"never"} live ${["ble","net","wifi"].map(k=>k+":"+(LK.liveMs[k]?Math.round((Date.now()-LK.liveMs[k])/1000)+"s":"-")).join(" ")} · net ${LK.net?"on":"off"}`;
   return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""} · car ${S.d.ecuLive?"connected":"not connected"}\n${rx}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
 }
 function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
@@ -4019,7 +4023,7 @@ function replyMsg(r){
   if (authReply(r)) return;
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
   if (r.startsWith("ok hist ")){ histReply(r); return; }
-  if (/^(ok runs|ok pwrlog|err no data)/.test(r)) hsWake("heavy", r);
+  if (/^(ok runs|ok pwrlog|err no data)/.test(r)){ hsWake("heavy", r); if (r==="err no data") return; }   // نمودار قدرت هنوز داده نداره: خطا نیست
   if (r.startsWith("ok histt ")){ histTReply(r); return; }
   if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
   if (r==="ok hello" || r==="ok navend" || (r==="err unknown command" && (Date.now()-(LK.helloAt||0)<4000 || Date.now()-(RT.endAt||0)<4000))) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
@@ -4034,7 +4038,13 @@ function replyMsg(r){
   if (r.startsWith("ok perf")){ toast("آماده‌ی اندازه‌گیری؛ ماشین رو نگه دار"); return; }
   if (r.startsWith("ok go")){ toast("روی دستگاه باز شد", "ok"); return; }
   if (r.startsWith("ok gate")){ toast("در "+fa(r.split(" ")[2]||"")+" باز شد", "ok"); return; }
-  if (r.startsWith("err")){ toast("دستگاه این کار رو انجام نداد", "hot"); addLog("warn", "دستگاه این کار رو انجام نداد"); }
+  if (r.startsWith("err")){
+    // دستوری که خودت زدی (۱۵ ثانیه‌ی اخیر) = پیام؛ کار پس‌زمینه (همگام‌سازی، فهرست‌ها) = فقط توی گزارش
+    const now=Date.now(), mine=[...SENT].reverse().find(x=>!x.quiet && now-x.t<15000), bg=SENT.filter(x=>x.quiet && now-x.t<15000).map(x=>x.c);
+    if (mine){ toast("دستگاه این کار رو انجام نداد", "hot"); addLog("warn", `دستگاه این کار رو انجام نداد: «${mine.c}» ← «${r}»`); }
+    else addLog("info", `جواب «${r}» به یکی از کارهای پس‌زمینه: ${bg.slice(-4).join("، ") || "نامعلوم"}`);
+    RX.lastErr = `${r} ← ${mine ? mine.c : "bg: "+bg.slice(-4).join(",")}`;
+  }
 }
 // یه عدد خراب از ماشین (nan / inf) نباید کل پیام رو خراب کنه: همون عدد «نامعلوم» بشه، بقیه بمونه
 const RX = { ok:0, bad:0, lastBad:"", lastOk:0 };
@@ -4076,7 +4086,12 @@ function parseLines(buf){
   return buf.length>8192 ? "" : buf;
 }
 // فرستادن: بلوتوث ← وای‌فای ← اینترنت
+// v0.43: آخرین دستورها (برای اینکه بدونیم «err» جواب کدوم بوده). رمز وای‌فای ثبت نمی‌شه
+const SENT = [];
+function sentNote(c, quiet){ const s = /^wifi add/.test(c) ? "wifi add" : /^(auth|bind) /.test(c) ? c.split(" ")[0] : String(c).slice(0,40);
+  SENT.push({c:s, quiet:!!quiet, t:Date.now()}); if (SENT.length>30) SENT.shift(); }
 async function send(c, quiet){
+  sentNote(c, quiet);
   for (let tr=0; tr<2; tr++){
     if (LK.ble && bleRx){ try{ await bleQueue(c); return true; }catch(e){} }
     if (LK.wifi){ try{ const r=await fetch(`http://${LK.ip}/cmd?c=${encodeURIComponent(c)}`); const t=(await r.text()).trim(); if (t) replyMsg(t); return true; }catch(e){} }
