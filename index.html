@@ -230,8 +230,10 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .hsbar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden} .hsbar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
 .dread{font-size:13px;color:var(--dim);margin-top:6px;min-height:20px}
 .dclive{position:absolute;top:8px;left:8px;border:1px solid var(--accent);background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--accent);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;box-shadow:0 2px 10px #0006}
-.dcbar{position:relative;height:14px;margin-top:6px;border-radius:7px;background:var(--line);touch-action:none;cursor:pointer}
-.dcbar i{position:absolute;top:2px;bottom:2px;min-width:10px;border-radius:5px;background:var(--accent);opacity:.75}
+.dcsw{position:relative;margin-top:6px;height:22px;border-radius:11px;background:var(--line)}
+.dcscroll{direction:ltr;overflow-x:auto;overflow-y:hidden;height:22px;border-radius:11px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dcscroll::-webkit-scrollbar{display:none} #dcScrollIn{height:1px}
+.dcsw i{position:absolute;top:4px;bottom:4px;min-width:24px;border-radius:7px;background:var(--accent);opacity:.8;pointer-events:none}
 /* logs */
 .mhint{position:absolute;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none;background:#0008;color:#fff;font-size:14px;opacity:0;transition:opacity .25s}
 .mhint.show{opacity:1}
@@ -246,6 +248,18 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .lgev{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;width:100%;background:transparent;border-inline:0;border-top:0;text-align:right}
 .lgev:last-child{border-bottom:0}
 .dyv{touch-action:pan-y} .dyv canvas{width:100%;height:260px;display:block;border-radius:10px;background:#0a0f14;touch-action:pan-y}
+.acfan{display:flex;justify-content:center;gap:18px;margin:4px 0 2px;font-size:13px;color:var(--dim)} .acfan span{display:inline-flex;gap:6px;align-items:center}
+.acic,.fanic{width:18px;height:18px;display:inline-block;background:var(--dim);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.acic{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 2 3-2M9 20l3-2 3 2'/%3E%3C/svg%3E")}
+.fanic{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M12 10c-1-4 0-7 3-7 2 0 2 3-1 5zM14 12c4-1 7 0 7 3 0 2-3 2-5-1zM12 14c1 4 0 7-3 7-2 0-2-3 1-5zM10 12c-4 1-7 0-7-3 0-2 3-2 5 1z'/%3E%3C/svg%3E")}
+.acic.half{background:#7ad0ff} .acic.on{background:#38e1ff} .fanic.on{background:var(--ok);animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+.cylt th{font-size:11px;text-align:center} .cylt td.v{text-align:center;font-size:14px}
+.knb{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:4px 0} .knb i{height:10px;border-radius:5px;background:#ff8a30;display:block;min-width:2px}
+body[data-tech="0"] [data-tech-only]{display:none!important}
+.ptbig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px} .ptbig div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.ptbig b{display:block;font:700 22px var(--f-num)} .ptbig small{color:var(--dim)}
+.ioi{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0} .ioi:last-child{border-bottom:0}
+.ioi .t{min-width:0} .ioi small{display:block;color:var(--dim);font-size:12px;line-height:1.5}
 .warnbox{border-color:var(--warn);color:var(--fg);line-height:1.8}
 .embox{position:relative;margin-top:8px} #emCv{width:100%;height:min(62vh,420px);display:block;border-radius:12px;background:#0a0f14;touch-action:none}
 .emtip{direction:rtl;text-align:right;position:absolute;z-index:2;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;max-width:92%;pointer-events:none;box-shadow:0 4px 14px #0007}
@@ -255,7 +269,9 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .dysl{width:100%;margin-top:6px;accent-color:var(--accent)}
 .chipsel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .chipsel button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px}
 .chipsel button:active{background:var(--line)}
-.dymax{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:13px;overflow-wrap:anywhere} .dymax b{font:700 14px var(--f-num)}
+.dymax{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}
+#pkTbl td{white-space:normal;line-height:1.5;height:auto;padding-top:6px;padding-bottom:6px} #pkTbl .btn{white-space:normal;height:auto;text-align:center;max-width:100%}
+#pkTbl .note{overflow-wrap:anywhere} .dymax b{font:700 14px var(--f-num)}
 .fx summary{cursor:pointer;font-weight:600;font-size:14px;padding:2px 0} .fx summary .note{font-weight:400;margin-inline-start:6px}
 .fxrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px} .fxrow .seg{flex-wrap:wrap}
 .fxrow label{display:flex;align-items:center;gap:6px;font-size:13px}
@@ -521,6 +537,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
           <div><div class="v num" id="uSpd">--</div><div class="u">km/h</div></div>
           <div><div class="v num" id="uGear">--</div><div class="u">دنده</div></div>
         </div>
+        <div class="acfan" id="acFan" hidden><span><i id="acIc" class="acic"></i><b id="acTx"></b></span><span><i id="fanIc" class="fanic"></i><b id="fanTx"></b></span></div>
         <div class="minis">
           <button class="mini" data-go="m-bat" data-mk="bat"><div class="label">باتری</div><span class="v num">--</span> <span class="u">V</span></button>
           <button class="mini" data-go="m-clt" data-mk="clt"><div class="label">دمای آب</div><span class="v num">--</span> <span class="u">°C</span></button>
@@ -624,7 +641,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       </div>
       <div class="dcv" id="dcBox" style="margin-top:8px"><canvas id="dcCv" aria-label="نمودار قدرت، دور، سرعت در طول زمان"></canvas>
         <button class="dclive" id="dcLive" hidden>⏵ زنده</button></div>
-      <div class="dcbar" id="dcBar" aria-label="کل بازه‌ی ذخیره‌شده"><i id="dcThumb"></i></div>
+      <div class="dcsw"><div class="dcscroll" id="dcScroll" aria-label="کل بازه‌ی ذخیره‌شده؛ بکش تا جلو و عقب بری"><div id="dcScrollIn"></div></div><i id="dcThumb"></i></div>
       <div class="dctl"><button class="btn" id="dcOld" aria-label="عقب‌تر">→ قبل</button><button class="btn" id="dcZin">بزرگ‌نمایی +</button><button class="btn" id="dcZout">کوچک‌نمایی −</button><button class="btn" id="dcNew" aria-label="جلوتر">بعد ←</button><button class="btn" id="dcEnd">الان</button></div>
       <div class="dser" id="dcSer"></div>
       <div class="dread" id="dcRead">روی نمودار بزن تا عددهای همون لحظه رو ببینی؛ با انگشت بکش = جلو و عقب؛ دو انگشت = زوم. نقطه‌ی قرمز = ناک.</div>
@@ -927,23 +944,46 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   </section>
 
   <!-- ===== تنظیمات ===== -->
+  <!-- ===== سیلندرها و ناک (فنی، v0.40) ===== -->
+  <section id="v-cyl">
+    <div class="card" id="cylOff"><p class="note" style="margin:0">این بخش فقط وقتی دستگاه با سیم (K-Line) به کامپیوتر ماشین وصله داده داره.</p></div>
+    <div id="cylOn" hidden>
+      <div class="card"><h3>هر سیلندر</h3><div class="tbl"><table class="kv cylt" id="cylTbl"></table></div></div>
+      <div class="card"><h3>ناک الان</h3><p id="knNow" style="margin:0;font-weight:700"></p><p class="note">زیر ۰.۷۵ درجه عادیه (اختلاف همیشگی سیلندرها کم شده)، ۰.۷۵ تا ۲ خفیف، بالای ۲ شدید.</p></div>
+      <div class="card"><h3>داده‌های دیگه‌ی کامپیوتر ماشین</h3><table class="kv" id="cylKv"></table><p class="note" id="pwNote"></p></div>
+    </div>
+    <div class="card"><div class="row between"><h3 style="margin:0">نقشه‌ی ناک</h3><button class="btn danger" id="knClear">پاک کن</button></div>
+      <canvas id="knCv" style="width:100%;height:220px;display:block;border-radius:10px;margin-top:8px" aria-label="ناک‌ها بر حسب دور و فشار منیفولد"></canvas>
+      <p class="note">افقی: دور موتور، عمودی: فشار منیفولد (mbar). زرد = خفیف، قرمز = شدید.</p>
+      <h3 style="margin-top:10px">کدوم سیلندر بیشتر</h3><div id="knBars"></div><p class="note" id="knNote"></p>
+      <h3 style="margin-top:10px">ناک بعد از هر بار بنزین</h3><table class="kv" id="knFills"></table></div>
+  </section>
+
   <!-- ===== تست قطعات (آزمایشی، v0.39) ===== -->
   <section id="v-ptest">
     <div class="card warnbox"><b>⚠ فقط وقتی موتور خاموشه.</b> سوئیچ باز، ماشین ایستاده. انژکتور رو پشت سر هم تست نکن (سیلندر پر از بنزین می‌شه). هر خروجی ۲ ثانیه روشن می‌شه و بعد کنترل برمی‌گرده به کامپیوتر ماشین.</div>
     <div class="card">
+      <div class="ptbig" id="ptBig"></div>
       <div class="row between"><h3 style="margin:0">شناسنامه‌ی کامپیوتر ماشین</h3><button class="btn" id="ptRead">دوباره خوندن</button></div>
       <div id="ptEcu" style="margin-top:8px"></div>
     </div>
     <div class="card">
+      <h3>تست عملگرها</h3>
+      <p class="note" id="ptMove" hidden>موقع حرکت غیرفعاله؛ ماشین رو نگه دار.</p>
+      <div id="ptIo"></div>
+      <p class="note" id="ptIoMsg"></p>
+    </div>
+    <details class="card adv"><summary>پیشرفته: گشتن همه‌ی خروجی‌ها</summary>
       <div class="row between"><h3 style="margin:0">خروجی‌ها</h3><button class="btn primary" id="ptScanBtn">پیدا کردن خروجی‌ها</button></div>
       <p class="note" id="ptScanSt"></p>
       <div id="ptIds"></div>
-      <p class="note" id="ptMsg"></p>
-    </div>
+    </details>
   </section>
 
   <!-- ===== مپ‌های موتور (v0.39) ===== -->
   <section id="v-emap">
+    <div class="card warnbox" id="emOld" hidden>مپ آوانس و ناک ممکنه داده‌ی قبل از نسخه‌ی ۳۴.۲۲ رو داشته باشه (اون موقع فرمول آوانس برعکس بود). بهتره یه بار پاک بشه تا از نو و درست پر بشه.
+      <div class="row" style="margin-top:8px"><button class="btn danger" id="emClearYes">پاک کن</button><button class="btn" id="emClearNo">نه، بمونه</button></div></div>
     <div class="seg emtabs" id="emTabs"><button data-k="adv">آوانس جرقه</button><button data-k="inj">زمان پاشش</button><button data-k="trim">اصلاح سوخت</button><button data-k="knock">ناک</button><button data-k="ve">بازده حجمی (VE)</button></div>
     <div class="embox"><canvas id="emCv" aria-label="مپ سه‌بعدی موتور"></canvas><div class="emtip" id="emTip" hidden></div><div class="emtbl" id="emTblBox" hidden></div></div>
     <div class="dctl"><button class="btn" id="emTop">از بالا</button><button class="btn" id="emFront">از جلو</button><button class="btn" id="em3d">سه‌بعدی ۴۵°</button><button class="btn" id="emTblBtn" aria-pressed="false">جدول</button><button class="btn" id="emReload">تازه کن</button></div>
@@ -1086,6 +1126,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 
     <div data-stab="dev" class="card">
       <h3>دستگاه</h3>
+      <div class="set"><div class="t">نمایش فنی (برای تعمیرکار)<small>عددهای هر سیلندر، تست قطعات، مپ موتور و اسم‌های فنی. خاموش = نسخه‌ی ساده برای مشتری</small></div><input type="checkbox" class="switch" id="techSw" aria-label="نمایش فنی"></div>
       <div class="set"><div class="t">ارتباط با ماشین<small id="obdTxt">—</small></div><div class="row"><button class="btn" data-cmd="reconnect">دوباره</button><button class="btn" data-cmd="elmforget">جفت شدن از نو</button></div></div>
       <div class="set"><div class="t">قطعه‌ها<small id="hwTxt">—</small></div></div>
       <div class="set"><div class="t">نرم‌افزار دستگاه<small>نسخه‌ی فعلی: <span class="num" id="fwTxt">—</span></small></div><button class="btn" data-cmd="update">بررسی</button></div>
@@ -1108,7 +1149,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.39</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.40</span></div></div>
     </div>
   </section>
 </main>
@@ -1250,7 +1291,7 @@ const FOLD = [
   {id:"perf", n:"پرفورمنس", c:"#ff8eb5", ic:"perf", k:"hp", s:"قدرت، گشتاور، شتاب، رکوردها",
     items:[["خلاصه","sum-perf"],["شتاب و رکوردها","car-perf"],["قدرت","m-hp"],["گشتاور","m-nm"],["دنده","m-gear"]]},
   {id:"engine", n:"موتور", c:"#ffb96b", ic:"engine", k:"clt", s:"بار، آوانس، ناک، دماها، بوست",
-    items:[["خلاصه","sum-engine"],["بار موتور","m-load"],["آوانس جرقه","m-ign"],["ناک","m-knock"],["دمای آب","m-clt"],["هوای ورودی","m-iat"],["بوست توربو","m-boost"],["دمای روغن","m-oil"],["کاتالیست","m-cat"],["مپ موتور","emap"]]},
+    items:[["خلاصه","sum-engine"],["بار موتور","m-load"],["آوانس جرقه","m-ign"],["ناک","m-knock"],["دمای آب","m-clt"],["هوای ورودی","m-iat"],["بوست توربو","m-boost"],["دمای روغن","m-oil"],["کاتالیست","m-cat"],["سیلندرها و ناک","cyl"],["مپ موتور","emap"]]},
   {id:"elec", n:"برق", c:"#ffe27b", ic:"bolt", k:"bat", s:"باتری، شارژ، نمودار ولتاژ",
     items:[["خلاصه","sum-elec"],["باتری","m-bat"],["شارژ و نمودار","car-elec"],["ولتاژ کامپیوتر","m-ecuv"]]},
   {id:"diag", n:"عیب‌یابی", c:"#ff8a7b", ic:"diag", s:"کدهای خطا و داده‌ی سنسورها",
@@ -1272,7 +1313,7 @@ function renderChips(v){
   const f=folderOf(v), el=$("chips");
   if (!f || f.id==="dash"){ el.hidden=true; $("title").style.color=""; return; }
   el.hidden=false; el.style.setProperty("--fc", f.c); $("title").style.color=f.c;
-  el.innerHTML = f.items.map(([t,r])=>`<button data-go="${r}" data-rep="1"${r===v?' aria-current="page"':""}>${t}</button>`).join("");
+  el.innerHTML = f.items.filter(([,r])=>tech() || !TECH_V.includes(r)).map(([t,r])=>`<button data-go="${r}" data-rep="1"${r===v?' aria-current="page"':""}>${t}</button>`).join("");
   const cur=el.querySelector("[aria-current]"); if (cur) cur.scrollIntoView({inline:"center", block:"nearest"});
 }
 // جدول‌ها: خلاصه‌ی هر بخش و «همه‌ی اطلاعات» (ردیف‌های پشت سر هم، ۱۲ تا ۱۵ ردیف توی هر صفحه‌ی گوشی)
@@ -1324,14 +1365,16 @@ function dvText(k){
 const VIEWS = { rpm:"داشبورد", menu:"منو", all:"همه‌ی اطلاعات", notifs:"اعلان‌ها", overview:"خلاصه‌ی موتور", control:"کنترل دستگاه", mirror:"آینه‌ی صفحه‌ی دستگاه", fuelset:"تنظیم بنزین باک",
   map:"نقشه و مسیریابی", "car-engine":"موتور", "car-fuel":"سوخت", "car-trips":"سفرها", "car-elec":"برق", "car-perf":"عملکرد",
   "car-diag":"عیب‌یابی", "car-tilt":"شیب‌سنج", "car-comp":"قطب‌نما", remote:"ماشین از دور", settings:"تنظیمات", paircode:"وصل شدن با کد",
-  carspec:"مشخصات ماشین", ptest:"تست قطعات (آزمایشی)", emap:"مپ‌های موتور", logs:"فهرست سفرها", "logs-map":"سفرها روی نقشه", "logs-ev":"کدها، ناک و هشدارها", "logs-pwr":"اسب و گشتاور", "logs-trip":"جزئیات سفر" };
+  carspec:"مشخصات ماشین", cyl:"سیلندرها و ناک", ptest:"تست قطعات (آزمایشی)", emap:"مپ‌های موتور", logs:"فهرست سفرها", "logs-map":"سفرها روی نقشه", "logs-ev":"کدها، ناک و هشدارها", "logs-pwr":"اسب و گشتاور", "logs-trip":"جزئیات سفر" };
 const TABS = ["rpm","overview","control","map"];
 const viewOk = v => !!VIEWS[v] || (v.startsWith("m-") && !!T[v.slice(2)]) || (v.startsWith("sum-") && !!SUMK[v.slice(4)]);
 const viewTitle = v => v.startsWith("m-") ? T[v.slice(2)][0] : v.startsWith("sum-") ? "خلاصه‌ی " + (FOLD.find(f=>f.id===v.slice(4))||{n:""}).n : VIEWS[v];
 const ROOTS = ["rpm","menu","all","map","control"];
 const tabOf = v => ROOTS.includes(v) ? v : v==="mirror" ? "control" : "menu";
+const TECH_V = ["cyl","ptest","emap"];
 function go(v, how="push"){
   let pg=null;
+  if (TECH_V.includes(v) && !tech()){ toast("این بخش فقط توی «نمایش فنی» هست (تنظیمات ← دستگاه)"); v="rpm"; }
   if (v==="overview"){ v="rpm"; pg=2; }                         // «نمای موتور» = صفحه‌ی سوم داشبورد
   if (!viewOk(v)) v="rpm";
   if (v===S.view){ if (pg!=null) pagerTo(pg); return; }
@@ -1357,6 +1400,7 @@ function go(v, how="push"){
   if (sec==="logs") lgOpen(v);
   if (v==="carspec") csRender();
   if (v==="ptest") ptOpen();
+  if (v==="cyl"){ renderCyl(); setTimeout(knDraw, 50); }
   if (v==="emap") emOpen(); else emStop();
   onDevSync();
   $("main").scrollTop=0;
@@ -1540,7 +1584,9 @@ function renderOverview(){
   $("ovLp100").textContent = d.lp100!=null ? fmt(d.lp100,1)+" L/100km" : "ماشین ایستاده";
   const k=d.knock;
   $("ovLamp").className = "lamp " + (k==null ? "na" : k ? "hot" : "");
-  $("ovKnock").textContent = k==null ? "ناک" : k ? "ناک دیده شد!" : "بدون ناک";
+  const kt=knText(), kl=knLevel(d.knSev);
+  if (kt!=null){ $("ovLamp").className = "lamp " + (kl===2 ? "hot" : kl===1 ? "warn" : ""); $("ovKnock").textContent = kt; }
+  else $("ovKnock").textContent = k==null ? "ناک" : k ? "ناک دیده شد!" : "بدون ناک";
   $("ovKnockN").textContent = d.knockN!=null ? (d.knockN ? fa(d.knockN)+" بار در این سفر" : "در این سفر ناکی نبوده") : "داده‌ای نیست";
 }
 
@@ -1624,7 +1670,7 @@ function fsRender(){
 $("fsEmpty").onclick=()=>{ fsSel=0; fsRender(); };
 $("fsSave").onclick=()=>{
   S.cfg.fuel8=fsSel; store.set("cfg",S.cfg);
-  if (isLive()){ send("set fuel "+fsSel); }
+  if (isLive()){ if (fsSel > (S.d.fuel8 ?? 8)) knFill(); send("set fuel "+fsSel); }
   else toast("به دستگاه وصل نیستیم؛ ذخیره نشد", "hot");
 };
 
@@ -2371,9 +2417,9 @@ function onDevSync(){ const b=$("onDev"), p=devPage(S.view||"") || devPageName(S
   const nav=document.querySelector("nav.tabs"), ins=$("inst"); b.style.bottom = ((nav ? nav.getBoundingClientRect().height : 60) + (ins && !ins.hidden ? ins.getBoundingClientRect().height + 10 : 0) + 12) + "px"; b.dataset.p=p; }
 new MutationObserver(()=>onDevSync()).observe($("inst"), {attributes:true, attributeFilter:["hidden"]});
 // v0.39: فهرست صفحه‌های خود دستگاه (دستور «pages»)؛ هر دکمه با «go <پوشه.ردیف>» همون صفحه رو باز می‌کنه
-const PG = { list: store.get("pages")||[], acc:[], names: store.get("gonames")||[], asked:false };
+const PG = { list: store.get("pages")||[], fw: store.get("pagesFw")||"", acc:[], names: store.get("gonames")||[], asked:false };
 function pagesGot(m){
-  if (m.pages){ PG.acc.push(...m.pages); if (m.last){ PG.list=PG.acc; PG.acc=[]; store.set("pages", PG.list); hsWake("pages", 1); } }
+  if (m.pages){ PG.acc.push(...m.pages); if (m.last){ PG.list=PG.acc; PG.acc=[]; PG.fw=S.d.fw||""; store.set("pages", PG.list); store.set("pagesFw", PG.fw); hsWake("pages", 1); } }
   if (m.gonames){ PG.names=m.gonames; store.set("gonames", PG.names); }
 }
 const VIEW_DEV = { rpm:"RPM", map:"MAP", "car-perf":"ACCELERATION", "sum-perf":"TOP RECORDS", "car-trips":"TRIP SUMMARY", "car-fuel":"FUEL NOW", fuelset:"SET FUEL LEVEL",
@@ -2385,7 +2431,7 @@ const VIEW_DEV = { rpm:"RPM", map:"MAP", "car-perf":"ACCELERATION", "sum-perf":"
 function devPageName(v){ if (VIEW_DEV[v]) return VIEW_DEV[v]; if (v.startsWith("m-")){ const k=v.slice(2); return (Object.entries(PAGE_KEY).find(([,x])=>x===k)||[])[0] || null; } return null; }
 function devGoCmd(v){
   const name=devPageName(v), short=devPage(v);
-  if (name && PG.list.length){
+  if (name && PG.list.length && PG.fw===(S.d.fw||"")){                  // v0.40: فهرست فقط برای همون نسخه‌ی دستگاه (منوها جابه‌جا می‌شن)
     const p = PG.list.find(x=>!x.sub && x.name===name) || PG.list.find(x=>!x.sub && x.name.toUpperCase()===name.toUpperCase());
     if (p) return "go "+p.go;
     const f = PG.list.find(x=>x.folder===name); if (f || name==="MAIN") return "go "+(name==="MAIN" ? "home" : name.toLowerCase());
@@ -2395,8 +2441,16 @@ function devGoCmd(v){
 }
 $("onDev").onclick=async()=>{ vib(12);
   if (!isLive()){ toast("به دستگاه وصل نیستیم", "hot"); return; }
-  if (!PG.list.length && fwAtLeast("34.16")){ const w=hsWait("pages", 2500); send("pages", true); await w; }
-  const c=devGoCmd(S.view||""); if (c) send(c); };
+  if ((!PG.list.length || PG.fw!==(S.d.fw||"")) && fwAtLeast("34.16")){ const w=hsWait("pages", 2500); send("pages", true); await w; }
+  const v=S.view||"", c=devGoCmd(v), name=devPageName(v); if (!c) return;
+  const before=S.d.page; send(c);
+  // v0.40: چک کن واقعاً عوض شد؛ نشد ← یه بار دیگه با اسم صفحه
+  setTimeout(()=>{ if (!isLive() || S.view!==v) return; const now=S.d.page;
+    if (name && now && now!==before && now.toUpperCase()===name.toUpperCase()) return;
+    if (name && now && now.toUpperCase()===name.toUpperCase()) return;
+    const c2 = name && fwAtLeast("34.16") ? "go "+name.toLowerCase() : c; send(c2);
+    setTimeout(()=>{ if (S.view===v && name && S.d.page && S.d.page.toUpperCase()!==name.toUpperCase()) toast("دستگاه صفحه رو عوض نکرد؛ یه بار دکمه‌ی خود دستگاه رو بزن و دوباره امتحان کن", "hot", 4000); }, 3000);
+  }, 3000); };
 function cmd(c){
   if (isLive()){ send(c==="clock" ? "clock "+Math.floor(Date.now()/1000) : c); return; }
   toast("به دستگاه وصل نیستیم", "hot");
@@ -2818,7 +2872,7 @@ const PDB = {
 };
 const DSER = [ {k:"hp", n:"اسب", u:"اسب", c:"#5AD2F0", on:true, agg:"max", w:2}, {k:"tq", n:"گشتاور", u:"Nm", c:"#FFB060", on:true, agg:"max", w:2},
   {k:"rpm", n:"دور موتور", u:"rpm", c:"#8a93a6", on:true, agg:"max", w:1, a:.55}, {k:"kmh", n:"سرعت", u:"km/h", c:"#4adaff", on:false, agg:"max"},
-  {k:"load", n:"بار موتور", u:"%", c:"#9be15d", on:false, agg:"avg"}, {k:"ign", n:"آوانس", u:"°", c:"#b9a3ff", on:false, agg:"avg"}, {k:"batt", n:"باتری", u:"V", c:"#7bf3ce", on:false, agg:"avg", dec:1}, {k:"cool", n:"دمای آب", u:"°C", c:"#ff8a7b", on:false, agg:"max"} ];
+  {k:"load", n:"بار موتور", u:"%", c:"#9be15d", on:false, agg:"avg"}, {k:"pwrEcu", n:"قدرت (ECU)", u:"اسب", c:"#7ad0ff", on:false, agg:"max", tech:1}, {k:"kr", n:"شدت ناک", u:"°", c:"#ff5a5a", on:false, agg:"max", dec:1, tech:1}, {k:"ign", n:"آوانس", u:"°", c:"#b9a3ff", on:false, agg:"avg"}, {k:"batt", n:"باتری", u:"V", c:"#7bf3ce", on:false, agg:"avg", dec:1}, {k:"cool", n:"دمای آب", u:"°C", c:"#ff8a7b", on:false, agg:"max"} ];
 if (!store.get("dcSer18")){ store.set("dcSer", null); store.set("dcSer18", 1); if (store.get("dcWin")==null) store.set("dcWin", 60); }
 (store.get("dcSer")||[]).forEach(k=>{ const s=DSER.find(x=>x.k===k); if (s) s.on=true; });
 if (store.get("dcSer")) DSER.forEach(s=>s.on = store.get("dcSer").includes(s.k));
@@ -2827,11 +2881,12 @@ const DC = { x0:0, x1:0, win: store.get("dcWin") ?? 60, recs:[], bounds:null, cu
 const LV = { m:new Map(), kn:[], kPrev:null, drawAt:0 };
 function lvAdd(t, j){
   const mk=Math.floor(t/60); let r=LV.m.get(mk);
-  if (!r){ r={t:mk*60, src:"live", off:[], rpm:[], kmh:[], load:[], cool:[], batt:[], ign:[]}; LV.m.set(mk, r);
+  if (!r){ r={t:mk*60, src:"live", off:[], rpm:[], kmh:[], load:[], cool:[], batt:[], ign:[], kr:[], pwrEcu:[]}; LV.m.set(mk, r);
     for (const k of LV.m.keys()) if (k < mk-360) LV.m.delete(k); }
   const p=j.p||{}, n=v=>v==null||isNaN(+v)?null:+v;
   r.off.push(+(t-mk*60).toFixed(2)); r.rpm.push(n(j.rpm)); r.kmh.push(n(j.kmh)); r.load.push(n(j.load ?? p.load));
   r.cool.push(n(j.cool ?? p.cool)); r.batt.push(n(j.batt ?? p.batt)); r.ign.push(n(p.ign));
+  r.kr.push(S.d.knSev ?? null); r.pwrEcu.push(S.d.pwrCal!=null ? +S.d.pwrCal.toFixed(1) : null);
   if (j.knock!=null){ if (LV.kPrev!=null && +j.knock > LV.kPrev) LV.kn.push({t, rpm:n(j.rpm), n:+j.knock-LV.kPrev}); LV.kPrev=+j.knock; }
   while (LV.kn.length && LV.kn[0].t < t-6*3600) LV.kn.shift();
   if (S.view==="logs-pwr" && DC.follow && Date.now()-LV.drawAt > 1000){ LV.drawAt=Date.now(); DC.bounds=null; dcView(DC.x1-DC.x0 || DC.win || 600, true); }
@@ -2839,7 +2894,7 @@ function lvAdd(t, j){
 }
 function lvRange(t0, t1){ return [...LV.m.values()].filter(r=>r.t>=t0 && r.t<=t1); }
 function dcFollow(on){ DC.follow=on; $("dcLive").hidden=on; }
-$("dcSer").innerHTML = DSER.map(s=>`<button data-k="${s.k}" style="--c:${s.c}" aria-pressed="${s.on}"><i></i>${s.n}</button>`).join("");
+function dcSerRender(){ $("dcSer").innerHTML = DSER.filter(s=>!s.tech || tech()).map(s=>`<button data-k="${s.k}" style="--c:${s.c}" aria-pressed="${s.on}"><i></i>${s.n}</button>`).join(""); }
 $("dcSer").onclick = e=>{ const b=e.target.closest("button"); if (!b) return; const s=DSER.find(x=>x.k===b.dataset.k); s.on=!s.on; b.setAttribute("aria-pressed", s.on);
   store.set("dcSer", DSER.filter(x=>x.on).map(x=>x.k)); dcDraw(); };
 async function dcMin(m){                                         // یه دقیقه‌ی کامل از دستگاه
@@ -2917,11 +2972,13 @@ function dcDraw(){
     g.fillText(st>=86400 ? new Date(t*1000).toLocaleDateString("fa-IR",{day:"numeric",month:"short"}) : st<60 ? mmss(t) : dTime(t), x, H-6); }
   g.beginPath(); g.moveTo(0,bot); g.lineTo(W,bot); g.stroke();
   const NC=Math.round(W), cols={};
-  const on=DSER.filter(s=>s.on), calc=DSER;
+  const on=DSER.filter(s=>s.on && (!s.tech || tech())), calc=DSER;
+  const advOk=store.get("advOkSince")||0, oldAdv = DSER.find(s=>s.k==="ign").on && x0 < (advOk || Infinity);
   calc.forEach(s=>{ cols[s.k]={v:new Float64Array(NC).fill(NaN), n:new Uint16Array(NC)}; });
   for (const r of DC.recs){ const dt=r.dt||0.2;
     for (const s of calc){ const a=r[s.k]; if (!a) continue; const c=cols[s.k];
       for (let i=0;i<a.length;i++){ const val=a[i]; if (val==null) continue; const t=r.t + (r.off ? r.off[i] : i*dt);
+        if (s.k==="ign" && !(advOk && t>=advOk)) continue;                                  // آوانس قبل از v34.22 فرمولش برعکس بود: نشون نده
         const xi=Math.floor((t-x0)/span*NC); if (xi<0||xi>=NC) continue;
         if (s.agg==="max"){ if (!(c.v[xi]>=val)) c.v[xi]=val; } else { c.v[xi]=(isNaN(c.v[xi])?0:c.v[xi])+val; } c.n[xi]++; } } }
   calc.forEach(s=>{ const c=cols[s.k]; if (s.agg!=="max") for (let i=0;i<NC;i++) if (c.n[i]) c.v[i]/=c.n[i]; });
@@ -2956,6 +3013,7 @@ function dcDraw(){
     const y = k.rpm && rpmC.hi!=null ? bot-(k.rpm-rLo)/(rHi-rLo||1)*(bot-top) : bot-6;
     g.fillStyle="#ff3b3b"; g.strokeStyle="#000"; g.lineWidth=1; g.beginPath(); g.arc(x, Math.max(top+4, Math.min(bot-4, y)), 4.5, 0, 7); g.fill(); g.stroke(); DC.kx.push({x, k}); }
   dcBarDraw();
+  if (oldAdv){ g.font="11px Vazirmatn, sans-serif"; g.direction="rtl"; g.textAlign="left"; g.fillStyle="#ffb347"; g.fillText("آوانسِ داده‌ی قدیمی (قبل از ۳۴.۲۲) نشون داده نمی‌شه", 6, top+10); }
   if (DC.cur!=null){ g.strokeStyle=css.getPropertyValue("--fg")||"#fff"; g.lineWidth=1; g.beginPath(); g.moveTo(DC.cur,top); g.lineTo(DC.cur,bot); g.stroke(); }
   const mins=DC.recs.length, hpMax=Math.max(0,...DC.recs.map(r=>Math.max(0,...(r.hp||[0]).filter(v=>v!=null))));
   $("dcNote").textContent = `${fa(mins)} دقیقه داده توی این بازه · بیشترین قدرت ${fa(Math.round(hpMax))} اسب`;
@@ -2971,12 +3029,15 @@ function dcRead(px){
   if (kn.length) parts.push(`<span style="color:#ff3b3b">ناک${kn[0].k.cyl?" سیلندر "+fa(kn[0].k.cyl):""}${kn[0].k.rpm?" در "+fa(Math.round(kn[0].k.rpm))+" دور":""}</span>`);
   $("dcRead").innerHTML = `<b class="num">${dTime(t)}</b> · ` + (parts.length ? parts.join(" · ") : "موتور خاموش / داده نیست");
 }
-function dcBarDraw(){                                            // نوار زیر نمودار: کل بازه‌ی ذخیره‌شده، نشانگر = پنجره‌ی فعلی
-  const th=$("dcThumb"), b=DC.bounds; if (!th) return;
+// v0.40: نوار زیر نمودار یه اسکرول واقعیه (با انگشت هل بدی، خودش ادامه می‌ده)؛ کل بازه‌ی ذخیره‌شده، نشانگر = پنجره‌ی فعلی
+function dcBarDraw(){
+  const th=$("dcThumb"), sc=$("dcScroll"), b=DC.bounds; if (!th || !sc) return;
   if (!b || !(DC.x1>DC.x0)){ th.style.display="none"; return; }
-  const lo=Math.min(b[0], DC.x0), hi=Math.max(b[1], DC.x1), w=hi-lo||1;
-  th.style.display=""; th.style.left=((DC.x0-lo)/w*100)+"%"; th.style.width=Math.max(2,(DC.x1-DC.x0)/w*100)+"%";
+  const lo=Math.min(b[0], DC.x0), hi=Math.max(b[1], DC.x1), w=hi-lo||1, span=DC.x1-DC.x0, cw=sc.clientWidth||300;
   DC.barLo=lo; DC.barHi=hi;
+  const inner=Math.min(cw*400, Math.max(cw, cw*w/span)); $("dcScrollIn").style.width=inner+"px";
+  if (!DC.scUser){ DC.scSet=true; sc.scrollLeft = (DC.x0-lo)/Math.max(1e-6, w-span) * (inner-cw); }
+  const fl=(DC.x0-lo)/w, fw=span/w; th.style.display=""; th.style.left=`calc(${fl*100}% )`; th.style.width=Math.max(4, fw*100)+"%";
 }
 async function dcZoom(f, cx){ dcFollow(false); const span=(DC.x1-DC.x0)*f, c = cx!=null ? DC.x0+(DC.x1-DC.x0)*cx : (DC.x0+DC.x1)/2;
   const nspan=Math.max(15, Math.min(14*86400, span)); DC.x0=c-nspan*(cx??0.5); DC.x1=DC.x0+nspan; DC.cur=null; await dcLoad(); }
@@ -2986,14 +3047,16 @@ document.querySelectorAll("#dcWin button").forEach(b=>b.onclick=()=>{ DC.win=+b.
 $("dcZin").onclick=()=>dcZoom(0.5); $("dcZout").onclick=()=>dcZoom(2);
 $("dcOld").onclick=()=>dcPan(-0.5); $("dcNew").onclick=()=>dcPan(0.5);
 $("dcEnd").onclick=$("dcLive").onclick=()=>{ DC.cur=null; dcFollow(true); DC.bounds=null; dcView(DC.x1-DC.x0||600, true); };
-(function(){                                                     // نوار پایین: کشیدن نشانگر = جابه‌جایی، زدن روی نوار = برو همون‌جا
-  const bar=$("dcBar"); let dr=null;
-  const at = x => { const r=bar.getBoundingClientRect(); return (DC.barLo??DC.x0) + (x-r.left)/r.width*((DC.barHi??DC.x1)-(DC.barLo??DC.x0)); };
-  bar.addEventListener("pointerdown", e=>{ bar.setPointerCapture(e.pointerId); dcFollow(false); DC.cur=null;
-    const t=at(e.clientX), sp=DC.x1-DC.x0; if (t<DC.x0 || t>DC.x1){ DC.x0=t-sp/2; DC.x1=t+sp/2; }
-    dr={t, x0:DC.x0, x1:DC.x1}; dcDraw(); });
-  bar.addEventListener("pointermove", e=>{ if (!dr) return; const d=at(e.clientX)-dr.t; DC.x0=dr.x0+d; DC.x1=dr.x1+d; dcDraw(); });
-  const up=()=>{ if (dr){ dr=null; dcLoad(); } }; bar.addEventListener("pointerup", up); bar.addEventListener("pointercancel", up);
+(function(){                                                     // اسکرول زیر نمودار ← پنجره‌ی نمودار
+  const sc=$("dcScroll"); let t=null;
+  sc.addEventListener("scroll", ()=>{
+    if (DC.scSet){ DC.scSet=false; return; }                                // خودمون جابه‌جاش کردیم
+    const lo=DC.barLo, hi=DC.barHi; if (lo==null) return;
+    const span=DC.x1-DC.x0, max=sc.scrollWidth-sc.clientWidth; if (max<=0) return;
+    DC.scUser=true; dcFollow(false); DC.cur=null;
+    DC.x0 = lo + sc.scrollLeft/max * Math.max(0, (hi-lo)-span); DC.x1 = DC.x0+span; dcDraw();
+    clearTimeout(t); t=setTimeout(()=>{ DC.scUser=false; dcLoad(); }, 180);
+  }, {passive:true});
 })();
 (function(){                                                     // لمس: یه انگشت = خوندن عدد، کشیدن سریع = جابه‌جایی؛ دو انگشت = زوم
   const box=$("dcBox"); let st=null;
@@ -3036,6 +3099,7 @@ async function pkStats(){                                       // بیشتری�
   ptrimHint(P.all.hp);
 }
 function ptrimHint(meas){                                         // اسب اندازه‌گیری‌شده با عدد داینو فرق داره؟ ptrim پیشنهاد بده
+  if (!tech()) return;                                            // ضریب قدرت فنیه
   const dyno=+store.get("dynoHp"), pt=+(S.cfg.ptrim||100); if (!dyno || !meas || store.get("dynoSrc")!=="dyno") return;
   const sug=Math.round(clamp(pt*dyno/meas, 70, 130)); if (Math.abs(sug-pt)<3) return;
   $("pkTbl").insertAdjacentHTML("beforeend", `<tr><td colspan="2"><div class="note">بیشترین اسبی که دستگاه اندازه گرفته (${fa(Math.round(meas))}) با عدد داینو (${fa(dyno)}) فرق داره.</div>
@@ -3071,7 +3135,7 @@ function dyAt(c, rpm, key){ if (!c) return null; const f=(rpm-c.rpm0)/c.step, i=
 function dyDraw(){
   const cv=$("dyCv"); if (!cv) return; const box=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1, W=Math.max(220, box.width), H=260;
   cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  const main=dyDev(), runs=dyRunsList().filter(r=>DY.runsOn.has(r.t)).map(dyFromRun).filter(Boolean), all=[main,...runs].filter(Boolean);
+  const main=dyDev(), air=pwCurve(), runs=dyRunsList().filter(r=>DY.runsOn.has(r.t)).map(dyFromRun).filter(Boolean), all=[main,air,...runs].filter(Boolean);
   const L=34, R=W-36, T=12, B=H-24;
   g.font="10px Oxanium, sans-serif"; g.direction="ltr";
   if (!all.length){ g.fillStyle="#8ca0b4"; g.textAlign="center"; g.font="13px Vazirmatn, sans-serif"; g.direction="rtl";
@@ -3092,19 +3156,22 @@ function dyDraw(){
     const flush=()=>{ if (seg.length>1) dySmooth(g, seg); seg=[]; };
     c[key].forEach((v,i)=>{ if (v==null){ flush(); return; } seg.push([X(c.rpm0+c.step*i), Y(v)]); }); flush(); g.stroke(); g.globalAlpha=1; };
   runs.forEach(c=>{ curve(c,"hp",Yh,DYC.hp,.35); curve(c,"tq",Yq,DYC.tq,.35); });
-  const ref = main || runs[0];
+  const ref = main || air || runs[0];
+  if (air && air!==ref){ g.setLineDash([6,5]); curve(air,"hp",Yh,DYC.hp,.9); curve(air,"tq",Yq,DYC.tq,.9); g.setLineDash([]); }
   if (main){ curve(main,"hp",Yh,DYC.hp,1); curve(main,"tq",Yq,DYC.tq,1); }
   // بیشینه‌ها
   const mx = key => { let bi=-1, bv=-1; ref[key].forEach((v,i)=>{ if (v!=null && v>bv){ bv=v; bi=i; } }); return bi<0?null:[bv, ref.rpm0+ref.step*bi]; };
   const mh=mx("hp"), mq=mx("tq");
   // v0.39: دو خط، تا از صفحه بیرون نزنه. عدد دستگاه ضریب داینو (ptrim) رو داره؛ «اندازه‌گیری دستگاه» = بدون ضریب
-  const pt=(+S.cfg.ptrim||100)/100, devRef = main===ref;
-  $("dyMax").innerHTML = [mh && (devRef
+  const pt=(+S.cfg.ptrim||100)/100, devRef = main===ref, fac=+store.get("dynoHp");
+  if (!tech()){ $("dyMax").innerHTML = mh ? `<span style="color:${DYC.hp}">قدرت موتور: <b>${fa(Math.round(mh[0]))}</b> اسب بخار${fac ? ` (${fa(Math.round(mh[0]/fac*100))}٪ نسبت به نو)` : ""}</span>` : ""; }
+  else $("dyMax").innerHTML = [air && `<span style="color:${DYC.hp};opacity:.85">خط‌چین = از هوای ورودی (ضریب ${fa(PW.ratio.toFixed(2))})</span>`, mh && (devRef
       ? `<span style="color:${DYC.hp}">اندازه‌گیری دستگاه: <b>${fa(Math.round(mh[0]/pt))}</b> اسب در ${fa(mh[1])} دور</span><span style="color:${DYC.hp}">با ضریب داینو: <b>${fa(Math.round(mh[0]))}</b> اسب (ضریب ${fa(pt.toFixed(2))})</span>`
       : `<span style="color:${DYC.hp}">از شتاب‌گیری: <b>${fa(Math.round(mh[0]))}</b> اسب در ${fa(mh[1])} دور</span>`),
     mq && `<span style="color:${DYC.tq}">بیشترین گشتاور: <b>${fa(Math.round(mq[0]))}</b> نیوتن‌متر در ${fa(mq[1])} دور</span>`].filter(Boolean).join("");
+  if (!tech()) $("dyNote").textContent="";
   { const sl=$("dySl"); sl.min=r0; sl.max=r1; if (DY.cur!=null && document.activeElement!==sl) sl.value=DY.cur; }
-  $("dyNote").textContent = main ? (FILEV ? "از فایل" : "از دستگاه") : "از شتاب‌گیری";
+  $("dyNote").textContent = main ? (FILEV ? "از فایل" : "از دستگاه") : air ? "از هوای ورودی" : "از شتاب‌گیری";
   DY.geo={X, Yh, Yq, r0, r1, L, R, T, B, ref};
   if (DY.cur!=null){ const r=DY.cur, x=X(r), hv=dyAt(ref,r,"hp"), qv=dyAt(ref,r,"tq");
     g.strokeStyle="#e8f0f8"; g.lineWidth=1; g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke();
@@ -3179,12 +3246,12 @@ landSync();
 /* ===== تست قطعات (آزمایشی، v0.39): شناسنامه‌ی ECU، پیدا کردن خروجی‌ها، روشن کردن ۲ ثانیه‌ای ===== */
 const PT = { ids:[], busy:false, pos:0, poll:null, names: store.get("ptNames")||{}, key:"", last:{} };
 const PT_LBL = ["فن","پمپ بنزین","انژکتور ۱","انژکتور ۲","انژکتور ۳","انژکتور ۴","کوئل ۱","کوئل ۲","کوئل ۳","کوئل ۴","رله‌ی اصلی","شیر کنیستر","چراغ چک","کمپرسور کولر","موتور دور آرام"];
-function ptMsg(t, bad){ const el=$("ptMsg"); if (!el) return; el.textContent=t; el.className="note"+(bad?" hot":""); }
+function ptMsg(t, bad){ const el=$("ptIoMsg"); if (!el) return; el.textContent=t; el.className="note"+(bad?" hot":""); }
 function ptOpen(){
-  ptRenderIds();
+  ptRenderIds(); ptIoRender(); ptBig([]);
   if (!isLive()){ $("ptEcu").innerHTML='<p class="note">به دستگاه وصل نیستی.</p>'; ptMsg(""); return; }
   if (!fwAtLeast("34.15")){ $("ptEcu").innerHTML='<p class="note">این بخش آی‌باکس v34.15 به بالا لازم داره.</p>'; return; }
-  send("ecuid", true); setTimeout(()=>send("ioscan", true), 600);
+  send("ecuid", true); setTimeout(()=>send("ioscan", true), 600); if (fwAtLeast("34.21")) setTimeout(()=>send("iolist", true), 1200);
 }
 function ptEcuId(rows){
   if (!Array.isArray(rows)) return;
@@ -3193,7 +3260,7 @@ function ptEcuId(rows){
   if (!$("ptEcu")) return;
   $("ptEcu").innerHTML = rows.length ? `<table class="kv">${rows.map(r=>`<tr><td class="n">${esc(r.name||r.id)}</td><td class="v" style="white-space:normal;text-align:left;direction:ltr"><bdi>${esc(r.txt||"")}</bdi>${r.hex?`<br><small class="num" style="opacity:.6">${esc(r.hex)}</small>`:""}</td></tr>`).join("")}</table>`
     : '<p class="note">هنوز چیزی خونده نشده؛ «دوباره خوندن» رو بزن (سوئیچ باز).</p>';
-  ptRenderIds();
+  ptRenderIds(); ptBig(rows);
 }
 function ptScan(o){
   PT.ids = o.ids || []; PT.busy = !!o.busy; PT.pos = o.pos||0;
@@ -3204,7 +3271,7 @@ function ptScan(o){
 function ptRes(r){
   if (r.kind===1){ ptMsg(r.msg ? "شناسنامه: "+r.msg : "شناسنامه دوباره خونده شد"); send("ecuid", true); }
   else if (r.kind===2){ ptMsg(r.msg || "گشتن تموم شد"); send("ioscan", true); }
-  else if (r.kind===3){ ptMsg(r.msg ? "نتیجه‌ی تست: "+r.msg : "تست تموم شد؛ کنترل برگشت به کامپیوتر ماشین"); }
+  else if (r.kind===3){ const t = r.msg ? "نتیجه‌ی تست: "+(PT_ERR["err "+r.msg] || r.msg) : "تست تموم شد؛ کنترل برگشت به کامپیوتر ماشین"; ptMsg(t); if ($("ptIoMsg")) $("ptIoMsg").textContent=t; }
 }
 const ptName = id => PT.names[(PT.key||"?")+"|"+id] || "";
 function ptRenderIds(){
@@ -3215,6 +3282,32 @@ function ptRenderIds(){
       <button class="btn danger" data-ptt="${esc(o.id)}">تست ۲ ثانیه</button></div></div>`; }).join("")
     : '<p class="note">«پیدا کردن خروجی‌ها» رو بزن (حدود ۱۰ ثانیه؛ فقط وضعیت پرسیده می‌شه، چیزی روشن نمی‌شه).</p>';
 }
+
+// v0.40: فهرست عملگرها از دستگاه (iolist، v34.21+): اسم فارسی، چند ثانیه، و «چی باید ببینی/بشنوی»
+PT.io = store.get("ptIo") || [];
+function ioHint(o){ const n=(o.name||"")+" "+(o.fa||"");
+  return /pump|پمپ/i.test(n) ? "صدای وزوز از زیر صندلی عقب" : /fan|فن/i.test(n) ? "چرخیدن فن جلوی رادیاتور" : /inj|انژکتور/i.test(n) ? "صدای تیک‌تیک انژکتور"
+    : /coil|کوئل/i.test(n) ? "صدای تیک ریز از کوئل" : /lamp|light|mil|چراغ/i.test(n) ? "روشن شدن چراغ پشت آمپر" : /a\/?c|compress|کولر/i.test(n) ? "صدای تق رله و درگیر شدن کمپرسور کولر"
+    : /stepper|idle|استپر/i.test(n) ? "صدای ریز موتور استپر کنار دریچه گاز" : /canister|purge|کنیستر/i.test(n) ? "صدای تیک‌تیک شیر کنیستر" : /vvt/i.test(n) ? "صدای تق شیر VVT روی سرسیلندر"
+    : /relay|رله/i.test(n) ? "صدای تق رله" : ""; }
+const ptMoving = () => (S.d.spd ?? 0) > 2 || (S.d.gspd ?? 0) > 4;
+function ptIoRender(){
+  const el=$("ptIo"); if (!el) return; const mv=ptMoving(); $("ptMove").hidden=!mv;
+  el.innerHTML = PT.io.length ? PT.io.map(o=>`<div class="ioi"><div class="t"><b>${esc(o.fa||o.name)}</b><small>${esc(ioHint(o))}${o.secs?` · ${fa(o.secs)} ثانیه روشن می‌مونه`:""}</small></div>
+      <button class="btn" data-iot="${esc(o.id)}"${mv?" disabled":""}>تست</button></div>`).join("")
+    : `<p class="note">${isLive() ? (fwAtLeast("34.21") ? "در حال گرفتن فهرست…" : "این فهرست آی‌باکس v34.21 به بالا لازم داره.") : "به دستگاه وصل نیستی."}</p>`;
+}
+function ptIoGot(list){ PT.io=list||[]; store.set("ptIo", PT.io); ptIoRender(); }
+function ptBig(rows){ const f0=rows.find(r=>r.id==="F0"), f1=rows.find(r=>r.id==="F1"), odo = f0?.txt || (S.d.ecuOdo!=null ? fa(Math.round(S.d.ecuOdo))+" km" : null);
+  $("ptBig").innerHTML = (odo ? `<div><small>کیلومتر کل از ECU</small><b><bdi>${esc(odo)}</bdi></b></div>` : "") + (f1 || S.d.vssCut!=null ? `<div><small>قطعی سنسور سرعت</small><b><bdi>${esc(f1?.txt ?? fa(S.d.vssCut))}</bdi></b></div>` : ""); }
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-iot]"); if (!b) return; const id=b.dataset.iot, o=PT.io.find(x=>x.id===id)||{}, n=(o.name||"")+" "+(o.fa||"");
+  if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
+  if (ptMoving()){ toast("موقع حرکت نمی‌شه؛ ماشین رو نگه دار","hot"); return; }
+  const w=10000-(Date.now()-(PT.last[id]||0)); if (w>0){ toast(`${fa(Math.ceil(w/1000))} ثانیه‌ی دیگه`, "hot"); return; }
+  if (/inj|انژکتور/i.test(n) && !confirm("بنزین وارد سیلندر می‌شه، بیشتر از یکی دو بار نزن. تست کنم؟")) return;
+  if (/coil|کوئل/i.test(n) && !confirm("کوئل روشن می‌شه. موتور خاموشه و سوییچ بازه؟ تست کنم؟")) return;
+  PT.last[id]=Date.now(); send("iotest "+id); $("ptIoMsg").textContent=`تست ${o.fa||id}… ${o.secs?fa(o.secs)+" ثانیه":""} — ${ioHint(o)}`; });
+
 $("ptRead").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } send("ecuid read"); ptMsg("در حال خوندن از کامپیوتر ماشین…"); };
 $("ptScanBtn").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
   send("ioscan start"); ptMsg("در حال گشتن خروجی‌ها…"); clearInterval(PT.poll); const t0=Date.now();
@@ -3243,8 +3336,12 @@ function emGot(m){ if (!m || !m.k || !Array.isArray(m.v)) return; EM.maps[m.k]=m
 function emOpen(){
   document.querySelectorAll("#emTabs button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.k===EM.k));
   if (isLive() && fwAtLeast("34.15")) send("emap", true);
-  emCmpList(); emPanel(); EM.dirty=true; cancelAnimationFrame(EM.raf); EM.raf=requestAnimationFrame(emLoop);
+  emCmpList(); emPanel(); emOldSync(); EM.dirty=true; cancelAnimationFrame(EM.raf); EM.raf=requestAnimationFrame(emLoop);
 }
+function emOldSync(){ $("emOld").hidden = !(isLive() && fwAtLeast("34.22") && !store.get("emClearAsked")); }
+$("emClearYes").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } send("emap clear"); store.set("emClearAsked", 1);
+  ["adv","inj","trim","knock"].forEach(k=>{ delete EM.maps[k]; store.set("emap_"+k, null); }); emOldSync(); emPanel(); setTimeout(()=>send("emap", true), 1500); toast("مپ‌ها پاک شد؛ از این به بعد درست پر می‌شه","ok"); };
+$("emClearNo").onclick=()=>{ store.set("emClearAsked", 1); emOldSync(); };
 function emStop(){ cancelAnimationFrame(EM.raf); EM.raf=0; }
 document.addEventListener("visibilitychange", ()=>{ if (document.hidden) emStop(); else if (S.view==="emap"){ EM.dirty=true; EM.raf=requestAnimationFrame(emLoop); } });
 function emLoop(t){
@@ -3412,6 +3509,124 @@ $("emShare").onclick=async()=>{ const b=await emPng(); if (!b) return; const f=n
   cv.addEventListener("wheel", e=>{ e.preventDefault(); EM.cam.dist=Math.max(0.9, Math.min(6, EM.cam.dist*(e.deltaY>0?1.1:0.9))); EM.dirty=true; }, {passive:false});
   window.addEventListener("resize", ()=>{ EM.dirty=true; });
 })();
+
+/* ===== v0.40: داده‌ی ECU زیمنس با سیم (v34.24): هر سیلندر، کولر و فن، ناک دقیق، قدرت از هوای ورودی ===== */
+// حالت فنی (برای تعمیرکار): عددها و اسم‌های فنی؛ خاموش = نسخه‌ی ساده برای مشتری
+const tech = () => !!store.get("techMode");
+function techApply(){ document.body.dataset.tech = tech() ? "1" : "0"; if ($("techSw")) $("techSw").checked = tech(); dcSerRender(); }
+// ---- ناک از عقب‌کشیدن آوانس هر سیلندر (kr) ----
+const KN = { base: store.get("knBase") || [0,0,0,0], ev: store.get("knEv") || [], fills: store.get("knFills") || [], lastEv:0, saveAt:0, sev:null, cyl:null };
+function knOdo(){ return S.d.ecuOdo ?? (S.cfg.odo!=null ? +S.cfg.odo : null); }
+function knLive(d){
+  const kr=d.kr; if (!Array.isArray(kr) || kr.length<4){ KN.sev=null; return; }
+  const steady = d.rpm>600 && d.rpm<2500 && (d.tps==null || d.tps<20);
+  if (steady) for (let i=0;i<4;i++) if (kr[i]!=null) KN.base[i] += 0.02*(kr[i]-KN.base[i]);       // اختلاف همیشگی هر سیلندر (تنظیم کارخونه)
+  let mx=0, cyl=null; for (let i=0;i<4;i++){ const r=(kr[i]??0)-KN.base[i]; if (r>mx){ mx=r; cyl=i+1; } }
+  KN.sev=mx; KN.cyl=cyl; d.knSev=mx; d.knCyl=cyl;
+  const now=Date.now();
+  if (mx>=0.75 && (now-KN.lastEv>1500)){
+    KN.lastEv=now;
+    KN.ev.push({t:Math.floor(now/1000), rpm:d.rpm, mb:d.mapMbar ?? (d.map!=null ? d.map*10 : null), cyl, v:+mx.toFixed(2), clt:d.clt, iat:d.iat, lat:d.fix?d.lat:null, lon:d.fix?d.lon:null});
+    if (KN.ev.length>1500) KN.ev.splice(0, KN.ev.length-1500);
+    const f=KN.fills[KN.fills.length-1]; if (f) f.n=(f.n||0)+1;
+    if (S.view==="cyl") knDraw();
+  }
+  if (now-KN.saveAt>20000){ KN.saveAt=now; store.set("knBase", KN.base); store.set("knEv", KN.ev); store.set("knFills", KN.fills); }
+}
+const knLevel = v => v==null ? null : v<0.75 ? 0 : v<=2 ? 1 : 2;
+function knFill(){ KN.fills.push({t:Math.floor(Date.now()/1000), odo:knOdo(), n:0}); if (KN.fills.length>30) KN.fills.shift(); store.set("knFills", KN.fills); }
+function knDraw(){
+  const cv=$("knCv"); if (!cv) return; const box=cv.getBoundingClientRect(), dpr=Math.min(2, window.devicePixelRatio||1), W=Math.max(220, box.width), H=220;
+  cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle="#0a0f14"; g.fillRect(0,0,W,H);
+  const L=40, R=W-8, T=10, B=H-24, X=r=>L+(r-600)/6000*(R-L), Y=mb=>B-(mb-200)/850*(B-T);
+  g.strokeStyle="#1d2a36"; g.fillStyle="#8ca0b4"; g.font="10px Oxanium, sans-serif"; g.direction="ltr";
+  for (let r=1000;r<=6600;r+=1000){ g.beginPath(); g.moveTo(X(r),T); g.lineTo(X(r),B); g.stroke(); g.textAlign="center"; g.fillText(r/1000+"k", X(r), H-8); }
+  for (let mb=200;mb<=1000;mb+=200){ g.beginPath(); g.moveTo(L,Y(mb)); g.lineTo(R,Y(mb)); g.stroke(); g.textAlign="right"; g.fillText(String(mb), L-4, Y(mb)+3); }
+  g.textAlign="left"; g.fillText("mbar", 2, T+8);
+  const ev=KN.ev.filter(e=>e.rpm && e.mb);
+  for (const e of ev){ const c=e.v>2 ? "#ff3030" : e.v>1.2 ? "#ff8a30" : "#ffd23a"; g.fillStyle=c; g.globalAlpha=.8; g.beginPath(); g.arc(X(e.rpm), Y(e.mb), 3+Math.min(4,e.v), 0, 7); g.fill(); }
+  g.globalAlpha=1;
+  if (!ev.length){ g.fillStyle="#8ca0b4"; g.font="13px Vazirmatn, sans-serif"; g.direction="rtl"; g.textAlign="center"; g.fillText("هنوز ناکی ثبت نشده", W/2, H/2); }
+  // کدوم سیلندر بیشتر
+  const cnt=[0,0,0,0]; KN.ev.forEach(e=>{ if (e.cyl>=1 && e.cyl<=4) cnt[e.cyl-1]++; }); const mx=Math.max(1,...cnt);
+  $("knBars").innerHTML = cnt.map((n,i)=>`<div class="knb"><span>سیلندر ${fa(i+1)}</span><i style="width:${n/mx*100}%"></i><b class="num">${fa(n)}</b></div>`).join("");
+  const top=cnt.indexOf(Math.max(...cnt)), share=KN.ev.length ? cnt[top]/KN.ev.length : 0;
+  $("knNote").textContent = KN.ev.length>=6 && share>=0.6 ? `بیشتر ناک‌ها توی سیلندر ${fa(top+1)} بوده؛ شمع، کوئل یا انژکتور همین سیلندر رو چک کن.` : KN.ev.length ? `${fa(KN.ev.length)} ناک ثبت شده.` : "";
+  const odo=knOdo();
+  $("knFills").innerHTML = KN.fills.slice().reverse().slice(0,8).map((f,i,a)=>{ const end = i===0 ? odo : a[i-1].odo, km = f.odo!=null && end!=null ? end-f.odo : null;
+    return `<tr><td class="n">بنزین ${dDay(f.t)}</td><td class="v" style="white-space:normal;text-align:left">${km>20 ? `<bdi>${fa(((f.n||0)/km*100).toFixed(1))} ناک در ۱۰۰ کیلومتر</bdi>` : `<bdi>${fa(f.n||0)} ناک</bdi>`}</td></tr>`; }).join("")
+    || `<tr><td colspan="2" class="note" style="white-space:normal;line-height:1.6;height:auto;padding:6px 8px">هر بار بنزین زدی، توی «تنظیم بنزین باک» سطح رو بزن تا ناک‌های هر باک جدا شمرده بشه.</td></tr>`;
+}
+$("knClear").onclick=()=>{ KN.ev=[]; store.set("knEv", KN.ev); knDraw(); toast("ناک‌های ثبت‌شده پاک شد"); };
+// ---- قدرت از هوای ورودی، کالیبره با منحنی شتاب (داینوی دستگاه) ----
+const PW = { ratio: store.get("pwRatio") || 1, n: store.get("pwN") || 0, bins: store.get("pwBins") || new Array(28).fill(null), saveAt:0 };
+function pwLive(d){
+  if (d.pwrEcu==null || !(d.rpm>0)) return;
+  d.pwrCal = d.pwrEcu * PW.ratio;
+  const inGear = d.gear && !/^(N|P|R|-)$/i.test(String(d.gear)), flat = d.pitch==null || Math.abs(d.pitch) < 3;
+  const wot = (d.tps!=null ? d.tps>=80 : d.loadEcu!=null && d.loadEcu>=85);
+  if (!(wot && inGear && flat && d.rpm>=2000 && (d.gspd ?? d.spd)>=20 && d.pwrEcu>10)) return;
+  const k=Math.round((d.rpm-1000)/250); if (k<0 || k>27) return;
+  if (!(PW.bins[k]>=d.pwrEcu)) PW.bins[k]=+d.pwrEcu.toFixed(1);
+  const ref = dyAt(dyDev(), d.rpm, "hp");                                 // روش شتاب، همون دور
+  if (ref>10){ const r=ref/d.pwrEcu; if (r>0.4 && r<2.5){ PW.ratio += 0.05*(r-PW.ratio); PW.n++; } }
+  if (Date.now()-PW.saveAt>15000){ PW.saveAt=Date.now(); store.set("pwRatio", PW.ratio); store.set("pwN", PW.n); store.set("pwBins", PW.bins); }
+}
+function pwCurve(){ if (!PW.bins.some(v=>v)) return null; const hp=PW.bins.map(v=>v==null?null:+(v*PW.ratio).toFixed(1));
+  return {rpm0:1000, step:250, hp, tq: hp.map((v,i)=>v==null?null:+(v*7121.5/(1000+250*i)).toFixed(1)), air:true}; }
+// ---- هشدارها (ملایم؛ هر کدوم حداکثر هر ۱۰ دقیقه یه بار) ----
+const WRN = { since:{}, at:{}, inj:{s:[0,0,0,0], n:0} };
+function wrnCheck(key, cond, holdMs, msg, kind="warn"){
+  if (!cond){ delete WRN.since[key]; return; }
+  WRN.since[key] ??= Date.now(); if (Date.now()-WRN.since[key] < holdMs) return;
+  if (Date.now()-(WRN.at[key]||0) < 600000) return; WRN.at[key]=Date.now();
+  toast(msg, kind==="hot" ? "hot" : "", 5000); addLog(kind, msg);
+}
+function ecuWarn(d){
+  if (d.ac!=null) wrnCheck("ac", (d.ac&1) && !(d.ac&8), 10000, "کلید کولر زده شده ولی کلید فشار جواب نمی‌ده؛ احتمالاً گاز کولر کمه یا کلید فشار خرابه.");
+  if (d.fan!=null) wrnCheck("fan", d.clt>=100 && !d.fan, 15000, "فن خنک‌کننده روشن نشده — فیوز/رله‌ی فن رو چک کن" + (tech() ? " (از بخش تست قطعات قابل امتحانه)." : "."), "hot");
+  if (!tech()) return;
+  if (d.dwell!=null) wrnCheck("dwell", d.dwell>2.3 && d.bat>12.5 && d.bat<14.8, 20000, `زمان شارژ کوئل بالاست (${fa(d.dwell.toFixed(2))} ms) با باتری سالم؛ احتمال ضعف کوئل یا سیم‌کشی.`);
+  if (d.o2h!=null) wrnCheck("o2h", d.clt>80 && d.o2h===0, 60000, "موتور گرمه ولی گرمکن سنسور اکسیژن صفره؛ گرمکن سنسور کار نمی‌کنه.");
+  // انژکتورها: در حالت پایدار میانگین هر انژکتور؛ بیشتر از ۸٪ اختلاف با میانگین بقیه = هشدار
+  if (Array.isArray(d.injC) && d.injC.length>=4 && d.rpm>700 && d.rpm<2500 && (d.tps==null || d.tps<15)){
+    const I=WRN.inj; d.injC.slice(0,4).forEach((v,i)=>{ I.s[i]+= +v||0; }); I.n++;
+    if (I.n>=60){ const m=I.s.map(x=>x/I.n), avg=m.reduce((a,b)=>a+b,0)/4;
+      m.forEach((v,i)=>{ const dv=avg ? (v-avg)/avg*100 : 0; if (Math.abs(dv)>8) wrnCheck("inj"+i, true, 0, `انژکتور ${fa(i+1)} ${fa(Math.abs(dv).toFixed(0))}٪ ${dv>0?"بیشتر":"کمتر"} از بقیه باز می‌مونه؛ انژکتور یا سیم‌کشیش رو چک کن.`); });
+      WRN.inj={s:[0,0,0,0], n:0}; } }
+}
+function ecuOnLive(d){ knLive(d); pwLive(d); ecuWarn(d);
+  if (d.wired && fwAtLeast("34.22") && !store.get("advOkSince")) store.set("advOkSince", Math.floor(Date.now()/1000));   // از الان آوانس با فرمول درست
+}
+// ---- نمایش ----
+const AC_TXT = ac => ac==null ? null : (ac&4) ? "کمپرسور درگیره" : (ac&1) ? "کلید زده شده" : "خاموش";
+function renderEcuBits(){
+  const d=S.d, has=d.ac!=null || d.fan!=null, el=$("acFan"); if (!el) return;
+  el.hidden=!has; if (!has) return;
+  $("acIc").className = "acic" + ((d.ac&4) ? " on" : (d.ac&1) ? " half" : "");
+  $("acTx").textContent = d.ac!=null ? "کولر: "+AC_TXT(d.ac) : "";
+  $("fanIc").className = "fanic" + (d.fan ? " on" : ""); $("fanTx").textContent = d.fan!=null ? "فن: "+(d.fan ? "روشن" : "خاموش") : "";
+}
+function knText(){
+  const d=S.d, lv=knLevel(d.knSev);
+  if (lv==null) return null;
+  if (!tech()) return lv ? "موتور صدای کوبش داشت؛ بنزین بهتر بزن یا شمع‌ها رو چک کن." : "بدون کوبش";
+  return lv===0 ? `عادی (بیشترین ${fa(d.knSev.toFixed(2))}°)` : `${lv===1?"ناک خفیف":"ناک شدید"} سیلندر ${fa(d.knCyl)}: ${fa(d.knSev.toFixed(2))}°`;
+}
+function renderCyl(){
+  const d=S.d, el=$("cylTbl"); if (!el) return;
+  const wired = d.wired;
+  $("cylOff").hidden = !!wired; $("cylOn").hidden = !wired; if (!wired) return;
+  const row=(n,a,dec,u)=>`<tr><td class="n">${n}</td>${[0,1,2,3].map(i=>`<td class="v num">${a?.[i]==null?"--":fa((+a[i]).toFixed(dec))}</td>`).join("")}<td class="note">${u}</td></tr>`;
+  const real = Array.isArray(d.kr) ? d.kr.map((v,i)=>v==null?null:Math.max(0, v-KN.base[i])) : null;
+  el.innerHTML = `<tr><th></th>${[1,2,3,4].map(i=>`<th>سیلندر ${fa(i)}</th>`).join("")}<th></th></tr>` + row("آوانس", d.advC, 1, "°") + row("عقب‌کشیدن", d.kr, 2, "°") + row("ناک واقعی", real, 2, "°") + row("پاشش", d.injC, 2, "ms");
+  const kv=[["فشار منیفولد", d.mapMbar, 0, "mbar"], ["بار موتور (ECU)", d.loadEcu, 0, ""], ["شارژ کوئل", d.dwell, 2, "ms"], ["گرمکن اکسیژن", d.o2h, 0, "٪"],
+    ["هوای ورودی", d.airGs, 1, "g/s"], ["قدرت از هوا (کالیبره)", d.pwrCal, 0, "hp"], ["مصرف از هوا", d.lphAir, 1, "L/h"], ["کیلومتر ECU", d.ecuOdo, 0, "km"], ["قطعی سنسور سرعت", d.vssCut, 0, ""]];
+  $("cylKv").innerHTML = kv.filter(x=>x[1]!=null).map(([n,v,dec,u])=>`<tr><td class="n">${n}</td><td class="v"><bdi>${fa((+v).toFixed(dec))}${u?" "+u:""}</bdi></td></tr>`).join("");
+  $("knNow").textContent = knText() || "--";
+  $("pwNote").textContent = `ضریب کالیبره‌ی قدرت از هوا: ${fa(PW.ratio.toFixed(2))} (از ${fa(PW.n)} نمونه‌ی گاز کامل)`;
+}
+document.addEventListener("change", e=>{ if (e.target.id==="techSw"){ store.set("techMode", e.target.checked); techApply(); renderChips(S.view); toast(e.target.checked ? "نمایش فنی روشن شد" : "نمایش ساده", "ok"); } });
 
 /* ===== مشخصات ماشین ===== */
 // [اسم، حجم cc، وزن kg، باک L، گیربکس، بدنه، دنده]: تقریبی
@@ -3677,7 +3892,15 @@ function mapLive(j){
   d.fw=j.fw; d.devId=j.id; d.imu=j.imu;
   if (j.knock!=null){ d.knockN=j.knock; d.knock=j.knockNow?1:0; }                // v32.3
   if (j.fuel8!=null) d.fuel8=j.fuel8;
-  d.fuelSrc = j.fuelSrc || null;                                          // v34.16: «ecu» یا «est»
+  d.fuelSrc = j.fuelSrc || null;
+  // v0.40 (v34.24، ECU زیمنس با سیم): کلیدی که نیومد = ECU وصل نیست → null (صفر نشون نده)
+  const A4 = a => Array.isArray(a) ? a.map(v=>v==null||isNaN(+v)?null:+v) : null;
+  d.advC=A4(j.advC); d.kr=A4(j.kr); d.injC=A4(j.injC); d.wired=!!d.advC;
+  d.mapMbar=n(j.mapMbar); d.loadEcu=n(j.loadEcu); d.ac=j.ac==null?null:+j.ac; d.fan=j.fan==null?null:+j.fan; d.dwell=n(j.dwell); d.o2h=n(j.o2h);
+  d.airGs=n(j.airGs); d.pwrEcu=n(j.pwrEcu); d.ecuOdo=n(j.ecuOdo); d.vssCut=n(j.vssCut);
+  if (d.mapMbar!=null) d.map=d.mapMbar/10;                                   // فشار منیفولد دقیق از ECU (kPa)
+  if (d.loadEcu!=null) d.load=d.loadEcu;
+  if (d.airGs!=null){ d.lphAir = d.airGs/14.7*3600/740; d.lph=d.lphAir; const v=d.gspd ?? d.spd; d.lp100 = v>5 ? d.lph/v*100 : null; }                                          // v34.16: «ecu» یا «est»
   if (j.fuelL!=null) d.fuelL=+j.fuelL; else if (S.cfg.tank && d.fuel!=null) d.fuelL=d.fuel/100*S.cfg.tank;
   if (d.fuel==null && d.fuel8!=null && d.fuel8>=0) d.fuel=d.fuel8*12.5;
   if (d.fuelL!=null && S.d.avg) d.range=d.fuelL/S.d.avg*100;
@@ -3717,6 +3940,7 @@ function handleMsg(m, src){
   if (m.pages || m.gonames){ pagesGot(m); return; }
   if (m.ecuid){ ptEcuId(m.ecuid); return; }
   if (m.ioscan){ ptScan(m.ioscan); return; }
+  if (m.iolist){ ptIoGot(m.iolist); return; }
   if (m.ptres){ ptRes(m.ptres); return; }
   if (m.emap){ emGot(m.emap); return; }
   if (m.histinfo){ histInfo(m.histinfo); return; }
@@ -3733,9 +3957,9 @@ function onLive(m, src){
   if (src) LK.liveMs[src]=now; LK.liveAny=now;
   const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
   S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix();
-  liveHist(now/1000); lvAdd(now/1000, m);
+  ecuOnLive(S.d); liveHist(now/1000); lvAdd(now/1000, m);
 }
-const PT_ERR = { "err engine must be OFF, car stopped":"فقط با موتور خاموش، سوئیچ باز و ماشین ایستاده", "err wait 10 s":"بین دو تست ۱۰ ثانیه صبر کن",
+const PT_ERR = { "err engine must be OFF, car stopped":"اول موتور رو خاموش کن (سوییچ باز بمونه) و ماشین وایسه", "err wait 10 s":"بین دو تست ۱۰ ثانیه صبر کن",
   "err busy":"دستگاه سرش شلوغه؛ چند ثانیه دیگه", "err wired ECU not connected":"دستگاه با سیم به کامپیوتر ماشین وصل نیست" };
 const REPLY_FA = { "err unknown page":"این صفحه روی دستگاه پیدا نشد", "err vin must be 17 characters":"شماره شاسی باید ۱۷ حرف باشه", ...PT_ERR, "ok find":"دستگاه چشمک زد و بوق زد", "ok screen on":"نمایشگر روشن شد", "ok screen off":"نمایشگر خاموش شد",
   "ok level":"شیب‌سنج تراز شد", "ok gear learn":"یادگیری دنده از نو شروع شد", "ok clock":"ساعت دستگاه تنظیم شد",
@@ -3756,7 +3980,7 @@ function replyMsg(r){
   if (r.startsWith("ok histt ")){ histTReply(r); return; }
   if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
   if (r==="ok hello" || r==="ok navend" || (r==="err unknown command" && (Date.now()-(LK.helloAt||0)<4000 || Date.now()-(RT.endAt||0)<4000))) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
-  if (/^ok (daynight|dyno|diaglog|pages|ecuid|ioscan|emap|scanning|reading)/.test(r) || r==="err demo mode removed") return;
+  if (/^ok (daynight|dyno|diaglog|pages|ecuid|ioscan|iolist|emap|scanning|reading)/.test(r) || r==="err demo mode removed") return;
   if (r.startsWith("ok iotest")){ ptMsg("در حال تست… ۲ ثانیه"); return; }
   if (r.startsWith("err") && S.view==="ptest" && PT_ERR[r]){ ptMsg(PT_ERR[r], true); toast(PT_ERR[r], "hot", 3500); return; }
   if (/^ok (cfgmeta|cfg|data|pair|key|nlog|navlink|histinfo|pwrlog|runs|clock|set (?!fuel))/.test(r)) return;
@@ -4030,7 +4254,7 @@ function renderLinkCard(){
   if ($("bleDropTxt")){ const dr=LKSTAT.drops.filter(x=>Date.now()-x[0]<3600000);
     $("bleDropTxt").textContent = dr.length ? `${fa(dr.length)} بار قطعی بلوتوث در یک ساعت گذشته · آخری ${ago(dr[0][0])}` : "توی یک ساعت گذشته قطعی نبوده"; }
   const x=S.devInfo, d=S.d;
-  $("obdTxt").textContent = x?.ecu ? (x.ecu.live ? "به ماشین وصله" : "به ماشین وصل نیست") + (x.ecu.pids ? " · "+fa(x.ecu.pids)+" داده" : "") : "—";
+  $("obdTxt").textContent = (S.d.wired ? "اتصال: سیم مستقیم · " : S.d.ecuLive ? "اتصال: بلوتوث OBD · " : "") + (x?.ecu ? (x.ecu.live ? "به ماشین وصله" : "به ماشین وصل نیست") + (x.ecu.pids ? " · "+fa(x.ecu.pids)+" داده" : "") : "—");
   $("wifiTxt").textContent = x ? (x.wifiNow ? `وصل به ${x.wifiNow}` : "به وای‌فای وصل نیست") : "—";
   $("fwTxt").textContent = d.fw ? "v"+d.fw : "—";
   $("hwTxt").textContent = x?.hw ? [["حسگر حرکت",x.hw.mpu],["موقعیت‌یاب",x.hw.gps],["سیم‌کارت",x.hw.sim],["ساعت",x.hw.rtc]].map(([n,o])=>n+(o?" ✓":" ✗")).join(" · ") : "—";
@@ -4169,6 +4393,9 @@ function render(full){
   else if (v==="map") renderCarPos();
   else if (v==="remote"){ renderRemote(); if (full) renderLog(); }
   else if (v==="settings" && full) renderSettings();
+  else if (v==="cyl") renderCyl();
+  else if (v==="ptest"){ const mv=ptMoving(); if (mv!==PT.mv){ PT.mv=mv; ptIoRender(); } }
+  if (v==="rpm") renderEcuBits();
 }
 let prev=performance.now();
 setInterval(()=>{ const now=performance.now(), dt=Math.min(0.5,(now-prev)/1000); prev=now; render(false); }, 100);
@@ -4176,6 +4403,7 @@ setInterval(()=>{ if (S.view==="map") updateMap(); }, 1000);
 
 // v0.39: حالت نمایشی حذف شد؛ همیشه منتظر داده‌ی واقعی
 S.mode="off"; S.d={};
+techApply();
 renderSettings();
 history.replaceState({d:0}, "", location.hash || "#rpm");
 go((location.hash.slice(1)) || "rpm", "init");
