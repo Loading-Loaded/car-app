@@ -1151,7 +1151,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.41</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.42</span></div></div>
     </div>
   </section>
 </main>
@@ -2534,29 +2534,27 @@ function fxJob(win, kinds, from, to){                              // پنجره
 }
 function onLinkUp(){
   if (Date.now()-HS.clockAt > 10*60000){ HS.clockAt=Date.now(); send("clock "+Math.floor(Date.now()/1000), true); }   // ساعت دستگاه = ساعت گوشی
-  if (HS.resume){ setTimeout(()=>histRun(HS.job||fxJob("new","te")), 1500); return; }
+  if (HS.resume){ setTimeout(()=>{ if (isLive()) histRun(HS.job||fxJob("new","te")); }, 12000); return; }
   if (FX.auto==="off" || Date.now()-HS.at < 3*60000) return;
   // خودکار: فقط تازه‌ها، و نه قدیمی‌تر از پنجره‌ی انتخاب‌شده (پیش‌فرض ۱ ساعت) — اولین بار با ۳۰۰۰ رکورد هم سبک می‌مونه
   const w = FX.auto==="new" ? "new" : FX.auto;
   const job = fxJob(w, "te");
-  setTimeout(()=>histStart(job), 4000);
+  setTimeout(()=>{ if (isLive() && Date.now()-(LK.liveAny||0) < 5000) histStart(job); }, 12000);   // v0.42: نه وسط شلوغی وصل شدن
 }
 function histSyncStart(){ histStart(fxJob("new","te")); }          // سازگاری: «همه‌ی تازه‌ها»
 // v0.39: گرفتن رکوردها، پنجره به پنجره. «اول جدیدترها»: ۱ دقیقه‌ی اخیر، بعد ۲، ۵، ۱۰، ۳۰، ۶۰ دقیقه… هر پنجره که تموم شد همون موقع ذخیره و نشون داده می‌شه.
 // هر چی رسید روی گوشی می‌مونه؛ قطع شد ← «ناقص»، بعد از وصل شدن از همون‌جا (بازه‌هایی که نداریم) ادامه.
-const HS_LADDER = [60, 120, 300, 600, 1800, 3600, 7200, 4*3600, 12*3600, 86400, 3*86400, 7*86400, 30*86400, Infinity];
+const HS_LADDER = [3600, 86400, Infinity];        // v0.42: کمتر پنجره = دستگاه فایل تاریخچه رو کمتر از اول می‌خونه (قبلاً ۱۴ پنجره بود و دستگاه هنگ می‌کرد)
 function hsWait(key, ms){ return new Promise(ok=>{ HS.w ||= {}; const t=setTimeout(()=>{ if (HS.w[key]===f) delete HS.w[key]; ok(null); }, ms); const f=v=>{ clearTimeout(t); delete HS.w[key]; ok(v); }; HS.w[key]=f; }); }
 const hsWake = (key, v) => { const f=HS.w?.[key]; if (f) f(v); };
-async function histT(t){ if (!fwAtLeast("34.1")) return null; const p=hsWait("t", 6000); send("histt "+Math.floor(t), true); return await p; }
+async function histT(t){ if (!fwAtLeast("34.1")) return null; const p=hsWait("t", 20000); send("histt "+Math.floor(t), true); return await p; }
 function histStart(job){ histRun(job); }
 async function histRun(job){
   if (!isLive() || HS.busy) return;
   const again = HS.resume && HS.job===job; HS.job = job; if (!again) HS.got=0;
   HS.resume=false; HS.busy=true; HS.part=false; HS.stop=false; lgSyncTxt();
   const k=job.kinds||"tep";
-  if (k.includes("p")){ const sec = job.t0 ? Math.min(7200, Math.max(60, (job.t1||nowS())-job.t0)) : 7200; send("pwrlog "+sec, true); HS.pwrAt=Date.now(); }
-  if (k.includes("e")) send("runs 8", true);
-  const hk=hsKinds(job); if (!hk){ setTimeout(histDone, 1500); return; }
+  const hk=hsKinds(job); if (!hk){ await hsHeavy(job); histDone(); return; }
   const pi=hsWait("info", 6000); send("histinfo", true); if (await pi==null || !HS.busy){ return histPause(); }
   let hi = HS.devLast|0, lo = 0;
   if (job.t1){ const s=await histT(job.t1); if (s!=null) hi=Math.min(hi, s); }
@@ -2573,7 +2571,14 @@ async function histRun(job){
       if (bottom<top){ if (!await hsFetch(bottom, top)) break; }
       top=Math.min(top, bottom); HS.reachT = L===Infinity ? (job.t0||0) : Math.max(tt, job.t0||0); await histFlush(); hsShowPart();
     } }
+  if (HS.busy) await hsHeavy(job);
   if (HS.busy) histDone(); else histPause();
+}
+// اسب و گشتاور و شتاب‌ها (پیام‌های بزرگ) آخر کار، یکی‌یکی، هر کدوم بعد از جواب قبلی
+async function hsHeavy(job){
+  const k=job.kinds||"tep";
+  if (k.includes("e") && HS.busy){ const w=hsWait("heavy", 25000); send("runs 8", true); await w; await sleep(800); }
+  if (k.includes("p") && HS.busy){ const sec = job.t0 ? Math.min(7200, Math.max(60, (job.t1||nowS())-job.t0)) : 7200; const w=hsWait("heavy", 25000); send("pwrlog "+sec, true); HS.pwrAt=Date.now(); await w; }
 }
 async function hsFetch(a, b){                                    // بازه‌ی (a, b] رو بگیر، فقط جاهایی که نداریم
   const hk=hsKinds(HS.job), filt = fwAtLeast("34.1") && hk!=="te" ? " "+hk : "";
@@ -2581,12 +2586,13 @@ async function hsFetch(a, b){                                    // بازه‌�
     let cur=x;
     while (cur<y){
       if (!HS.busy || !isLive()) return false;
-      HS.cur=cur; HS.bGot=0; const pr=hsWait("page", 9000); send(`hist ${cur} ${Math.max(1, Math.min(6, y-cur))}${filt}`, true);   // بیشتر از چیزی که لازمه نخواه
-      const r=await pr; if (!r){ HS.busy && histPause(); return false; }       // جوابی نیومد = ناقص
+      HS.cur=cur; HS.bGot=0; const pr=hsWait("page", 30000); send(`hist ${cur} ${Math.max(1, Math.min(6, y-cur))}${filt}`, true);   // بیشتر از چیزی که لازمه نخواه
+      const r=await pr; if (!r){ HS.busy && histPause(); return false; }       // ۳۰ ثانیه جوابی نیومد = ناقص (v0.42: دستگاه گاهی چند ثانیه فایل می‌خونه)
       const end = r.more ? r.last : Math.max(r.last, y, HS.devLast|0);
       if (!(end>cur)) return true;
       for (const k of hk) iv.add(HS.have[k] ||= [], cur, end);
       store.set("histHave", HS.have); cur=end; HS.cur=cur; lgSyncTxt();
+      await sleep(150);                                                // یه نفس بین درخواست‌ها، صفحه‌ی دستگاه گیر نکنه
       if (!r.more) return true;
     }
   }
@@ -3958,7 +3964,7 @@ function handleMsg(m, src){
   if ("rpm" in m || "kmh" in m){ onLive(m, src); return; }
   if (m.pair){ if (!m.pair.tid || !m.pair.k) return; const fresh = !LK.pair || LK.pair.k!==m.pair.k; LK.pair = { tid:m.pair.tid, k:m.pair.k }; store.set("pair3", LK.pair); if (fresh) netConnect(); renderLinkCard(); return; }
   if (m.cfg){ S.devCfg=m.cfg; Object.assign(S.cfg, m.cfg); store.set("cfg",S.cfg); if (S.view==="carspec") csRender();
-    if (!S.metaAsked && fwAtLeast("33.27")){ S.metaAsked=1; send("cfgmeta", true); }
+    if (!S.metaAsked && fwAtLeast("33.27")){ S.metaAsked=1; setTimeout(()=>send("cfgmeta", true), 8000); }
     if (S.view==="settings") renderSettings(); wizRefresh(); return; }
   if (m.cfgmeta){ cfgMeta(m.cfgmeta); return; }
   if (m.data){ mapData(m.data); return; }
@@ -3985,7 +3991,7 @@ function handleMsg(m, src){
 }
 function onLive(m, src){
   const now=Date.now();
-  if (!PG.asked && m.fw && fwAtLeast("34.16")){ PG.asked=true; setTimeout(()=>send("pages", true), 3000); }
+  if (!PG.asked && m.fw && fwAtLeast("34.16")){ PG.asked=true; setTimeout(()=>{ if (isLive() && !HS.busy && PG.fw!==(S.d.fw||"")) send("pages", true); }, 20000); }   // v0.42: فقط اگه برای این نسخه نداریم
   if (src) LK.liveMs[src]=now; LK.liveAny=now;
   const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
   S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix();
@@ -4013,6 +4019,7 @@ function replyMsg(r){
   if (authReply(r)) return;
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
   if (r.startsWith("ok hist ")){ histReply(r); return; }
+  if (/^(ok runs|ok pwrlog|err no data)/.test(r)) hsWake("heavy", r);
   if (r.startsWith("ok histt ")){ histTReply(r); return; }
   if (r==="ok clock" && Date.now()-HS.clockAt<6000) return;                 // ساعت خودکار موقع وصل شدن: بی‌صدا
   if (r==="ok hello" || r==="ok navend" || (r==="err unknown command" && (Date.now()-(LK.helloAt||0)<4000 || Date.now()-(RT.endAt||0)<4000))) return;   // سلام: بی‌صدا (دستگاه قدیمی‌تر hello رو نمی‌شناسه)
@@ -4174,9 +4181,10 @@ const bleFresh = () => Date.now()-(LK.bleLiveMs||0) < 4000;          // v0.37: �
 setInterval(()=>{
   if (!LK.ble || !bleRx) return;
   const q = Date.now() - Math.max(LK.bleLiveMs||0, LK.bleAt||0);       // v0.39: از آخرین داده‌ی زنده‌ی سالم، نه هر بسته‌ای
-  if (q > 6000 && Date.now()-(LK.getAt||0) > 6000){ LK.getAt=Date.now(); bleQueue("get").catch(()=>{}); netHello(); }
+  if (q > 6000 && !HS.busy && Date.now()-(LK.getAt||0) > 10000){ LK.getAt=Date.now(); bleQueue("get").catch(()=>{}); netHello(); }
   else if (!bleFresh() && Date.now()-(LK.bleAt||0) > 6000 && Date.now()-(LK.helloAt||0) > 25000) netHello();   // بسته میاد ولی خرابه: اینترنت هم بگه «یکی نگاه می‌کنه»
-  if (q > 15000 && !LK.bleKick){ LK.bleKick=true; addLog("warn","بلوتوث وصل بود ولی داده نمی‌داد؛ از نو وصل می‌شه");
+  const silent = Date.now() - Math.max(LK.bleRxMs||0, LK.bleAt||0);      // v0.42: هیچ بسته‌ای (نه فقط داده‌ی زنده)
+  if (silent > 30000 && Date.now()-(LK.bleAt||0) > 40000 && !HS.busy && !LK.bleKick){ LK.bleKick=true; addLog("warn","بلوتوث وصل بود ولی داده نمی‌داد؛ از نو وصل می‌شه");
     try{ bleDev.gatt.disconnect(); }catch(e){} setTimeout(()=>LK.bleKick=false, 20000); }
 }, 2000);
 function onBleLostHello(){ setTimeout(netHello, 500); }
