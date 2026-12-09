@@ -731,7 +731,9 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <p class="note" id="fsNow" style="text-align:center"></p>
   </section>
 
-  <section id="v-car-engine"><div class="tiles" data-tiles="engine"></div></section>
+  <section id="v-air"><div class="tiles" data-tiles="air"></div></section>
+  <section id="v-temps"><div class="tiles" data-tiles="temps"></div></section>
+  <section id="v-details"><div class="tiles" data-tiles="details"></div><p class="note">فقط وقتی دستگاه با سیم مستقیم به کامپیوتر ماشین وصله.</p></section>
   <section id="v-car-fuel">
     <div class="card pump"><button class="btn primary pumpbtn" data-pump>⛽ الان پمپ بنزینم</button>
       <div class="pumpq" hidden><button class="cmd" data-c="set fuel 0"><b>باک تقریباً خالی بود</b><span>قبل از زدن بنزین بزن</span></button><button class="cmd" data-c="set fuel 8"><b>باک رو پر کردم</b><span>بعد از پر کردن بزن</span></button></div>
@@ -1149,7 +1151,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.40</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.41</span></div></div>
     </div>
   </section>
 </main>
@@ -1261,6 +1263,16 @@ const T = {
   hp:   ["قدرت لحظه‌ای (تخمینی)","hp",0, null, null, [0,200,25]],
   nm:   ["گشتاور لحظه‌ای (تخمینی)","N·m",0, null, null, [0,300,50]],
   gear: ["دنده","",null, null, v=> String(v)],
+  // v0.41: کاشی‌های تازه (مثل صفحه‌های کاشی‌ای دستگاه v34.25)
+  trim: ["اصلاح سوخت","%",1, v=> Math.abs(v)>10?"warn":"ok"],
+  inj:  ["زمان پاشش","ms",2],
+  knr:  ["عقب‌کشی جرقه","",null, v=> v<0.75?"ok": v<=2?"warn":"hot", v=> tech() ? `${fa(v.toFixed(1))}° · سیلندر ${fa(S.d.knCyl||"-")}` : v<0.75 ? "عادی" : v<=2 ? "کمی" : "زیاد"],
+  dwell:["شارژ کوئل","ms",2, v=> v>2.3?"warn":"ok"],
+  o2h:  ["گرمکن سنسور اکسیژن","%",0],
+  ac:   ["کولر","",null, null, v=> AC_TXT(v)],
+  fan:  ["فن رادیاتور","",null, null, v=> v ? "روشن" : "خاموش"],
+  tripKm:["کیلومتر این سفر","km",1],
+  tripMin:["زمان سفر","",null, null, v=> dDur(v*60)],
 };
 const GO_DEV = { rpm:"rpm", spd:"speed", clt:"coolant", bat:"battery" };   // صفحه‌هایی که دستگاه با «go» باز می‌کنه
 
@@ -1289,17 +1301,17 @@ const IC = {
 const FOLD = [
   {id:"dash", n:"داشبورد", c:"#4adaff", ic:"gauge", k:"rpm", s:"دور، سرعت، نمای موتور، برد، دمای بیرون", items:[["دور موتور","rpm"]]},
   {id:"perf", n:"پرفورمنس", c:"#ff8eb5", ic:"perf", k:"hp", s:"قدرت، گشتاور، شتاب، رکوردها",
-    items:[["خلاصه","sum-perf"],["شتاب و رکوردها","car-perf"],["قدرت","m-hp"],["گشتاور","m-nm"],["دنده","m-gear"]]},
-  {id:"engine", n:"موتور", c:"#ffb96b", ic:"engine", k:"clt", s:"بار، آوانس، ناک، دماها، بوست",
-    items:[["خلاصه","sum-engine"],["بار موتور","m-load"],["آوانس جرقه","m-ign"],["ناک","m-knock"],["دمای آب","m-clt"],["هوای ورودی","m-iat"],["بوست توربو","m-boost"],["دمای روغن","m-oil"],["کاتالیست","m-cat"],["سیلندرها و ناک","cyl"],["مپ موتور","emap"]]},
+    items:[["خلاصه","car-perf"],["اسب و گشتاور","logs-pwr"],["رکوردها","sum-perf"]]},
+  {id:"engine", n:"موتور", c:"#ffb96b", ic:"engine", k:"clt", s:"هوا و سوخت، دماها، ناک",
+    items:[["هوا و سوخت","air"],["دماها","temps"],["جزئیات موتور","details"],["ناک","m-knock"],["سیلندرها و ناک","cyl"],["مپ موتور","emap"]]},
   {id:"elec", n:"برق", c:"#ffe27b", ic:"bolt", k:"bat", s:"باتری، شارژ، نمودار ولتاژ",
-    items:[["خلاصه","sum-elec"],["باتری","m-bat"],["شارژ و نمودار","car-elec"],["ولتاژ کامپیوتر","m-ecuv"]]},
-  {id:"diag", n:"عیب‌یابی", c:"#ff8a7b", ic:"diag", s:"کدهای خطا و داده‌ی سنسورها",
-    items:[["خلاصه","sum-diag"],["کدهای خطا","car-diag"],["دریچه گاز","m-tps"],["فشار منیفولد","m-map"],["جریان هوا","m-maf"],["سنسور اکسیژن","m-o2"],["تریم کوتاه","m-stft"],["تریم بلند","m-ltft"],["تست قطعات","ptest"]]},
+    items:[["باتری و شارژ","car-elec"]]},
+  {id:"diag", n:"عیب‌یابی", c:"#ff8a7b", ic:"diag", s:"کدهای خطا، اصلاح سوخت، تست قطعات",
+    items:[["کدهای خطا","car-diag"],["اصلاح سوخت","m-stft"],["تست قطعات","ptest"]]},
   {id:"nav", n:"نقشه", c:"#5af6bd", ic:"map", s:"مسیر، قطب‌نما، شیب‌سنج",
     items:[["مسیر","map"],["قطب‌نما","car-comp"],["شیب‌سنج","car-tilt"]]},
   {id:"trip", n:"سفر و بنزین", c:"#7bf3ce", ic:"fuel", k:"range", s:"مصرف، بنزین باک، سفرها",
-    items:[["خلاصه","sum-trip"],["سوخت","car-fuel"],["مصرف لحظه‌ای","m-lph"],["میانگین مصرف","m-avg"],["سطح بنزین","m-fuel"],["تنظیم بنزین","fuelset"],["برد باک","m-range"],["سفرها","car-trips"]]},
+    items:[["خلاصه","car-fuel"],["تنظیم بنزین","fuelset"],["سفرها","car-trips"]]},
   {id:"log", n:"گزارش", c:"#b9a3ff", ic:"trips", s:"سفرها روی نقشه، اسب و گشتاور، کدها، ناک",
     items:[["سفرها روی نقشه","logs-map"],["اسب و گشتاور","logs-pwr"],["کدها، ناک، هشدار","logs-ev"],["فهرست سفرها","logs"]]},
   {id:"set", n:"تنظیمات", c:"#8ed2ff", ic:"set", s:"اتصال، نمایش، صدا، ماشین، دستگاه",
@@ -1313,7 +1325,7 @@ function renderChips(v){
   const f=folderOf(v), el=$("chips");
   if (!f || f.id==="dash"){ el.hidden=true; $("title").style.color=""; return; }
   el.hidden=false; el.style.setProperty("--fc", f.c); $("title").style.color=f.c;
-  el.innerHTML = f.items.filter(([,r])=>tech() || !TECH_V.includes(r)).map(([t,r])=>`<button data-go="${r}" data-rep="1"${r===v?' aria-current="page"':""}>${t}</button>`).join("");
+  el.innerHTML = f.items.filter(([,r])=>(tech() || !TECH_V.includes(r)) && (r!=="details" || SEEN.wired)).map(([t,r])=>`<button data-go="${r}" data-rep="1"${r===v?' aria-current="page"':""}>${t}</button>`).join("");
   const cur=el.querySelector("[aria-current]"); if (cur) cur.scrollIntoView({inline:"center", block:"nearest"});
 }
 // جدول‌ها: خلاصه‌ی هر بخش و «همه‌ی اطلاعات» (ردیف‌های پشت سر هم، ۱۲ تا ۱۵ ردیف توی هر صفحه‌ی گوشی)
@@ -1335,6 +1347,7 @@ function kvRows(keys, head){
 function renderKv(root){
   root.querySelectorAll("tr[data-k]").forEach(tr=>{
     const k=tr.dataset.k, t=T[k], v=S.d[k], m=S.mm[k];
+    tr.hidden = !SEEN[k] || (root.id==="allList" && tr.dataset.hide==="1");
     const txt = v==null ? "--" : t[4] ? t[4](v) : fmt(v, t[2]);
     const cell = tr.children[1], html = txt + (v!=null && !t[4] && t[1] ? `<small>${t[1]}</small>` : "");
     if (cell.innerHTML!==html) cell.innerHTML = html;
@@ -1363,7 +1376,7 @@ function dvText(k){
 
 /* ===== routing: پشته‌ی صفحه‌ها، دکمه‌ی برگشت، کشیدن به راست ===== */
 const VIEWS = { rpm:"داشبورد", menu:"منو", all:"همه‌ی اطلاعات", notifs:"اعلان‌ها", overview:"خلاصه‌ی موتور", control:"کنترل دستگاه", mirror:"آینه‌ی صفحه‌ی دستگاه", fuelset:"تنظیم بنزین باک",
-  map:"نقشه و مسیریابی", "car-engine":"موتور", "car-fuel":"سوخت", "car-trips":"سفرها", "car-elec":"برق", "car-perf":"عملکرد",
+  map:"نقشه و مسیریابی", air:"هوا و سوخت", temps:"دماها", details:"جزئیات موتور", "car-fuel":"خلاصه‌ی سفر و بنزین", "car-trips":"سفرها", "car-elec":"برق", "car-perf":"عملکرد",
   "car-diag":"عیب‌یابی", "car-tilt":"شیب‌سنج", "car-comp":"قطب‌نما", remote:"ماشین از دور", settings:"تنظیمات", paircode:"وصل شدن با کد",
   carspec:"مشخصات ماشین", cyl:"سیلندرها و ناک", ptest:"تست قطعات (آزمایشی)", emap:"مپ‌های موتور", logs:"فهرست سفرها", "logs-map":"سفرها روی نقشه", "logs-ev":"کدها، ناک و هشدارها", "logs-pwr":"اسب و گشتاور", "logs-trip":"جزئیات سفر" };
 const TABS = ["rpm","overview","control","map"];
@@ -1374,6 +1387,7 @@ const tabOf = v => ROOTS.includes(v) ? v : v==="mirror" ? "control" : "menu";
 const TECH_V = ["cyl","ptest","emap"];
 function go(v, how="push"){
   let pg=null;
+  if (v==="car-engine" || v==="sum-engine") v="air";                       // v0.41: صفحه‌های قدیمی
   if (TECH_V.includes(v) && !tech()){ toast("این بخش فقط توی «نمایش فنی» هست (تنظیمات ← دستگاه)"); v="rpm"; }
   if (v==="overview"){ v="rpm"; pg=2; }                         // «نمای موتور» = صفحه‌ی سوم داشبورد
   if (!viewOk(v)) v="rpm";
@@ -1627,22 +1641,36 @@ function liveHist(t){
 }
 
 /* ===== tiles (pages per group) ===== */
+// v0.41: همون دسته‌بندی دستگاه v34.25؛ هر صفحه ۴ تا ۶ کاشی (کاشی‌ای که داده‌ش هیچ‌وقت نیومده، پنهونه)
 const PAGES = {
-  engine:["load","ign","oil","iat","boost","cat","knock","rpm"],
-  fuel:["lp100","lph","avg","range","fuel","fuelL"],
+  air:["map","tps","maf","boost","o2","trim","inj","lph"],
+  temps:["clt","iat","oil","cat","amb","fan"],
+  details:["ign","knr","dwell","o2h","ac","load"],
+  fuel:["lph","avg","fuel","range","tripKm","tripMin"],
   elec:["bat","chg","vmin","vmax","ecuv"],
-  perf:["hp","nm","gear","rpm"],
-  diag:["tps","map","maf","stft","ltft","o2","ecuv","iat"],
+  perf:["gear","rpm","hp","nm"],
+  diag:["stft","ltft","ecuv"],
 };
+// کلیدهایی که تا حالا واقعاً داده داشتن (روی گوشی می‌مونه)؛ بقیه نشون داده نمی‌شن
+const SEEN = Object.assign({}, store.get("seen")||{}); let seenSaveAt=0;
+function seenMark(){ let ch=false; for (const k in T){ const v=S.d[k]; if (v!=null && !(typeof v==="number" && isNaN(v)) && !SEEN[k]){ SEEN[k]=1; ch=true; } }
+  if (S.d.wired && !SEEN.wired){ SEEN.wired=1; ch=true; }
+  if (ch && Date.now()-seenSaveAt>5000){ seenSaveAt=Date.now(); store.set("seen", SEEN); } if (ch) renderChips(S.view); }
 document.querySelectorAll("[data-tiles]").forEach(el=>{
   el.innerHTML = PAGES[el.dataset.tiles].map(k=>{ const [t,u]=T[k];
     const link = T[k][5] || ["knock","gear"].includes(k);
     return `<${link?`button data-go="m-${k}"`:"div"} class="tile na" data-k="${k}"><div class="label">${t}</div><div dir="ltr" style="text-align:right"><span class="${u==null||T[k][4]?'vt':'v num'}">--</span>${u?`<span class="u">${u}</span>`:""}</div></${link?"button":"div"}>`; }).join("");
 });
 function renderTiles(page){
+  document.querySelectorAll(`[data-tiles="${page}"]`).forEach(box=>{
+    const any=[...box.querySelectorAll(".tile")].some(el=>SEEN[el.dataset.k]);
+    let n=box.nextElementSibling; if (!n?.classList.contains("tnone")){ n=document.createElement("p"); n.className="note tnone"; box.after(n); }
+    n.hidden=any; n.textContent = isLive() ? "هنوز داده‌ای از ماشین برای این بخش نیومده." : "به دستگاه وصل نیستی.";
+  });
   document.querySelectorAll(`[data-tiles="${page}"] .tile`).forEach(el=>{
     const k=el.dataset.k, [, , d, lvl, txt]=T[k], v=S.d[k], val=el.querySelector("span");
-    if (txt){ val.textContent = v==null ? "--" : txt(v); el.className="tile "+(v==null?"na": (k==="knock"&&v)||(k==="chg"&&!v) ? "hot":"ok"); return; }
+    el.hidden = !SEEN[k];
+    if (txt){ val.textContent = v==null ? "--" : txt(v); el.className="tile "+(v==null?"na": (k==="knock"&&v)||(k==="chg"&&!v) ? "hot": lvl ? lvl(v) : "ok"); return; }
     val.textContent = fmt(v,d);
     el.className = "tile " + (v==null ? "na" : lvl ? lvl(v) : "info");
   });
@@ -1720,12 +1748,12 @@ const PAGE_FA = { MAIN:"منوی اصلی", DASHBOARD:"داشبورد", ENGINE:"
   "ECU DATA LIST":"لیست داده‌ها", "LEAK TEST":"تست نشتی", "THIS TRIP":"این سفر", "LAST TRIP":"سفر قبلی", TODAY:"امروز", "LAST 7 DAYS":"۷ روز گذشته",
   "LAST 30 DAYS":"۳۰ روز گذشته", TOTAL:"کل", "ECO SCORE":"امتیاز اقتصادی", DISPLAY:"نمایش", "SOUND & VOICE":"صدا و دستیار",
   "CAR & ALERTS":"ماشین و هشدارها", CONNECTIONS:"اتصال‌ها", DEVICE:"دستگاه", "SPEED ALERT":"هشدار سرعت", "SHIFT LIGHT":"چراغ تعویض دنده",
-  WIFI:"وای‌فای", "SOFTWARE UPDATE":"به‌روزرسانی", CLOCK:"ساعت", ABOUT:"درباره", "GAUGE STYLE":"شکل گیج", "TANK SIZE":"حجم باک" };
+  "AIR & FUEL":"هوا و سوخت", TEMPERATURES:"دماها", "ENGINE DETAILS":"جزئیات موتور", SUMMARY:"خلاصه", WIFI:"وای‌فای", "SOFTWARE UPDATE":"به‌روزرسانی", CLOCK:"ساعت", ABOUT:"درباره", "GAUGE STYLE":"شکل گیج", "TANK SIZE":"حجم باک" };
 const PAGE_KEY = { RPM:"rpm", SPEED:"spd", "OUTSIDE TEMP":"amb", "ENGINE LOAD":"load", "IGNITION ADVANCE":"ign", "INTAKE AIR TEMP":"iat",
   "TURBO BOOST":"boost", "OIL TEMP":"oil", "CATALYST TEMP":"cat", "FUEL NOW":"lph", "FUEL AVERAGE":"avg", RANGE:"range", "FUEL LEVEL":"fuel",
   BATTERY:"bat", "ECU VOLTAGE":"ecuv", THROTTLE:"tps", "MANIFOLD PRESSURE":"map", "AIR FLOW":"maf", "FUEL TRIM SHORT":"stft",
   "FUEL TRIM LONG":"ltft", "O2 SENSOR":"o2", COOLANT:"clt" };
-const PAGE_APP = { "ENGINE OVERVIEW":"overview", "SET FUEL LEVEL":"fuelset", MAP:"map", COMPASS:"car-comp", INCLINOMETER:"car-tilt",
+const PAGE_APP = { "AIR & FUEL":"air", TEMPERATURES:"temps", "ENGINE DETAILS":"details", SUMMARY:"car-fuel", "ENGINE OVERVIEW":"overview", "SET FUEL LEVEL":"fuelset", MAP:"map", COMPASS:"car-comp", INCLINOMETER:"car-tilt",
   "PARK GUARD":"remote", "READ CODES":"car-diag", "TOP RECORDS":"car-perf", ACCELERATION:"car-perf", "TRIP SUMMARY":"car-trips",
   "POWER & TORQUE":"m-hp", "POWER NUMBERS":"m-hp", "KNOCK WATCH":"m-knock", CHARGING:"car-elec", "VOLTAGE GRAPH":"car-elec", "MIN / MAX":"car-elec",
   "CLEAR CODES":"car-diag", "CODE HISTORY":"car-diag", "ECU INFO":"car-diag", "402 m":"car-perf", "100-0 BRAKING":"car-perf", LEADERBOARD:"car-perf",
@@ -2412,30 +2440,34 @@ const GO_VIEW = { rpm:"rpm", menu:"menu", map:"map", "car-perf":"perf", "sum-per
 const GO_M = { rpm:"rpm", spd:"speed", clt:"coolant", bat:"battery", hp:"power", nm:"power", knock:"knock", lph:"fuel", avg:"fuelavg", lp100:"fuelavg",
   range:"range", fuel:"fuel", fuelL:"fuel", gear:"gears", ecuv:"voltage", chg:"voltage", load:"overview", ign:"overview" };
 const devPage = v => v.startsWith("m-") ? GO_M[v.slice(2)] : GO_VIEW[v];
-function onDevSync(){ const b=$("onDev"), p=devPage(S.view||"") || devPageName(S.view||"");
+function onDevSync(){ const b=$("onDev"), fresh=PG.list.length && PG.fw===(S.d.fw||""), p = fresh ? devGoCmd(S.view||"") : (devPage(S.view||"") || devPageName(S.view||""));
   b.hidden = !p || FILEV!=null; if (b.hidden) return;
   const nav=document.querySelector("nav.tabs"), ins=$("inst"); b.style.bottom = ((nav ? nav.getBoundingClientRect().height : 60) + (ins && !ins.hidden ? ins.getBoundingClientRect().height + 10 : 0) + 12) + "px"; b.dataset.p=p; }
 new MutationObserver(()=>onDevSync()).observe($("inst"), {attributes:true, attributeFilter:["hidden"]});
 // v0.39: فهرست صفحه‌های خود دستگاه (دستور «pages»)؛ هر دکمه با «go <پوشه.ردیف>» همون صفحه رو باز می‌کنه
 const PG = { list: store.get("pages")||[], fw: store.get("pagesFw")||"", acc:[], names: store.get("gonames")||[], asked:false };
 function pagesGot(m){
-  if (m.pages){ PG.acc.push(...m.pages); if (m.last){ PG.list=PG.acc; PG.acc=[]; PG.fw=S.d.fw||""; store.set("pages", PG.list); store.set("pagesFw", PG.fw); hsWake("pages", 1); } }
+  if (m.pages){ PG.acc.push(...m.pages); if (m.last){ PG.list=PG.acc; PG.acc=[]; PG.fw=S.d.fw||""; store.set("pages", PG.list); store.set("pagesFw", PG.fw); hsWake("pages", 1); onDevSync(); } }
   if (m.gonames){ PG.names=m.gonames; store.set("gonames", PG.names); }
 }
-const VIEW_DEV = { rpm:"RPM", map:"MAP", "car-perf":"ACCELERATION", "sum-perf":"TOP RECORDS", "car-trips":"TRIP SUMMARY", "car-fuel":"FUEL NOW", fuelset:"SET FUEL LEVEL",
+// v0.41: اسم صفحه‌ی دستگاه که این صفحه‌ی اپ بهش می‌خوره؛ فقط وقتی توی فهرست «pages» همین دستگاه باشه استفاده می‌شه (شماره ثابت نداریم)
+const VIEW_DEV = { air:"AIR & FUEL", temps:"TEMPERATURES", details:"ENGINE DETAILS", "car-fuel":["TRIPS & FUEL","SUMMARY"],
+  rpm:"RPM", map:"MAP", "car-perf":"ACCELERATION", "sum-perf":"TOP RECORDS", "car-trips":"TRIP SUMMARY", fuelset:"SET FUEL LEVEL",
   "car-elec":"VOLTAGE GRAPH", "car-diag":"READ CODES", "car-tilt":"INCLINOMETER", "car-comp":"COMPASS", "car-engine":"ENGINE OVERVIEW", "sum-engine":"ENGINE OVERVIEW",
   "sum-elec":"BATTERY", "sum-diag":"READ CODES", "sum-trip":"THIS TRIP", "sum-dash":"RPM", logs:"TRIP SUMMARY", "logs-map":"TRIP SUMMARY", "logs-trip":"LAST TRIP",
   "logs-pwr":"POWER & TORQUE", "logs-ev":"CODE HISTORY", remote:"PARK GUARD", notifs:"FAULT ALERTS", all:"ENGINE OVERVIEW", menu:"MAIN", settings:"SETTINGS",
   "m-hp":"POWER & TORQUE", "m-nm":"POWER & TORQUE", "m-knock":"KNOCK WATCH", "m-chg":"CHARGING", "m-fuelL":"FUEL LEVEL", "m-lp100":"FUEL AVERAGE", "m-clt":"COOLANT",
   emap:"FUEL TRIM MAP", ptest:"ECU INFO" };
-function devPageName(v){ if (VIEW_DEV[v]) return VIEW_DEV[v]; if (v.startsWith("m-")){ const k=v.slice(2); return (Object.entries(PAGE_KEY).find(([,x])=>x===k)||[])[0] || null; } return null; }
+function devPageName(v){ const x=VIEW_DEV[v]; if (x) return Array.isArray(x) ? x[1] : x; if (v.startsWith("m-")){ const k=v.slice(2); return (Object.entries(PAGE_KEY).find(([,x])=>x===k)||[])[0] || null; } return null; }
 function devGoCmd(v){
   const name=devPageName(v), short=devPage(v);
   if (name && PG.list.length && PG.fw===(S.d.fw||"")){                  // v0.40: فهرست فقط برای همون نسخه‌ی دستگاه (منوها جابه‌جا می‌شن)
-    const p = PG.list.find(x=>!x.sub && x.name===name) || PG.list.find(x=>!x.sub && x.name.toUpperCase()===name.toUpperCase());
+    const fo = Array.isArray(VIEW_DEV[v]) ? VIEW_DEV[v][0] : null, same=x=>!x.sub && x.name.toUpperCase()===name.toUpperCase() && (!fo || x.folder===fo);
+    const p = PG.list.find(same);
     if (p) return "go "+p.go;
     const f = PG.list.find(x=>x.folder===name); if (f || name==="MAIN") return "go "+(name==="MAIN" ? "home" : name.toLowerCase());
   }
+  if (PG.list.length && PG.fw===(S.d.fw||"")) return null;                  // این صفحه روی این نسخه‌ی دستگاه نیست
   if (name && fwAtLeast("34.16")) return "go "+name.toLowerCase();       // دستگاه اسم صفحه رو هم می‌فهمه
   return short ? "go "+short : null;
 }
@@ -3957,7 +3989,11 @@ function onLive(m, src){
   if (src) LK.liveMs[src]=now; LK.liveAny=now;
   const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
   S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix();
-  ecuOnLive(S.d); liveHist(now/1000); lvAdd(now/1000, m);
+  { const d=S.d, avg=a=>{ const x=(a||[]).filter(v=>v!=null); return x.length ? x.reduce((s,v)=>s+v,0)/x.length : null; };
+    d.trim = d.stft!=null || d.ltft!=null ? (d.stft||0)+(d.ltft||0) : null;
+    d.inj = avg(d.injC); if (d.advC) d.ign = avg(d.advC);
+    d.tripMin = d.tripNow ? +d.tripNow[1] : null; }
+  ecuOnLive(S.d); S.d.knr = S.d.knSev ?? null; seenMark(); liveHist(now/1000); lvAdd(now/1000, m);
 }
 const PT_ERR = { "err engine must be OFF, car stopped":"اول موتور رو خاموش کن (سوییچ باز بمونه) و ماشین وایسه", "err wait 10 s":"بین دو تست ۱۰ ثانیه صبر کن",
   "err busy":"دستگاه سرش شلوغه؛ چند ثانیه دیگه", "err wired ECU not connected":"دستگاه با سیم به کامپیوتر ماشین وصل نیست" };
@@ -4382,7 +4418,7 @@ function render(full){
   else if (v==="mirror") renderMirror();
   else if (v.startsWith("m-")) renderMetric();
   else if (v==="fuelset"){ if (full) fsRender(); }
-  else if (v==="car-engine") renderTiles("engine");
+  else if (v==="air" || v==="temps" || v==="details") renderTiles(v);
   else if (v==="car-fuel") renderTiles("fuel");
   else if (v==="car-elec"){ renderTiles("elec"); if (full) renderBattChart(); }
   else if (v==="car-perf"){ renderTiles("perf"); if (full) renderRecords(); }
