@@ -977,6 +977,8 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   <section id="v-can">
     <div class="card">
       <div class="dctl"><button class="btn primary" id="canStart">شروع</button><input id="canKbps" class="btn num" style="width:90px" type="number" inputmode="numeric" placeholder="خودکار" aria-label="سرعت (kbps)"><button class="btn" id="canStop">توقف</button></div>
+      <div class="dctl"><button class="btn primary" id="canDl">دانلود فایل</button><button class="btn" id="canShare">اشتراک‌گذاری</button><button class="btn danger" id="canClr">پاک کردن ضبط</button></div>
+      <p class="note" id="canRec"></p>
       <p class="note" id="canSt">برای پیدا کردن پیام راهنما، در و… : شروع رو بزن، بعد کاری که می‌خوای رو با ماشین بکن و ببین کدوم بایت رنگی می‌شه.</p>
     </div>
     <div class="card tbl"><table class="cant"><thead><tr><th>شناسه</th><th>تعداد</th><th>داده</th></tr></thead><tbody id="canRows"></tbody></table></div>
@@ -1179,7 +1181,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.44</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.45</span></div></div>
     </div>
   </section>
 </main>
@@ -3740,18 +3742,35 @@ document.addEventListener("click", e=>{
 });
 
 /* ===== شنود CAN: هر ۱ ثانیه «can list»، بایت‌هایی که عوض شدن رنگی ===== */
-const CN = { prev:{}, poll:null };
-function canOpen(){ clearInterval(CN.poll); CN.poll=setInterval(()=>{ if (S.view==="can" && isLive() && !document.hidden) send("can list", true); }, 1000); }
+const CN = { prev:{}, poll:null, log:[], t0:0 };
+// v0.45: ضبط با زمان دقیق (ساعت:دقیقه:ثانیه.میلی‌ثانیه گوشی) — هر بار که داده‌ی یه شناسه عوض شد یه خط
+const canTs = d => { const p=(n,w=2)=>String(n).padStart(w,"0"); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)}`; };
+function canRecTxt(){ $("canRec").textContent = CN.log.length ? `ضبط: ${fa(CN.log.length)} خط از ساعت ${CN.log[0].split(",")[0].slice(0,8)} تا ${CN.log[CN.log.length-1].split(",")[0].slice(0,8)}` : "هنوز چیزی ضبط نشده؛ شروع رو بزن."; }
+function canFile(){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  const head = `# EyeBox CAN log · app ${document.querySelector(".about .num")?.textContent||""} · fw ${S.d.fw||"?"} · ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}\n# time = phone clock (HH:MM:SS.mmm), changed = bytes that changed vs previous value of the same ID (0-based)\ntime,id,count,data,changed\n`;
+  return new File([head + CN.log.join("\n") + "\n"], `eyebox_can_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.csv`, {type:"text/csv"}); }
+$("canDl").onclick=()=>{ if (!CN.log.length){ toast("هنوز چیزی ضبط نشده","hot"); return; } const f=canFile(), a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); };
+$("canShare").onclick=async()=>{ if (!CN.log.length){ toast("هنوز چیزی ضبط نشده","hot"); return; } const f=canFile();
+  if (navigator.canShare?.({files:[f]})){ try{ await navigator.share({files:[f], title:"EyeBox CAN"}); }catch(e){} } else $("canDl").click(); };
+$("canClr").onclick=()=>{ CN.log=[]; canRecTxt(); };
+function canOpen(){ canRecTxt(); clearInterval(CN.poll); CN.poll=setInterval(()=>{ if (S.view==="can" && isLive() && !document.hidden) send("can list", true); }, 500); }   // v0.45: هر نیم ثانیه
 function canStop(){ clearInterval(CN.poll); CN.poll=null; }
 function canGot(c){
   $("canSt").textContent = c.on ? `در حال شنود · ${fa(c.kbps||"?")} kbps · ${fa(c.fps||0)} پیام در ثانیه · ${fa((c.ids||[]).length)} شناسه` : "شنود خاموشه";
   const rows=(c.ids||[]).slice().sort((a,b)=>parseInt(a.id,16)-parseInt(b.id,16));
   $("canRows").innerHTML = rows.map(r=>{ const d=String(r.d||""), p=CN.prev[r.id]||"", bytes=d.match(/../g)||[];
     return `<tr><td>${esc(r.id)}</td><td>${r.n}</td><td>${bytes.map((b,i)=>`<b class="${p && p.substr(i*2,2)!==b ? "ch" : ""}">${b}</b>`).join(" ")}</td></tr>`; }).join("");
+  const ts=canTs(new Date());
+  rows.forEach(r=>{ const d=String(r.d||""), p=CN.prev[r.id];
+    if (p!==d){ const ch = p==null ? "new" : (d.match(/../g)||[]).map((b,i)=>p.substr(i*2,2)!==b ? i : null).filter(i=>i!=null).join(" ");
+      CN.log.push(`${ts},${r.id},${r.n},${(d.match(/../g)||[]).join(" ")},${ch}`); } });
+  if (CN.log.length>50000) CN.log.splice(0, CN.log.length-50000);
   rows.forEach(r=>CN.prev[r.id]=String(r.d||""));
+  canRecTxt();
 }
-$("canStart").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } const k=+$("canKbps").value; CN.prev={}; send(k>0 ? "can start "+k : "can start"); };
-$("canStop").onclick=()=>{ if (isLive()) send("can stop"); };
+$("canStart").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } const k=+$("canKbps").value; CN.prev={}; CN.log.push(`${canTs(new Date())},START,,,${k>0?k+" kbps":"auto"}`); send(k>0 ? "can start "+k : "can start"); };
+$("canStop").onclick=()=>{ if (isLive()) send("can stop"); CN.log.push(`${canTs(new Date())},STOP,,,`); canRecTxt(); };
 
 /* ===== مشخصات ماشین ===== */
 // [اسم، حجم cc، وزن kg، باک L، گیربکس، بدنه، دنده]: تقریبی
