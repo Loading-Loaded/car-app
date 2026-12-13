@@ -256,6 +256,7 @@ details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0
 .cylt th{font-size:11px;text-align:center} .cylt td.v{text-align:center;font-size:14px}
 .knb{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:4px 0} .knb i{height:10px;border-radius:5px;background:#ff8a30;display:block;min-width:2px}
 body[data-tech="0"] [data-tech-only]{display:none!important}
+.cantw{direction:ltr} .cant th:first-child,.cant td:first-child{position:sticky;left:0;background:var(--panel);font-weight:700;color:var(--accent)}
 .cant{direction:ltr;font:12px var(--f-num)} .cant td{padding:3px 6px;white-space:nowrap} .cant b{font-weight:400;padding:0 1px;border-radius:3px} .cant b.ch{background:#ff8a30;color:#000}
 @media (orientation:landscape) and (max-height:560px){
   .dcv canvas{height:72vh} .dyv canvas{height:72vh} #emCv{height:80vh} #knCv{height:70vh!important} #lmap{height:78vh} #map{height:78vh}
@@ -977,11 +978,16 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   <section id="v-can">
     <div class="card">
       <div class="dctl"><button class="btn primary" id="canStart">شروع</button><input id="canKbps" class="btn num" style="width:90px" type="number" inputmode="numeric" placeholder="خودکار" aria-label="سرعت (kbps)"><button class="btn" id="canStop">توقف</button></div>
-      <div class="dctl"><button class="btn primary" id="canDl">دانلود فایل</button><button class="btn" id="canShare">اشتراک‌گذاری</button><button class="btn danger" id="canClr">پاک کردن ضبط</button></div>
+      <h3 style="margin:10px 0 4px">لاگ خود دستگاه</h3>
+      <p class="note">دستگاه از v34.37 همه‌ی پیام‌ها رو خودش روی حافظه ذخیره می‌کنه، حتی وقتی اپ بسته‌ست.</p>
+      <div class="dctl"><button class="btn primary" id="canDevDl">دانلود لاگ دستگاه</button><button class="btn" id="canDevOld">لاگ قبلی</button><button class="btn" id="canMark">MARK</button></div>
+      <div class="hsbar" id="canDevBar" hidden><i style="width:0%"></i></div><p class="note" id="canDevSt"></p>
+      <h3 style="margin:10px 0 4px">ضبط توی اپ</h3>
+      <div class="dctl"><button class="btn" id="canDl">دانلود فایل</button><button class="btn" id="canShare">اشتراک‌گذاری</button><button class="btn danger" id="canClr">پاک کردن ضبط</button></div>
       <p class="note" id="canRec"></p>
       <p class="note" id="canSt">برای پیدا کردن پیام راهنما، در و… : شروع رو بزن، بعد کاری که می‌خوای رو با ماشین بکن و ببین کدوم بایت رنگی می‌شه.</p>
     </div>
-    <div class="card tbl"><table class="cant"><thead><tr><th>شناسه</th><th>تعداد</th><th>داده</th></tr></thead><tbody id="canRows"></tbody></table></div>
+    <div class="card tbl cantw"><table class="cant"><thead><tr><th>ID</th><th>تعداد</th><th>داده</th></tr></thead><tbody id="canRows"></tbody></table></div>
   </section>
 
   <!-- ===== تست قطعات (آزمایشی، v0.39) ===== -->
@@ -1181,7 +1187,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.45</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.46</span></div></div>
     </div>
   </section>
 </main>
@@ -3754,6 +3760,30 @@ $("canDl").onclick=()=>{ if (!CN.log.length){ toast("هنوز چیزی ضبط ن
 $("canShare").onclick=async()=>{ if (!CN.log.length){ toast("هنوز چیزی ضبط نشده","hot"); return; } const f=canFile();
   if (navigator.canShare?.({files:[f]})){ try{ await navigator.share({files:[f], title:"EyeBox CAN"}); }catch(e){} } else $("canDl").click(); };
 $("canClr").onclick=()=>{ CN.log=[]; canRecTxt(); };
+// v0.46: لاگ خود دستگاه (/can.txt یا can_old.txt): «can read <off> [old]» تا وقتی next < size
+async function canDevRead(old){
+  if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (CN.dl){ toast("یه دانلود دیگه در جریانه"); return; }
+  CN.dl=true; const parts=[]; let off=0, size=0, tries=0; const bar=$("canDevBar"), st=$("canDevSt"); bar.hidden=false;
+  try{
+    while (true){
+      const w=hsWait("canlog", 10000); send(`can read ${off}${old?" old":""}`, true); const c=await w;
+      if (!c){ if (++tries>3){ st.textContent=`دستگاه جواب نداد (از بایت ${fa(off)})؛ دوباره بزن`; break; } continue; }
+      tries=0; if (c.err){ st.textContent="دستگاه: "+c.err; break; }
+      size=+c.size||0; if ((+c.off||0)===off) parts.push(String(c.d||""));
+      const next=+c.next; bar.firstElementChild.style.width = (size ? Math.min(100, next/size*100) : 100)+"%";
+      st.textContent = `${fa(Math.round(next/1024))} از ${fa(Math.round(size/1024))} کیلوبایت`;
+      if (!(next>off) || next>=size){ off=next; break; } off=next; await sleep(80);
+    }
+    if (parts.length){ const txt=parts.join(""), name = old ? "eyebox_can_device_old.txt" : "eyebox_can_device.txt", f=new File([txt], name, {type:"text/plain"});
+      st.textContent = `آماده: ${fa(Math.round(txt.length/1024))} کیلوبایت`;
+      if (navigator.canShare?.({files:[f]})){ try{ await navigator.share({files:[f], title:"EyeBox CAN"}); }catch(e){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=name; a.click(); } }
+      else { const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); } }
+    else if (!st.textContent) st.textContent="لاگی روی دستگاه نیست";
+  } finally { CN.dl=false; setTimeout(()=>{ bar.hidden=true; }, 3000); }
+}
+$("canDevDl").onclick=()=>canDevRead(false);
+$("canDevOld").onclick=()=>canDevRead(true);
+$("canMark").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } send("can mark"); CN.log.push(`${canTs(new Date())},MARK,,,`); canRecTxt(); };
 function canOpen(){ canRecTxt(); clearInterval(CN.poll); CN.poll=setInterval(()=>{ if (S.view==="can" && isLive() && !document.hidden) send("can list", true); }, 500); }   // v0.45: هر نیم ثانیه
 function canStop(){ clearInterval(CN.poll); CN.poll=null; }
 function canGot(c){
@@ -4086,6 +4116,7 @@ function handleMsg(m, src){
   if (m.ioscan){ ptScan(m.ioscan); return; }
   if (m.iolist){ ptIoGot(m.iolist); return; }
   if (m.can){ canGot(m.can); return; }
+  if (m.canlog){ hsWake("canlog", m.canlog); return; }
   if (m.ptres){ ptRes(m.ptres); return; }
   if (m.emap){ emGot(m.emap); return; }
   if (m.histinfo){ histInfo(m.histinfo); return; }
@@ -4140,6 +4171,8 @@ function replyMsg(r){
   if (r.startsWith("ok up to date")){ toast("نسخه‌ی "+r.split(" ").pop()+" آخرین نسخه‌ست"); return; }
   if (r.startsWith("ok new version")){ toast("نسخه‌ی جدید "+r.split(" ").pop()+" آماده‌ست", "ok"); return; }
   if (r.startsWith("ok perf")){ toast("آماده‌ی اندازه‌گیری؛ ماشین رو نگه دار"); return; }
+  if (r.startsWith("ok mark")){ toast("علامت ثبت شد "+fa(r.split(" ")[2]||""), "ok"); return; }
+  if (/^err/.test(r) && CN?.dl){ hsWake("canlog", {err:r}); return; }
   if (r.startsWith("ok go")){ toast("روی دستگاه باز شد", "ok"); return; }
   if (r.startsWith("ok gate")){ toast("در "+fa(r.split(" ")[2]||"")+" باز شد", "ok"); return; }
   if (r.startsWith("err")){
