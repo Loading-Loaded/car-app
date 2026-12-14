@@ -1193,7 +1193,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.47</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.48</span></div></div>
     </div>
   </section>
 </main>
@@ -3217,16 +3217,17 @@ $("dcEnd").onclick=$("dcLive").onclick=()=>{ DC.cur=null; dcFollow(true); DC.bou
 })();
 
 async function pkStats(){                                       // v0.47: بیشترین قدرت امروز / ۲۴ ساعت / این ماه / همیشه
-  const c=dyDev(); let cmax=0, cR=0, tq=0, tqR=0;
-  if (c) c.hp.forEach((v,i)=>{ if (v>cmax){ cmax=v; cR=c.rpm0+c.step*i; } const q=c.tq?.[i]; if (q>tq){ tq=q; tqR=c.rpm0+c.step*i; } });
-  const fac=+store.get("dynoHp"), cap = Math.max(cmax, fac||0) ? 1.25*Math.max(cmax, fac||0) : 190;   // بیشتر از این = نویز (مثلاً ۲۰۰ برای ماشین ۱۳۵ اسبی)
+  const c=dyDev(); let cmax=0, cR=0, tq=0, tqR=0, rTop=0;
+  if (c) c.hp.forEach((v,i)=>{ if (v!=null) rTop=Math.max(rTop, c.rpm0+c.step*i); if (v>cmax){ cmax=v; cR=c.rpm0+c.step*i; } const q=c.tq?.[i]; if (q>tq){ tq=q; tqR=c.rpm0+c.step*i; } });
+  const cut=+S.cfg.shift>2000 ? +S.cfg.shift : 6000, full = rTop >= cut*0.85;       // اوج قدرت نزدیک کات‌آفه
+  const fac=+store.get("dynoHp");                                   // v0.48: هیچ سقفی از عدد داینو/کاتالوگ نیست (ممکنه اشتباه وارد شده باشه)
   const now=Date.now()/1000, d0=new Date(); d0.setHours(0,0,0,0); const m0=new Date(d0); m0.setDate(1);
   const B={today:[d0/1000], h24:[now-86400], month:[m0/1000], all:[0]}; const P={}; for (const k in B) P[k]={hp:0};
   const eat = r=>{ const dt=r.dt||0.2, tt=i=>r.off ? r.off[i] : i*dt, hp=r.hp||[];
     for (let i=2;i<hp.length-2;i++){                                     // میانه‌ی ۵ نمونه‌ی پشت هم، نه یه عدد تک
       const w=[hp[i-2],hp[i-1],hp[i],hp[i+1],hp[i+2]]; if (w.some(v=>!(v>0))) continue; if (tt(i+2)-tt(i-2) > 3.2) continue;
-      const rp=r.rpm?.[i], kv=r.kmh?.[i]; if (!(rp>=2000) || (r.kmh && !(kv>=20))) continue;
-      const v=w.slice().sort((a,b)=>a-b)[2]; if (v>cap) continue; const t=r.t+tt(i);
+      const rp=r.rpm?.[i], kv=r.kmh?.[i]; if (!(rp>=2000) || (r.kmh && !(kv>=35))) continue;   // دنده ۱ نه: سرعت ۳۵ به بالا (≈ دنده ۲ به بالا)
+      const v=w.slice().sort((a,b)=>a-b)[2]; const t=r.t+tt(i);                // میانه‌ی ۵ نمونه: فقط نویز یه‌لحظه‌ای کنار می‌ره
       for (const k in B) if (t>=B[k][0] && v>P[k].hp){ P[k].hp=v; P[k].rpm=rp; P[k].t=t; } } };
   if (FILEV) FILEV.pwr.forEach(eat);
   else { const db=await HDB.open(); if (db) await new Promise(ok=>{ const q=db.transaction("pwr").objectStore("pwr").openCursor(); q.onsuccess=()=>{ const x=q.result; if (!x) return ok(); eat(x.value); x.continue(); }; q.onerror=ok; }); }
@@ -3234,10 +3235,11 @@ async function pkStats(){                                       // v0.47: بیش
   const V=x=>x.hp ? `<bdi><b style="color:#5AD2F0">${fa(Math.round(x.hp))} اسب</b> <small>در ${fa(Math.round(x.rpm/50)*50)} دور</small></bdi>` : "<small>--</small>";
   const devRec = (S.d.records||[]).find(x=>/قدرت|power|hp/i.test(x[0]));
   $("pkTbl").innerHTML = R("بیشترین امروز", V(P.today)) + R("۲۴ ساعت گذشته", V(P.h24)) + R("این ماه", V(P.month)) + R("همه‌ی زمان‌ها", V(P.all)) +
-    (cmax ? R("منحنی داینو", `<bdi><b style="color:#5AD2F0">${fa(Math.round(cmax))} اسب</b> <small>در ${fa(cR)} دور</small></bdi>${tq?` · <bdi><b style="color:#FFB060">${fa(Math.round(tq))} نیوتن‌متر</b> <small>در ${fa(tqR)}</small></bdi>`:""}`) : "") +
+    (cmax ? R("منحنی داینو", `<bdi><b style="color:#5AD2F0">${fa(Math.round(cmax))} اسب</b> <small>در ${fa(cR)} دور</small></bdi>${tq?` · <bdi><b style="color:#FFB060">${fa(Math.round(tq))} نیوتن‌متر</b> <small>در ${fa(tqR)}</small></bdi>`:""}` +
+      (full ? "" : `<div class="note">منحنی فقط تا ${fa(rTop)} دور پر شده؛ اسب واقعی نزدیک کات‌آفه (حدود ${fa(cut)}). یه بار توی دنده ۲ یا ۳ تا نزدیک کات‌آف گاز بده.</div>`)) : "") +
     (devRec ? R("رکورد دستگاه", `<bdi><b>${esc(devRec[1])}</b></bdi> <small>${esc(devRec[2]||"")}</small>`) : "") +
     (fac ? R(`عدد ${store.get("dynoSrc")==="dyno"?"داینو":"کاتالوگ"}`, `${fa(fac)} اسب`) : "") +
-    `<tr><td colspan="2" class="note" style="white-space:normal;height:auto;padding:6px 8px">لازم نیست گاز کامل باشه؛ هر بار دور بالای ۲۰۰۰ و سرعت بالای ۲۰. عددهای غیرعادی (بیشتر از ${fa(Math.round(cap))}) حساب نمی‌شن.</td></tr>`;
+    `<tr><td colspan="2" class="note" style="white-space:normal;height:auto;padding:6px 8px">لازم نیست گاز کامل باشه. فقط وقتی دور بالای ۲۰۰۰ و سرعت بالای ۳۵ (دنده ۲ به بالا) بوده حساب می‌شه؛ دنده ۱ نه. هر عدد از میانه‌ی چند نمونه‌ی پشت هم میاد، نه یه لحظه‌ی تک.</td></tr>`;
   ptrimHint(cmax || P.all.hp);
 }
 function ptrimHint(meas){                                         // اسب اندازه‌گیری‌شده با عدد داینو فرق داره؟ ptrim پیشنهاد بده
