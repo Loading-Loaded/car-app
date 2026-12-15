@@ -267,6 +267,21 @@ body[data-tech="0"] [data-tech-only]{display:none!important}
 .bodyc{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0} .bpill{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
 .bpill.on{color:#000;background:var(--ok);border-color:var(--ok)} .bpill.on.warn{background:var(--warn);border-color:var(--warn)} .bpill.blink{animation:bl 1s steps(1) infinite} @keyframes bl{50%{opacity:.25}}
 .dcsw{height:34px!important;border-radius:17px!important} .dcscroll{height:34px!important} .dcsw i{min-width:44px!important;top:5px!important;bottom:5px!important;border-radius:12px!important}   /* v0.47: نوار پایین نمودار با انگشت گرفته بشه */
+.c3box{position:relative;height:min(62vh,460px);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#24303f 0%,#0d131a 55%,#05080b 100%);border:1px solid var(--line)}
+#c3cv{width:100%;height:100%;display:block;touch-action:none}
+.c3hud{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.c3c{font-size:12px;padding:3px 9px;border-radius:99px;background:#0008;color:#9aa6b2;border:1px solid #fff2;backdrop-filter:blur(4px)}
+.c3c.on{color:#fff;border-color:#fff6} .c3c.on.hot{background:#c0182acc} .c3c.on.ac{background:#1f7fd6cc} .c3c.on.lk{background:#2c6e49cc}
+.c3msg{position:absolute;inset:0;display:grid;place-items:center;color:#cfe0ee;font-size:14px;text-align:center;padding:20px;background:#0007}
+.c3cols{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0} .c3col{width:34px;height:34px;border-radius:50%;background:var(--c);border:2px solid var(--line);box-shadow:inset 0 -6px 10px #0005}
+.c3col[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
+#c3prev .bpill{cursor:pointer;font:inherit;font-size:12px}
+@media (orientation:landscape) and (max-height:560px){ .c3box{height:80vh} }
+.dtcx{border:1px solid var(--line);border-inline-start:4px solid var(--warn);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--panel)}
+.dtcx.sev1{border-inline-start-color:var(--ok)} .dtcx.sev3{border-inline-start-color:var(--hot)}
+.dtch{display:flex;gap:10px;align-items:baseline;margin-bottom:6px} .dtch .code{font-weight:700;font-size:16px;color:var(--accent)} .dtch b{line-height:1.5}
+.dtcr{display:grid;grid-template-columns:96px 1fr;gap:8px;font-size:13px;padding:3px 0;line-height:1.6} .dtcr>span{color:var(--dim)}
+.dtcx.sev3 .sv{color:var(--hot);font-weight:700} .dtcx.sev2 .sv{color:var(--warn)}
 .ptbig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px} .ptbig div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .ptbig b{display:block;font:700 22px var(--f-num)} .ptbig small{color:var(--dim)}
 .ioi{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0} .ioi:last-child{border-bottom:0}
@@ -488,6 +503,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   #intro .iWord{margin:0} #intro .iTag{position:absolute;bottom:8vh}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script src="dtc_db.js" defer></script>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
@@ -980,6 +996,15 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <h3 style="margin-top:10px">ناک بعد از هر بار بنزین</h3><table class="kv" id="knFills"></table></div>
   </section>
 
+  <!-- ===== ماشین سه‌بعدی (v0.49) ===== -->
+  <section id="v-car3d">
+    <div class="c3box"><canvas id="c3cv" aria-label="ماشین سه‌بعدی: چراغ‌ها، راهنما، درها"></canvas><div class="c3hud" id="c3hud"></div><div class="c3msg" id="c3msg" hidden></div></div>
+    <div class="bodyc" id="c3body" style="margin-top:8px"></div>
+    <p class="note" id="c3st"></p>
+    <div class="card"><h3>رنگ ماشین</h3><div class="c3cols" id="c3cols"></div><p class="note">با یه انگشت بچرخون، با دو انگشت بزرگ و کوچیک کن.</p></div>
+    <div class="card" data-tech-only><h3>پیش‌نمایش (فقط برای دیدن مدل)</h3><p class="note">این دکمه‌ها داده‌ی واقعی نیستن؛ فقط نشون می‌دن هر چراغ روی مدل چطوریه.</p><div class="bodyc" id="c3prev"></div></div>
+  </section>
+
   <!-- ===== شنود CAN (فنی، v0.44) ===== -->
   <section id="v-can">
     <div class="card">
@@ -1193,7 +1218,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.48</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.49</span></div></div>
     </div>
   </section>
 </main>
@@ -1341,7 +1366,7 @@ const IC = {
 };
 /* ===== پوشه‌ها: همون ترتیب و رنگ منوی دستگاه (v32.23) ===== */
 const FOLD = [
-  {id:"dash", n:"داشبورد", c:"#4adaff", ic:"gauge", k:"rpm", s:"دور، سرعت، نمای موتور، برد، دمای بیرون", items:[["دور موتور","rpm"]]},
+  {id:"dash", n:"داشبورد", c:"#4adaff", ic:"gauge", k:"rpm", s:"دور، سرعت، ماشین سه‌بعدی، برد", items:[["دور موتور","rpm"],["ماشین سه‌بعدی","car3d"]]},
   {id:"perf", n:"پرفورمنس", c:"#ff8eb5", ic:"perf", k:"hp", s:"قدرت، گشتاور، شتاب، رکوردها",
     items:[["خلاصه","car-perf"],["اسب و گشتاور","logs-pwr"],["رکوردها","sum-perf"]]},
   {id:"engine", n:"موتور", c:"#ffb96b", ic:"engine", k:"clt", s:"هوا و سوخت، دماها، ناک",
@@ -1446,7 +1471,7 @@ function dvText(k){
 const VIEWS = { rpm:"داشبورد", menu:"منو", all:"همه‌ی اطلاعات", notifs:"اعلان‌ها", overview:"خلاصه‌ی موتور", control:"کنترل دستگاه", mirror:"آینه‌ی صفحه‌ی دستگاه", fuelset:"تنظیم بنزین باک",
   map:"نقشه و مسیریابی", air:"هوا و سوخت", temps:"دماها", details:"جزئیات موتور", "car-fuel":"خلاصه‌ی سفر و بنزین", "car-trips":"سفرها", "car-elec":"برق", "car-perf":"عملکرد",
   "car-diag":"عیب‌یابی", "car-tilt":"شیب‌سنج", "car-comp":"قطب‌نما", remote:"ماشین از دور", settings:"تنظیمات", paircode:"وصل شدن با کد",
-  carspec:"مشخصات ماشین", cyl:"سیلندرها و ناک", can:"شنود CAN", charts:"نمودارها", ptest:"تست قطعات (آزمایشی)", emap:"مپ‌های موتور", logs:"فهرست سفرها", "logs-map":"سفرها روی نقشه", "logs-ev":"کدها، ناک و هشدارها", "logs-pwr":"اسب و گشتاور", "logs-trip":"جزئیات سفر" };
+  carspec:"مشخصات ماشین", car3d:"ماشین من", cyl:"سیلندرها و ناک", can:"شنود CAN", charts:"نمودارها", ptest:"تست قطعات (آزمایشی)", emap:"مپ‌های موتور", logs:"فهرست سفرها", "logs-map":"سفرها روی نقشه", "logs-ev":"کدها، ناک و هشدارها", "logs-pwr":"اسب و گشتاور", "logs-trip":"جزئیات سفر" };
 const TABS = ["rpm","overview","control","map"];
 const viewOk = v => !!VIEWS[v] || (v.startsWith("m-") && !!T[v.slice(2)]) || (v.startsWith("sum-") && !!SUMK[v.slice(4)]);
 const viewTitle = v => v.startsWith("m-") ? T[v.slice(2)][0] : v.startsWith("sum-") ? "خلاصه‌ی " + (FOLD.find(f=>f.id===v.slice(4))||{n:""}).n : VIEWS[v];
@@ -1486,6 +1511,7 @@ function go(v, how="push"){
   if (v==="cyl"){ renderCyl(); setTimeout(knDraw, 50); }
   if (v==="emap") emOpen(); else emStop();
   if (v==="can") canOpen(); else canStop();
+  if (v==="car3d") setTimeout(c3Open, 30); else c3Stop();
   onDevSync();
   $("main").scrollTop=0;
   render(true);
@@ -1910,7 +1936,7 @@ Object.assign(DTC_FA, { P0102:"سنسور جریان هوا: ولتاژ پایی
   P0506:"دور آرام پایین‌تر از حد", P0507:"دور آرام بالاتر از حد", P0560:"ولتاژ سیستم", P0563:"ولتاژ سیستم بالا", P0601:"حافظه‌ی کامپیوتر ماشین",
   P0605:"کامپیوتر ماشین: خطای داخلی", P0700:"خطای گیربکس (کد جدا توی گیربکس)", P1336:"یادگیری چرخ دندانه‌ی میل‌لنگ" });
 function dtcFa(c){ c=String(c||"").toUpperCase(); return DTC_FA[c] || (DTC_GRP[c.slice(0,3)] ? "مربوط به "+DTC_GRP[c.slice(0,3)] : DTC_GRP[c[0]] ? "مربوط به "+DTC_GRP[c[0]] : "کد ثبت‌شده در کامپیوتر ماشین"); }
-function renderDtc(){
+function renderDtc(){ if (typeof renderDtcFull==="function") return renderDtcFull();
   const el=$("dtcList");
   if (!S.dtc.length){ el.innerHTML='<p class="note">کد خطایی ثبت نشده. برای گرفتن تازه‌ترین وضعیت «خواندن» رو بزن.</p>'; return; }
   el.innerHTML = S.dtc.map(c=>`<div class="dtc"><span class="code num">${esc(c)}</span><span>${dtcFa(c)}</span></div>`).join("");
@@ -3805,6 +3831,241 @@ const BODY_I = [["low","نور پایین"],["high","نور بالا"],["side","
   ["doorD","در راننده"],["doorP","در شاگرد"],["lock","قفل"],["rev","دنده عقب"],["ac","کولر"]];
 function renderBody(el, wrap){ const b=S.d.body; if (!el) return; (wrap||el).hidden = !b;
   if (!b) return; el.innerHTML = BODY_I.filter(([k])=>b[k]!=null).map(([k,n])=>`<span class="bpill${b[k]?" on":""}${b[k] && /^turn|hazard/.test(k)?" blink":""}${b[k] && /door|hbrake/.test(k)?" warn":""}">${n}</span>`).join(""); }
+/* ===== ماشین سه‌بعدی (v0.49): چراغ‌ها، راهنما، ترمز، دنده عقب، درها، قفل، کولر از داده‌ی بدنه‌ی دستگاه (CAN ۲۰۶) ===== */
+const C3 = { ready:false, loading:false, raf:0, prev:null, prevOn:false, colors:[["#e9edf2","سفید"],["#9aa3ad","نقره‌ای"],["#14171c","مشکی"],["#a8121f","قرمز"],["#1f5fd6","آبی"],["#2c6e49","سبز"]],
+  color: store.get("c3color") || "#a8121f", idleAt:0, doorA:{D:0,P:0} };
+function c3Script(src){ return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+async function c3Open(){
+  c3Ui();
+  if (!C3.ready){
+    if (C3.loading) return; C3.loading=true; $("c3msg").textContent="در حال آماده کردن مدل…"; $("c3msg").hidden=false;
+    try{ const B="https://cdn.jsdelivr.net/npm/three@0.147.0/";
+      if (!window.THREE) await c3Script(B+"build/three.min.js");
+      await c3Script(B+"examples/js/controls/OrbitControls.js"); await c3Script(B+"examples/js/environments/RoomEnvironment.js");
+      c3Init(); C3.ready=true; $("c3msg").hidden=true;
+    }catch(e){ $("c3msg").textContent="مدل سه‌بعدی بار نشد (اینترنت گوشی؟). یه بار دیگه این صفحه رو باز کن."; }
+    C3.loading=false;
+  }
+  if (C3.ready){ c3Resize(); cancelAnimationFrame(C3.raf); C3.raf=requestAnimationFrame(c3Loop); }
+}
+function c3Stop(){ cancelAnimationFrame(C3.raf); C3.raf=0; }
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden) c3Stop(); else if (S.view==="car3d" && C3.ready){ C3.raf=requestAnimationFrame(c3Loop); } });
+function c3Resize(){ const cv=$("c3cv"), b=cv.parentElement.getBoundingClientRect(); if (!C3.r || !b.width) return;
+  C3.r.setSize(b.width, b.height, false); C3.cam.aspect=b.width/b.height; C3.cam.updateProjectionMatrix();
+  // کل ماشین (حدود ۵ متر با آینه‌ها) توی کادر جا بشه، چه گوشی عمودی چه افقی
+  const vf=C3.cam.fov*Math.PI/360, hf=Math.atan(Math.tan(vf)*C3.cam.aspect), need=Math.max(2.9/Math.tan(hf), 1.6/Math.tan(vf));
+  const dir=C3.cam.position.clone().sub(C3.ctl.target).normalize(); C3.cam.position.copy(C3.ctl.target).add(dir.multiplyScalar(need)); C3.ctl.maxDistance=need*1.8; C3.ctl.minDistance=Math.min(4, need*0.6); }
+window.addEventListener("resize", ()=>{ if (S.view==="car3d") c3Resize(); });
+
+function c3Init(){
+  const T3=THREE, cv=$("c3cv");
+  const r = C3.r = new T3.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio||1)); r.outputEncoding=T3.sRGBEncoding; r.toneMapping=T3.ACESFilmicToneMapping; r.toneMappingExposure=0.82;
+  const sc = C3.sc = new T3.Scene();
+  const pm=new T3.PMREMGenerator(r); sc.environment = pm.fromScene(new T3.RoomEnvironment(), 0.04).texture;
+  const cam = C3.cam = new T3.PerspectiveCamera(34, 1, 0.1, 100); cam.position.set(5.6, 2.3, 4.6);
+  const ctl = C3.ctl = new T3.OrbitControls(cam, cv); ctl.target.set(0, 0.62, 0); ctl.enableDamping=true; ctl.dampingFactor=0.08; ctl.enablePan=false;
+  ctl.minDistance=3.5; ctl.maxDistance=16; ctl.maxPolarAngle=Math.PI*0.49; ctl.autoRotate=true; ctl.autoRotateSpeed=0.55;
+  ctl.addEventListener("start", ()=>{ ctl.autoRotate=false; C3.idleAt=Date.now(); });
+  sc.add(new T3.HemisphereLight(0xbfd8ff, 0x1a1208, 0.35));
+  const key=new T3.DirectionalLight(0xffffff, 0.9); key.position.set(4, 7, 3); sc.add(key);
+
+  // زمین: سایه‌ی نرم زیر ماشین + کف تیره
+  const g=document.createElement("canvas"); g.width=g.height=256; const x=g.getContext("2d"), gr=x.createRadialGradient(128,128,10,128,128,128);
+  gr.addColorStop(0,"rgba(0,0,0,.85)"); gr.addColorStop(.55,"rgba(0,0,0,.45)"); gr.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=gr; x.fillRect(0,0,256,256);
+  const sh=new T3.Mesh(new T3.PlaneGeometry(5.2,2.9), new T3.MeshBasicMaterial({map:new T3.CanvasTexture(g), transparent:true, depthWrite:false}));
+  sh.rotation.x=-Math.PI/2; sh.position.y=0.002; sc.add(sh);
+  const floor=new T3.Mesh(new T3.CircleGeometry(14, 64), new T3.MeshStandardMaterial({color:0x06090c, roughness:.92, metalness:0, envMapIntensity:.15}));
+  floor.rotation.x=-Math.PI/2; sc.add(floor);
+  // پرتو چراغ‌ها روی زمین
+  const beamTex=(()=>{ const c=document.createElement("canvas"); c.width=64; c.height=256; const q=c.getContext("2d"), gg=q.createLinearGradient(0,256,0,0);
+    gg.addColorStop(0,"rgba(255,244,214,.9)"); gg.addColorStop(1,"rgba(255,244,214,0)"); q.fillStyle=gg; q.beginPath(); q.moveTo(26,256); q.lineTo(38,256); q.lineTo(64,0); q.lineTo(0,0); q.fill(); return new T3.CanvasTexture(c); })();
+  C3.beams=[-1,1].map(s=>{ const m=new T3.Mesh(new T3.PlaneGeometry(2.6,7), new T3.MeshBasicMaterial({map:beamTex, transparent:true, opacity:0, depthWrite:false, blending:T3.AdditiveBlending}));
+    m.rotation.x=-Math.PI/2; m.rotation.z=-Math.PI/2; m.position.set(5.4, 0.01, s*0.62); sc.add(m); return m; });
+
+  const car = C3.car = new T3.Group(); sc.add(car);
+  const paint = C3.paint = new T3.MeshPhysicalMaterial({color:C3.color, metalness:.35, roughness:.32, clearcoat:1, clearcoatRoughness:.06, envMapIntensity:.75});
+  const glass = new T3.MeshPhysicalMaterial({color:0x04070a, metalness:.2, roughness:.06, clearcoat:1, transparent:true, opacity:.95, envMapIntensity:.55});
+  const black = new T3.MeshStandardMaterial({color:0x111418, roughness:.6, metalness:.2});
+  const chrome = new T3.MeshStandardMaterial({color:0xd8dde3, roughness:.18, metalness:1});
+
+  // بدنه: نیم‌رخ هاچ‌بک، با گودی چرخ‌ها
+  const s=new T3.Shape();
+  s.moveTo(-1.98,0.30); s.lineTo(-1.62,0.30); s.absarc(-1.25,0.30,0.37,Math.PI,0,true); s.lineTo(0.91,0.30); s.absarc(1.28,0.30,0.37,Math.PI,0,true); s.lineTo(1.97,0.30);
+  s.quadraticCurveTo(2.07,0.34,2.06,0.55); s.quadraticCurveTo(2.05,0.74,1.88,0.80); s.lineTo(1.10,0.95); s.quadraticCurveTo(1.0,0.98,0.92,1.03);
+  s.lineTo(0.25,1.40); s.quadraticCurveTo(0.12,1.46,-0.1,1.46); s.lineTo(-1.35,1.43); s.quadraticCurveTo(-1.62,1.41,-1.73,1.29);
+  s.lineTo(-1.98,0.98); s.quadraticCurveTo(-2.05,0.9,-2.04,0.7); s.quadraticCurveTo(-2.05,0.36,-1.98,0.30);
+  const W=1.62, bev=0.07, HW=W/2+bev;
+  const body=new T3.Mesh(new T3.ExtrudeGeometry(s, {depth:W, bevelEnabled:true, bevelThickness:bev, bevelSize:bev, bevelSegments:5, curveSegments:28}), paint);
+  body.position.z=-W/2; car.add(body);
+  // پایین بدنه و سپرها (مشکی)
+  const sill=new T3.Mesh(new T3.BoxGeometry(2.1,0.08,HW*2+0.01), black); sill.position.set(-0.17,0.33,0); car.add(sill);
+  const fb=new T3.Mesh(new T3.BoxGeometry(0.14,0.12,1.5), black); fb.position.set(2.04,0.40,0); car.add(fb);
+  const rb=new T3.Mesh(new T3.BoxGeometry(0.14,0.12,1.5), black); rb.position.set(-2.03,0.42,0); car.add(rb);
+  // جلوپنجره (کولر روشن = نور آبی ملایم)
+  C3.grille=new T3.Mesh(new T3.BoxGeometry(0.06,0.13,0.9), new T3.MeshStandardMaterial({color:0x0c0f13, emissive:0x2aa8ff, emissiveIntensity:0, roughness:.5}));
+  C3.grille.position.set(2.07,0.56,0); car.add(C3.grille);
+
+  const quad=(a,b,c,d,m)=>{ const g=new T3.BufferGeometry(); g.setAttribute("position", new T3.Float32BufferAttribute([...a,...b,...c, ...a,...c,...d],3)); g.computeVertexNormals(); const q=new T3.Mesh(g,m); q.material.side=T3.DoubleSide; return q; };
+  // شیشه‌ی جلو و عقب
+  const nW=[0.5,0.86], o=0.016; car.add(quad([0.92+nW[0]*o,1.03+nW[1]*o,-0.74],[0.92+nW[0]*o,1.03+nW[1]*o,0.74],[0.25+nW[0]*o,1.40+nW[1]*o,0.68],[0.25+nW[0]*o,1.40+nW[1]*o,-0.68], glass));
+  const nR=[-0.78,0.63]; car.add(quad([-1.73+nR[0]*o,1.29+nR[1]*o,-0.70],[-1.73+nR[0]*o,1.29+nR[1]*o,0.70],[-1.97+nR[0]*o,1.0+nR[1]*o,0.72],[-1.97+nR[0]*o,1.0+nR[1]*o,-0.72], glass));
+  const winShape=(pts)=>{ const w=new T3.Shape(); pts.forEach(([a,b],i)=>i?w.lineTo(a,b):w.moveTo(a,b)); return new T3.ExtrudeGeometry(w,{depth:0.012, bevelEnabled:false}); };
+  const frontWin=[[0.80,1.03],[0.24,1.37],[-0.06,1.405],[-0.12,1.405],[-0.12,1.03]], rearWin=[[-0.22,1.03],[-0.22,1.405],[-1.30,1.385],[-1.60,1.05]];
+  for (const z of [-1,1]){ const m=new T3.Mesh(winShape(rearWin), glass); m.position.z = z>0 ? HW+0.002 : -HW-0.014; car.add(m); }
+  // داخل (وقتی در بازه دیده می‌شه)
+  for (const z of [-1,1]){ const m=new T3.Mesh(new T3.PlaneGeometry(0.96,0.95), new T3.MeshStandardMaterial({color:0x1a1d22, roughness:.9})); m.position.set(0.37,0.83,z*(HW-0.01)); if (z<0) m.rotation.y=Math.PI; car.add(m);
+    const seat=new T3.Mesh(new T3.BoxGeometry(0.5,0.5,0.45), new T3.MeshStandardMaterial({color:0x2b2f36, roughness:.8})); seat.position.set(0.05,0.62,z*0.45); car.add(seat); }
+  // درها: لولا جلو، باز = چرخش به بیرون
+  const doorShape=new T3.Shape(); [[0,0.42],[0,0.98],[-0.06,1.03],[-0.98,1.03],[-0.98,0.42]].forEach(([a,b],i)=>i?doorShape.lineTo(a,b):doorShape.moveTo(a,b));
+  C3.doors={};
+  for (const [k,z] of [["D",-1],["P",1]]){
+    const g=new T3.Group(); g.position.set(0.86,0,z*(HW+0.004));
+    const panel=new T3.Mesh(new T3.ExtrudeGeometry(doorShape,{depth:0.05, bevelEnabled:true, bevelThickness:0.01, bevelSize:0.01, bevelSegments:2}), paint);
+    panel.position.z = z>0 ? -0.03 : -0.02; g.add(panel);
+    const edge=new T3.LineSegments(new T3.EdgesGeometry(panel.geometry, 30), new T3.LineBasicMaterial({color:0x050607})); edge.position.copy(panel.position); g.add(edge);
+    const win=new T3.Mesh(winShape(frontWin.map(([a,b])=>[a-0.86,b])), glass); win.position.z = z>0 ? 0.03 : -0.045; g.add(win);
+    const handle=new T3.Mesh(new T3.BoxGeometry(0.18,0.035,0.03), chrome); handle.position.set(-0.78,0.90,z*0.045); g.add(handle);
+    // آینه با راهنمای کوچیک
+    const mir=new T3.Mesh(new T3.BoxGeometry(0.14,0.1,0.16), paint); mir.position.set(-0.08,1.06,z*0.12); g.add(mir);
+    car.add(g); C3.doors[k]={g, z};
+  }
+  // چرخ‌ها
+  const tireG=new T3.CylinderGeometry(0.31,0.31,0.22,40), rimG=new T3.CylinderGeometry(0.205,0.205,0.226,32), spokeG=new T3.BoxGeometry(0.04,0.36,0.03);
+  const tireM=new T3.MeshStandardMaterial({color:0x0d0e10, roughness:.85}), rimM=new T3.MeshStandardMaterial({color:0xb9c0c8, metalness:1, roughness:.25});
+  C3.wheels=[];
+  for (const x of [-1.25,1.28]) for (const z of [-1,1]){ const w=new T3.Group(); w.position.set(x,0.31,z*(HW-0.12));
+    const t=new T3.Mesh(tireG,tireM); t.rotation.x=Math.PI/2; w.add(t); const rim=new T3.Mesh(rimG,rimM); rim.rotation.x=Math.PI/2; w.add(rim);
+    for (let i=0;i<5;i++){ const sp=new T3.Mesh(spokeG, rimM); sp.position.z=z*0.115; sp.rotation.z=i*Math.PI*2/5; w.add(sp); }
+    car.add(w); C3.wheels.push(w); }
+  // چراغ‌ها: هر کدوم یه مش با نور خودش
+  const lamp=(color, pos, scale)=>{ const m=new T3.Mesh(new T3.SphereGeometry(1,20,14), new T3.MeshStandardMaterial({color:0x222222, emissive:color, emissiveIntensity:0, roughness:.15, metalness:.3}));
+    m.position.set(...pos); m.scale.set(...scale); car.add(m); return m; };
+  C3.L = {
+    head:[-1,1].map(z=>lamp(0xfff3d6,[1.94,0.70,z*0.60],[0.09,0.075,0.22])),
+    drl:[-1,1].map(z=>lamp(0xd8ecff,[2.0,0.61,z*0.62],[0.03,0.02,0.18])),
+    ind:{L:[lamp(0xffa21a,[1.92,0.70,-0.84],[0.06,0.04,0.07]), lamp(0xffa21a,[-1.99,0.78,-0.72],[0.04,0.05,0.07])],
+         R:[lamp(0xffa21a,[1.92,0.70,0.84],[0.06,0.04,0.07]), lamp(0xffa21a,[-1.99,0.78,0.72],[0.04,0.05,0.07])]},
+    tail:[-1,1].map(z=>lamp(0xff1a1a,[-2.0,0.90,z*0.64],[0.05,0.09,0.17])),
+    stop3:lamp(0xff1a1a,[-1.76,1.36,0],[0.02,0.02,0.22]),
+    rev:[-1,1].map(z=>lamp(0xffffff,[-2.03,0.62,z*0.34],[0.03,0.03,0.07])),
+  };
+  // آینه‌ها هم راهنما دارن
+  for (const [k,z] of [["L",-1],["R",1]]){ const m=lamp(0xffa21a,[0,0,0],[0.06,0.02,0.02]); C3.doors[k==="L"?"D":"P"].g.add(m); m.position.set(-0.05,1.03,z*0.2); C3.L.ind[k].push(m); }
+  // نور واقعی روی زمین
+  C3.spot=[-1,1].map(z=>{ const l=new T3.SpotLight(0xfff1d0, 0, 14, 0.5, 0.6, 1.6); l.position.set(1.95,0.7,z*0.6); l.target.position.set(7,0,z*0.9); sc.add(l); sc.add(l.target); return l; });
+  C3.redGlow=new T3.PointLight(0xff2020, 0, 3, 2); C3.redGlow.position.set(-2.4,0.8,0); sc.add(C3.redGlow);
+  C3.ambOrange=[-1,1].map(z=>{ const l=new T3.PointLight(0xffa21a, 0, 2.2, 2); l.position.set(0.2,0.8,z*1.4); sc.add(l); return l; });
+  car.position.y=0.0;
+}
+const c3Ease=(a,b,k)=>a+(b-a)*k;
+function c3State(){ if (C3.prevOn) return C3.prev || {}; return S.d.body || null; }
+function c3Loop(t){
+  if (S.view!=="car3d" || document.hidden || !C3.ready){ C3.raf=0; return; }
+  const b=c3State()||{}, L=C3.L, blink=(t%760)<420;
+  const set=(m,on,int)=>{ m.material.emissiveIntensity = c3Ease(m.material.emissiveIntensity, on?int:0, 0.35); };
+  const low=!!b.low, high=!!b.high, side=!!b.side||low||high;
+  L.head.forEach(m=>set(m, low||high, high?5:3)); L.drl.forEach(m=>set(m, side, 2.2));
+  const tL=(b.turnL||b.hazard)&&blink, tR=(b.turnR||b.hazard)&&blink;
+  L.ind.L.forEach(m=>m.material.emissiveIntensity = tL?4:0); L.ind.R.forEach(m=>m.material.emissiveIntensity = tR?4:0);
+  C3.ambOrange[0].intensity = tL?1.2:0; C3.ambOrange[1].intensity = tR?1.2:0;
+  L.tail.forEach(m=>set(m, side||b.brake, b.brake?5:1.4)); set(L.stop3, b.brake, 5); C3.redGlow.intensity=c3Ease(C3.redGlow.intensity, b.brake?2.2:side?0.5:0, .3);
+  L.rev.forEach(m=>set(m, b.rev, 4));
+  C3.spot.forEach(l=>{ l.intensity=c3Ease(l.intensity, high?9:low?4.5:0, .25); l.distance = high?16:10; });
+  C3.beams.forEach(m=>{ m.material.opacity=c3Ease(m.material.opacity, high?.5:low?.28:0, .25); m.scale.set(1, high?1.35:1, 1); m.position.x = high?6.6:5.4; });
+  C3.grille.material.emissiveIntensity=c3Ease(C3.grille.material.emissiveIntensity, b.ac?1.2:0, .2);
+  for (const [k,on] of [["D",b.doorD],["P",b.doorP]]){ const d=C3.doors[k]; C3.doorA[k]=c3Ease(C3.doorA[k], on?1:0, .12); d.g.rotation.y = d.z<0 ? -1.05*C3.doorA[k] : 1.05*C3.doorA[k]; }
+  if (!C3.ctl.autoRotate && Date.now()-C3.idleAt > 9000) C3.ctl.autoRotate=true;
+  C3.ctl.update(); C3.r.render(C3.sc, C3.cam);
+  if ((C3.hudAt||0) < t-300){ C3.hudAt=t; c3Hud(); }
+  C3.raf=requestAnimationFrame(c3Loop);
+}
+function c3Hud(){
+  const b=c3State(), chip=(on,txt,cls="")=>`<span class="c3c ${on?"on "+cls:""}">${txt}</span>`;
+  $("c3hud").innerHTML = b ? chip(b.lock, b.lock?"🔒 قفل":"🔓 باز", "lk") + chip(b.hbrake, "ترمز دستی", "hot") + chip(b.ac, "❄ کولر", "ac") + chip(b.rev, "دنده عقب", "") : "";
+  if (C3.prevOn){ $("c3st").textContent="پیش‌نمایش — این‌ها داده‌ی واقعی ماشین نیستن"; $("c3st").className="note warnbox"; }
+  else { $("c3st").className="note"; $("c3st").textContent = S.d.body ? `زنده از ماشین · ${LK.liveAny ? "آخرین داده "+agoS(LK.liveAny) : ""}` : isLive() ? "داده‌ی بدنه نمیاد (فقط پژو ۲۰۶ با شبکه‌ی CAN، دستگاه v34.38 به بالا)" : "به دستگاه وصل نیستی"; }
+  renderBody($("c3body"));
+  if (C3.prevOn && !S.d.body){ const save=S.d.body; S.d.body=C3.prev; renderBody($("c3body")); S.d.body=save; }
+}
+function c3Ui(){
+  $("c3cols").innerHTML = C3.colors.map(([c,n])=>`<button class="c3col" style="--c:${c}" data-c3c="${c}" aria-label="${n}" aria-pressed="${c===C3.color}"></button>`).join("");
+  $("c3prev").innerHTML = BODY_I.map(([k,n])=>`<button class="bpill${C3.prev?.[k]?" on":""}" data-c3p="${k}">${n}</button>`).join("");
+}
+document.addEventListener("click", e=>{
+  const c=e.target.closest("[data-c3c]"); if (c){ C3.color=c.dataset.c3c; store.set("c3color", C3.color); C3.paint?.color.set(C3.color); c3Ui(); }
+  const p=e.target.closest("[data-c3p]"); if (p){ C3.prev ||= {}; C3.prev[p.dataset.c3p] = C3.prev[p.dataset.c3p] ? 0 : 1; C3.prevOn = Object.values(C3.prev).some(Boolean); c3Ui(); c3Hud(); }
+  if (e.target.closest("#bodyDash")) go("car3d");
+});
+
+/* ===== v0.49: توضیح کامل هر کد خطا (همون جدول و منطق خود دستگاه، dtc_db.js) ===== */
+function dtcSystem(c){                                            // مال کجاست (مثل dtcCategory دستگاه)
+  const sys=c[0], gen=c[1], sub=c[2], n=parseInt(c.slice(2))||0, r=n%1000, mfr=gen==="1"||gen==="3";
+  if (sys==="B") return gen==="0" && n<200 ? "سیستم ایربگ و کمربند ایمنی" : "بدنه: قفل، چراغ، شیشه یا ماژول BSI";
+  if (sys==="C") return n<100 ? "سنسور سرعت چرخ یا شیرهای ABS" : n<200 ? "پمپ یا رله‌ی ABS" : n<300 ? "سنسورهای پایداری (ESP)" : "ماژول ترمز ABS یا فرمان";
+  if (sys==="U") return n<100 ? "شبکه‌ی ارتباطی خودرو (CAN/VAN)" : n<300 ? "ارتباط با یکی از ماژول‌ها قطع شده" : "اطلاعات نامعتبر از یکی از ماژول‌ها";
+  if (mfr) return {"0":"کد مخصوص سازنده - سوخت و هوا (سنسورها)","1":"کد مخصوص سازنده - سوخت و هوا (سنسورها)","2":"کد مخصوص سازنده - انژکتور و پمپ بنزین","3":"کد مخصوص سازنده - جرقه، کوئل و میل‌لنگ/میل‌سوپاپ",
+    "4":"کد مخصوص سازنده - کنیستر و آلایندگی","5":"کد مخصوص سازنده - دور آرام، سرعت یا کولر","6":"کد مخصوص سازنده - ECU، رله‌ها یا ایموبلایزر"}[sub] || "کد مخصوص سازنده - گیربکس";
+  const R=[[10,25,"تایمینگ یا عملگر میل‌سوپاپ"],[30,67,"گرم‌کن سنسور اکسیژن"],[100,104,"سنسور جریان هوا (MAF)"],[105,109,"سنسور فشار منیفولد (مپ)"],[110,114,"سنسور دمای هوای ورودی"],
+    [115,119,"سنسور دمای آب موتور"],[120,124,"سنسور دریچه گاز"],[130,167,"سنسور اکسیژن"],[170,175,"تنظیم سوخت (مخلوط رقیق/غلیظ)"],[200,299,"انژکتور، پمپ بنزین یا توربو"],
+    [300,324,"احتراق ناقص (میس‌فایر)"],[325,334,"سنسور ناک (ضربه)"],[335,339,"سنسور میل‌لنگ"],[340,349,"سنسور میل‌سوپاپ"],[365,369,"سنسور میل‌سوپاپ"],[390,394,"سنسور میل‌سوپاپ"],
+    [350,364,"کوئل جرقه"],[400,409,"سیستم EGR"],[420,439,"کاتالیست"],[440,459,"سیستم بخار بنزین (کنیستر)"],[480,485,"فن خنک‌کننده"],[500,503,"سنسور سرعت خودرو"],
+    [505,511,"کنترل دور آرام"],[520,524,"فشار روغن موتور"],[530,534,"سیستم کولر"],[560,563,"ولتاژ باتری/دینام"],[600,699,"ECU، رله‌ها و خروجی‌ها"]];
+  for (const [a,b,t] of R) if (r>=a && r<=b) return t;
+  return {"0":"سیستم سوخت و هوا","1":"سیستم سوخت و هوا","2":"سیستم سوخت و انژکتورها","3":"جرقه و احتراق ناقص","4":"کنترل آلایندگی","5":"سرعت، دور آرام و ورودی‌ها","6":"ECU و خروجی‌ها",
+    "7":"گیربکس","8":"گیربکس","9":"گیربکس","A":"سیستم هیبرید/برقی","B":"سیستم هیبرید/برقی","C":"سیستم هیبرید/برقی"}[sub] || "سیستم موتور";
+}
+function dtcAdvice(c){                                            // علت و کار (مثل dtcHelp / dtcGeneric دستگاه)
+  const h=window.DTC_HELP?.[c]; if (h) return {sev:h[0], cause:h[1], todo:h[2]};
+  let sev=2, cause, todo; const sub=c[2], r=parseInt(c.slice(2))||0, inn=(a,b)=>r>=a && r<=b;
+  if (c[0]!=="P") return {sev, cause:"مربوط به سیستم‌های بدنه، ترمز یا شبکه", todo:"با دیاگ کامل همون سیستم چک بشه"};
+  ({"0":()=>{cause="سنسورهای هوا و سوخت یا سیم‌کشی‌شون"; todo="سوکت‌های سنسورها و شلنگ‌های هوا رو چک کن";}, "1":()=>{cause="سنسورهای هوا و سوخت یا سیم‌کشی‌شون"; todo="سوکت‌های سنسورها و شلنگ‌های هوا رو چک کن";},
+    "2":()=>{cause="انژکتورها یا سیستم سوخت"; todo="انژکتورها و فشار بنزین رو چک کن"; sev=3;}, "3":()=>{cause="سیستم جرقه (شمع، کوئل، وایر)"; todo="آروم برو؛ شمع و کوئل رو چک کن"; sev=3;},
+    "4":()=>{cause="سیستم کنترل آلایندگی"; todo="فوری نیست؛ سرویس بعدی چک بشه"; sev=1;}, "5":()=>{cause="سنسور سرعت، دور آرام یا برق"; todo="سوکت‌ها، دریچه‌ی گاز و باتری رو چک کن";},
+    "6":()=>{cause="کامپیوتر موتور یا خروجی‌هاش"; todo="برق و بدنه‌ی کامپیوتر موتور رو چک کن";}}[sub] || (()=>{cause="سیستم موتور یا گیربکس"; todo="با دیاگ کامل چک بشه";}))();
+  if (c[1]==="0"){
+    if (inn(16,19)){ cause="تسمه تایم جابجا شده یا کشیده، یا سنسور میل‌لنگ/میل‌سوپاپ"; todo="زود تسمه تایم رو چک کن"; sev=3; }
+    else if (inn(10,25)){ cause="سلونوئید میل‌سوپاپ متغیر، روغن کم یا کثیف"; todo="سطح و کیفیت روغن رو چک کن، بعد سلونوئید"; }
+    else if (inn(30,67) || r===135 || r===141){ cause="گرم‌کن سنسور اکسیژن یا فیوز/سیمش"; todo="فیوز و سوکت سنسور اکسیژن رو چک کن"; sev=1; }
+    else if (inn(340,349) || inn(365,369) || inn(390,394)){ cause="سنسور میل‌سوپاپ، سوکت یا سیمش؛ گاهی تسمه تایم"; todo="سوکت سنسور میل‌سوپاپ رو چک کن"; }
+    else if (inn(335,339)){ cause="سنسور میل‌لنگ یا سیمش (ممکنه موتور خاموش بشه)"; todo="زود سوکت و سنسور میل‌لنگ رو چک کن"; sev=3; }
+    else if (inn(325,334)){ cause="سنسور ناک یا سیمش، یا بنزین بی‌کیفیت"; todo="سوکت سنسور ناک رو چک کن، بنزین خوب بزن"; }
+    else if (inn(300,316)){ cause="شمع، وایر، کوئل یا انژکتور"; todo="آروم برو؛ شمع و کوئل رو چک کن (کاتالیست آسیب می‌بینه)"; sev=3; }
+    else if (inn(400,409)){ cause="گرفتگی یا خرابی شیر EGR"; todo="شیر EGR رو تمیز یا چک کن"; sev=1; }
+    else if (inn(420,439)){ cause="کاتالیست ضعیف یا سنسور اکسیژن عقب"; todo="فوری نیست؛ اول سنسور اکسیژن عقب و نشتی اگزوز"; sev=1; }
+    else if (inn(440,457)){ cause="درب باک، شیر کنیستر یا شلنگ‌هاش"; todo="درب باک رو محکم ببند؛ بعد شیر کنیستر"; sev=1; }
+    else if (inn(480,485) || inn(691,694)){ cause="فن، رله یا فیوز فن"; todo="مراقب دمای موتور باش؛ رله و فیوز فن رو چک کن"; sev=3; }
+    else if (inn(520,524)){ cause="روغن کم یا فشنگی روغن"; todo="فوراً سطح روغن رو چک کن"; sev=3; }
+    else if (inn(560,563)){ cause="باتری، دینام یا اتصالات"; todo="سر باتری و تسمه دینام رو چک کن"; }
+    else if (r===217){ cause="آب کم، فن یا ترموستات"; todo="فوراً بایست و آب رو چک کن"; sev=3; }
+    else if (inn(170,175)){ cause="نشتی هوا، فشار بنزین یا سنسور اکسیژن"; todo="شلنگ‌های وکیوم و فیلتر بنزین رو چک کن"; }
+  }
+  if (c[1]==="1" || c[1]==="3"){ cause="کد مخصوص سازنده‌ی کامپیوتر موتور"; todo="با دیاگ همین ماشین بررسی بشه"; sev=2; }
+  return {sev, cause, todo};
+}
+const DTC_SEV = ["", "کم‌اهمیت — فوری نیست", "متوسط — به‌زودی چک بشه", "جدی — هر چه زودتر"];
+function dtcTitle(c){ const d=window.DTC_DB?.[c]; return d ? d[0] : dtcFa(c); }
+async function renderDtcFull(){
+  const el=$("dtcList"); if (!el) return;
+  if (!S.dtc.length){ el.innerHTML='<p class="note">کد خطایی ثبت نشده. برای گرفتن تازه‌ترین وضعیت «خواندن» رو بزن.</p>'; return; }
+  // اولین و آخرین بار ثبت + شرایط اون لحظه، از تاریخچه‌ی دستگاه
+  let hist=[]; try{ hist=(await lgData()).ev.filter(e=>e.k==="dtc"); }catch(e){}
+  el.innerHTML = S.dtc.map(raw=>{
+    const pend=/در انتظار/.test(raw), c=String(raw).split(" ")[0].toUpperCase(), a=dtcAdvice(c), db=window.DTC_DB?.[c], hs=hist.filter(e=>String(e.code).toUpperCase()===c);
+    const last=hs[0], first=hs[hs.length-1], ff=last?.ff;
+    const ffTxt = ff ? [ff.rpm>=0 && fa(Math.round(ff.rpm))+" دور", ff.kmh!=null && fa(Math.round(ff.kmh))+" کیلومتر بر ساعت", ff.cool!=null && "آب "+fa(Math.round(ff.cool))+"°", ff.load!=null && "بار "+fa(Math.round(ff.load))+"٪", ff.batt!=null && "باتری "+fa((+ff.batt).toFixed(1))+" ولت"].filter(Boolean).join("، ") : "";
+    return `<div class="dtcx sev${a.sev}">
+      <div class="dtch"><span class="code num">${esc(c)}</span><b>${esc(dtcTitle(c))}</b></div>
+      <div class="dtcr"><span>مال کجاست</span><div>${esc(dtcSystem(c))}</div></div>
+      <div class="dtcr"><span>اهمیت</span><div class="sv">${DTC_SEV[a.sev]||""}${pend ? " · هنوز قطعی نشده (در انتظار)" : ""}</div></div>
+      <div class="dtcr"><span>علت‌های رایج</span><div>${esc(a.cause||"")}</div></div>
+      <div class="dtcr"><span>چه کار کنیم</span><div>${esc(a.todo||"")}</div></div>
+      ${hs.length ? `<div class="dtcr"><span>ثبت روی دستگاه</span><div>${fa(hs.length)} بار · ${first?.t ? "اولین بار "+dDay(first.t) : ""}${last?.t && hs.length>1 ? " · آخرین بار "+dDay(last.t)+" "+dTime(last.t) : ""}</div></div>` : ""}
+      ${ffTxt ? `<div class="dtcr"><span>لحظه‌ی خطا</span><div>${ffTxt}</div></div>` : ""}
+      ${tech() && db ? `<div class="dtcr"><span>اسم انگلیسی</span><div dir="ltr" style="text-align:left">${esc(db[1])}</div></div>` : ""}
+    </div>`; }).join("");
+}
+
 /* ===== شنود CAN: هر ۱ ثانیه «can list»، بایت‌هایی که عوض شدن رنگی ===== */
 const CN = { prev:{}, poll:null, log:[], t0:0 };
 // v0.45: ضبط با زمان دقیق (ساعت:دقیقه:ثانیه.میلی‌ثانیه گوشی) — هر بار که داده‌ی یه شناسه عوض شد یه خط

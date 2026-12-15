@@ -1,6 +1,6 @@
 // iBox app shell: network first (always the newest version when online), cache when offline.
-const CACHE = "ibox-v48";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CACHE = "ibox-v49";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./dtc_db.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
