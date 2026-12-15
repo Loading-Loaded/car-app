@@ -661,6 +661,8 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <div class="fxrow"><span class="note">خودکار موقع وصل شدن</span><div class="seg" id="fxAuto"><button data-a="off">خاموش</button><button data-a="600">۱۰ دقیقه</button><button data-a="3600">۱ ساعت</button><button data-a="new">همه‌ی تازه‌ها</button></div></div>
       <div class="fxrow"><button class="btn" id="hsFull">دانلود دوباره‌ی کامل تاریخچه</button><span class="note">از رکورد اول تا آخر؛ رکوردهای تکراری یکی می‌شن (با شماره و زمان)</span></div>
       <p class="note" id="hsCount"></p>
+      <details class="adv" id="hsLogBox"><summary>گزارش ریز دریافت (برای فرستادن به چت فریمور)</summary><pre id="hsLogTxt" style="white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;max-height:260px;overflow:auto"></pre>
+        <button class="btn" id="hsLogCopy">کپی</button></details>
       <p class="note">هر چی کمتر بگیری سریع‌تره و دستگاه کمتر درگیر می‌شه. اسب و گشتاور فقط تا ۲ ساعت آخر روی دستگاه هست.</p>
     </details>
     <div class="lgbar" data-lgs="logs logs-map logs-ev">
@@ -1250,7 +1252,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.52</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.53</span></div></div>
     </div>
   </section>
 </main>
@@ -2683,6 +2685,8 @@ function onLinkUp(){
   const job = fxJob(w, "te");
   setTimeout(()=>{ if (isLive() && Date.now()-(LK.liveAny||0) < 5000 && !(LK.calmUntil>Date.now())) histStart(job); }, 12000);   // v0.42: نه وسط شلوغی وصل شدن
 }
+$("hsLogBox").addEventListener("toggle", ()=>{ $("hsLogTxt").textContent=HS.log.slice(-120).join("\n") || "هنوز درخواستی نبوده"; });
+$("hsLogCopy").onclick=()=>{ navigator.clipboard?.writeText(`EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""}\n`+HS.log.join("\n")).then(()=>toast("کپی شد","ok")); };
 $("hsKeep").onclick=()=>{ $("hsAsk").hidden=true; };
 $("hsWipe").onclick=async()=>{ if (!confirm("همه‌ی تاریخچه‌ی روی این گوشی پاک بشه و از دستگاه از اول گرفته بشه؟")) return;
   HS.last=0; HS.lastT=0; HS.cur=0; HS.pend=[]; HS.have={t:[], e:[]}; store.set("histHave", HS.have); await HDB.clear(); store.set("histLast",0); store.set("histLastT",0); HS.model=null;
@@ -2698,18 +2702,36 @@ function histSyncStart(){ histStart(fxJob("new","te")); }          // سازگا
 const HS_LADDER = [3600, 86400, Infinity];        // v0.42: کمتر پنجره = دستگاه فایل تاریخچه رو کمتر از اول می‌خونه (قبلاً ۱۴ پنجره بود و دستگاه هنگ می‌کرد)
 function hsWait(key, ms){ return new Promise(ok=>{ HS.w ||= {}; const t=setTimeout(()=>{ if (HS.w[key]===f) delete HS.w[key]; ok(null); }, ms); const f=v=>{ clearTimeout(t); delete HS.w[key]; ok(v); }; HS.w[key]=f; }); }
 const hsWake = (key, v) => { const f=HS.w?.[key]; if (f) f(v); };
-async function histT(t){ if (!fwAtLeast("34.1")) return null; const p=hsWait("t", 20000); send("histt "+Math.floor(t), true); return await p; }
+// v0.53: گزارش ریز دریافت (هر درخواست و جواب و زمانش)
+HS.log=[]; const hsLog = s => { const d=new Date(), p=n=>String(n).padStart(2,"0"); HS.log.push(`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${s}`); if (HS.log.length>300) HS.log.shift(); if ($("hsLogBox")?.open) $("hsLogTxt").textContent=HS.log.slice(-120).join("\n"); };
+async function histT(t){ if (!fwAtLeast("34.1")) return null; const t0=Date.now(), p=hsWait("t", 20000); send("histt "+Math.floor(t), true); const r=await p;
+  hsLog(`histt ${Math.floor(t)} (${dTime(t)}) → ${r==null ? "جواب نیومد" : "#"+r} · ${((Date.now()-t0)/1000).toFixed(1)}s`); return r; }
+// یه رکورد بعد از شماره‌ی n (زمانش رو برمی‌گردونه)
+async function hsProbe(n){ for (let k=0;k<20;k++){ HS.bGot=0; HS.probeRec=null; const p=hsWait("page", 15000); send(`hist ${n} 1`, true); const r=await p;
+    if (!r) return null; if (r.n===0 && r.more){ await sleep(400); continue; } return HS.probeRec || (r.n===0 ? {s:null, t:null} : null); } return null; }
+// v0.53: جای زمان T روی دستگاه. اول «histt»؛ اگه جواب نیومد یا مشکوک بود (۰ برای یه بازه‌ی نزدیک)، خود اپ با چند درخواست کوچیک (جست‌وجوی دودویی روی شماره) پیداش می‌کنه
+async function histTsafe(T){
+  const r=await histT(T), dl=HS.devLast|0;
+  if (r!=null && !(r===0 && dl>50 && nowS()-T < 40*86400)) return r;
+  if (!dl || !HS.busy) return r ?? 0;
+  hsLog(`histt مشکوک بود؛ جست‌وجوی خود اپ برای ${dTime(T)}…`);
+  let lo=0, hi=dl;
+  for (let i=0; i<18 && hi-lo>2 && HS.busy; i++){ const mid=Math.floor((lo+hi)/2), rec=await hsProbe(mid);
+    if (!rec || rec.s==null){ hi=mid; continue; } if (rec.t && rec.t>=T) hi=mid; else lo=Math.max(lo, rec.s); }
+  hsLog(`جای ${dTime(T)} ≈ رکورد #${lo}`); return lo;
+}
 function histStart(job){ histRun(job); }
 async function histRun(job){
   if (!isLive() || HS.busy) return;
   const again = HS.resume && HS.job===job; HS.job = job; if (!again) HS.got=0;
-  HS.resume=false; HS.busy=true; HS.part=false; HS.stop=false; lgSyncTxt();
+  HS.resume=false; HS.busy=true; HS.part=false; HS.stop=false; HS.doneMsg=""; HS.fail=""; HS.searching=0; hsLog(`شروع: ${FX_WIN[job.win]||job.win||""}${job.full?" (کامل از اول)":""}`); lgSyncTxt();
   const k=job.kinds||"tep";
   const hk=hsKinds(job); if (!hk){ await hsHeavy(job); histDone(); return; }
   const pi=hsWait("info", 10000); send("histinfo", true); if (await pi==null || !HS.busy){ return histPause(); }
   let hi = HS.devLast|0, lo = 0;
-  if (job.t1){ const s=await histT(job.t1); if (s!=null) hi=Math.min(hi, s); }
-  if (job.t0){ const s=await histT(job.t0); if (s!=null) lo=s; }
+  hsLog(`histinfo → آخرین رکورد دستگاه #${hi}`); HS.fail="";
+  if (job.t1){ const s=await histTsafe(job.t1); if (s!=null) hi=Math.min(hi, s); }
+  if (job.t0){ const s=await histTsafe(job.t0); if (s!=null) lo=s; }
   if (!HS.busy) return histPause();
   HS.lo=lo; HS.hi=hi; HS.need=hi-lo; HS.reachT=0;
   const newest = !job.full && (FX.order||"new")==="new" && fwAtLeast("34.1");
@@ -2717,7 +2739,7 @@ async function histRun(job){
   else { let top=hi;
     for (const L of HS_LADDER){
       if (!HS.busy || top<=lo || !hsGaps(hk, lo, top).length) break;
-      const tt=nowS()-L, bottom = L===Infinity || (job.t0 && tt<=job.t0) ? lo : Math.max(lo, (await histT(tt)) ?? lo);
+      const tt=nowS()-L, bottom = L===Infinity || (job.t0 && tt<=job.t0+900) ? lo : Math.max(lo, (await histTsafe(tt)) ?? lo);   // v0.53: نزدیک شروع بازه = همون شروع (دوباره نگرد)
       if (!HS.busy) break;
       if (bottom<top){ if (!await hsFetch(bottom, top, top===hi && !job.t1)) break; }
       top=Math.min(top, bottom); HS.reachT = L===Infinity ? (job.t0||0) : Math.max(tt, job.t0||0); await histFlush(); hsShowPart();
@@ -2738,10 +2760,15 @@ async function hsFetch(a, b, toEnd){                             // بازه‌�
     let cur=x, busyTry=0, stuck=0;
     while (cur<y){
       if (!HS.busy || !isLive()) return false;
-      HS.cur=cur; HS.bGot=0; const pr=hsWait("page", 30000); send(`hist ${cur} ${Math.max(1, Math.min(6, y-cur))}${filt}`, true);   // بیشتر از چیزی که لازمه نخواه
-      const r=await pr; if (!r){ HS.busy && histPause(); return false; }       // ۳۰ ثانیه جوابی نیومد = ناقص (v0.42: دستگاه گاهی چند ثانیه فایل می‌خونه)
-      if (r.more && r.n===0 && !(r.last>cur)){                           // v34.27+: «ok hist 0 <from> 1» = هنوز فرصت نکرد؛ همون درخواست دوباره
-        if (++busyTry > 40){ HS.busy && histPause(); return false; } await sleep(400); continue; }
+      HS.cur=cur; HS.bGot=0; const pt0=Date.now(), pr=hsWait("page", 30000); send(`hist ${cur} ${Math.max(1, Math.min(6, y-cur))}${filt}`, true);   // بیشتر از چیزی که لازمه نخواه
+      const r=await pr; if (!r){ hsLog(`hist ${cur} → ۳۰ ثانیه جواب نیومد`); HS.fail="دستگاه به درخواست رکورد "+(cur+1)+" جواب نداد"; HS.busy && histPause(); return false; }
+      if (r.more && r.n===0 && !(r.last>cur)){                           // «ok hist 0 <from> 1» = دستگاه هنوز داره حافظه رو می‌گرده؛ همون درخواست دوباره
+        if (!busyTry) HS.busyFrom=Date.now(); busyTry++; HS.searching=Math.round((Date.now()-HS.busyFrom)/1000); if (busyTry%10===1) lgSyncTxt();
+        if (Date.now()-HS.busyFrom > 180000){ hsLog(`hist ${cur} → ۳ دقیقه فقط «هنوز نه» (${busyTry} بار)`); HS.fail="دستگاه ۳ دقیقه دنبال رکورد "+(cur+1)+" گشت و پیداش نکرد"; HS.searching=0; HS.busy && histPause(); return false; }
+        await sleep(400); continue; }
+      if (busyTry) hsLog(`hist ${cur} → بعد از ${busyTry} بار «هنوز نه» جواب داد`);
+      HS.searching=0;
+      hsLog(`hist ${cur} → ${r.n} رکورد، تا #${r.last}، ${r.more?"ادامه داره":"تموم"} · ${((Date.now()-pt0)/1000).toFixed(1)}s`);
       busyTry=0;
       const dl=HS.devLast|0;
       if (!r.more && dl && r.last < Math.min(y, dl)){                   // v0.52: «تموم شد» ولی دستگاه خودش تا #dl داره: باور نکن
@@ -2749,7 +2776,7 @@ async function hsFetch(a, b, toEnd){                             // بازه‌�
         if (++stuck<=2){                                                  // جای خوندن دستگاه گیر کرده: با دو درخواست دیگه جاش رو عوض کن، بعد دوباره
           for (const f of [cur+2, cur+1]){ const p=hsWait("page", 15000); send(`hist ${f} 1${filt}`, true); await p; await sleep(150); }
           continue; }
-        addLog("warn", `دستگاه از رکورد ${cur+1} جلوتر نرفت؛ از روش رد شدم (احتمالاً یه خط خراب توی حافظه‌ی دستگاه)`);
+        addLog("warn", `دستگاه از رکورد ${cur+1} جلوتر نرفت؛ از روش رد شدم (احتمالاً یه خط خراب توی حافظه‌ی دستگاه)`); hsLog(`از رکورد ${cur+1} رد شد (دستگاه جلوتر نرفت)`); HS.skipped=(HS.skipped||0)+1;
         cur+=1; stuck=0; continue;
       }
       const end = r.more ? r.last : Math.max(r.last, Math.min(y, dl || r.last));
@@ -2778,6 +2805,7 @@ async function histFlush(){
 }
 function histGot(r){
   if (!r || typeof r.s!=="number") return;
+  HS.probeRec = {s:r.s, t:r.t||0};
   { const key=r.k+"|"+r.t+"|"+(r.trip??"")+"|"+(r.p??""); HS.seenTK ||= new Map(); const o=HS.seenTK.get(key); if (r.t && o!=null && o!==r.s) return; if (r.t) HS.seenTK.set(key, r.s); }
   HS.pend.push(r); HS.got++; HS.bGot++; HS.recAt=Date.now(); if (r.t) HS.recT=r.t;
   if (r.s>HS.gotMax) HS.gotMax=r.s;
@@ -2799,6 +2827,8 @@ function histReply(r){                                          // ok hist <تع
   wait();
 }
 async function histDone(){
+  { const p=hsProg(); HS.doneMsg = HS.busy ? `تموم شد${p ? ` — ${fa(p.pct)}٪ از ${fa(p.tot)} رکوردِ این بازه` : ""} · ${fa(HS.got||0)} رکورد تازه اومد${HS.skipped ? ` · ${fa(HS.skipped)} رکورد خونده نشد` : ""}` : ""; HS.skipped=0;
+    if (HS.busy) hsLog(HS.doneMsg); }
   clearTimeout(HS.timer); const was=HS.busy; HS.busy=false; HS.resume=false; for (const k in (HS.w||{})) hsWake(k, null); await histFlush();
   if (was){ HS.at=Date.now(); store.set("histAt", HS.at); }
   const got=HS.got; HS.stop=false; lgSyncTxt();
@@ -2817,8 +2847,9 @@ function lgSyncTxt(){
   const j=HS.job, what = j ? (FX_WIN[j.win]||"") : "", p=hsProg();
   const pt = p ? `${fa(p.pct)}٪ — ${fa(p.done)} از ${fa(p.tot)} رکورد` + (HS.reachT ? ` — تا ساعت ${dTime(HS.reachT)}` : "") : "";
   const last = HS.recAt ? ` · آخرین دریافت: ${agoS(HS.recAt)}` : "";
-  const txt = HS.busy ? `در حال گرفتن${what?" ("+what+")":""}… ${pt || (HS.got?fa(HS.got)+" رکورد":"")}` :
-    HS.resume ? `ناقص — ${pt ? pt+"؛ " : ""}از رکورد ${fa(HS.cur||0)} ادامه می‌ده (بعد از وصل شدن خودش)${last}` :
+  const txt = HS.busy ? `در حال گرفتن${what?" ("+what+")":""}… ${pt || (HS.got?fa(HS.got)+" رکورد":"")}${HS.searching ? ` · دستگاه داره حافظه رو می‌گرده (${fa(HS.searching)} ثانیه)` : ""}` :
+    HS.resume ? `نتونستیم کامل بگیریم${HS.fail ? ": "+HS.fail : ""} — ${pt ? pt+"؛ " : ""}بعد از وصل شدن از رکورد ${fa((HS.cur||0)+1)} دوباره امتحان می‌کنه${last}` :
+    HS.doneMsg ? HS.doneMsg :
     HS.at ? `آخرین همگام‌سازی: ${agoS(HS.at)} · آخرین رکورد تازه: ${HS.recAt ? agoS(HS.recAt) : "هنوز نیومده"} · خودکار: ${FX.auto==="off" ? "خاموش" : FX_WIN[FX.auto]||""}` : "هر بار به دستگاه وصل بشی، سفرها و رویدادهای ۱ ساعت اخیر خودشون میان.";
   el.innerHTML = esc(txt) + ((HS.busy || HS.resume) && p ? `<div class="hsbar"><i style="width:${p.pct}%"></i></div>` : "");
   $("lgSyncBtn").textContent = HS.busy ? "بس کن" : "بگیر";
