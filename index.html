@@ -461,7 +461,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   height:24px;line-height:24px;padding:0 11px;border-radius:99px;font-size:11.5px;background:color-mix(in srgb,var(--panel2) 82%,transparent);
   border:1px solid var(--line);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s ease;white-space:nowrap}
 .toast,html.ios .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);transform:translate(-50%,180%);max-width:min(86vw,420px);white-space:normal;font-size:12.5px;padding:6px 14px;border-radius:14px}
-.toast.show{transform:translate(-50%,0)} .lkpill,html.ios .lkpill{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}   /* v0.51: پایین صفحه، بالای منو */   /* v0.47: زیر نوار ساعت و آنتن آیفون */
+.toast{opacity:0;transition:transform .25s ease,opacity .25s ease} .toast.show{transform:translate(-50%,0);opacity:.96;pointer-events:auto;cursor:pointer}
+.lkpill,html.ios .lkpill{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}   /* v0.51: پایین صفحه، بالای منو */   /* v0.47: زیر نوار ساعت و آنتن آیفون */
 .lkpill.show{opacity:1} .lkpill b{font-weight:700;margin-inline-end:4px} .lkpill.on b{color:var(--ok)} .lkpill.off b{color:var(--dim)}
 
 .pill.flash{animation:pflash .9s ease 2}
@@ -1249,7 +1250,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.51</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.52</span></div></div>
     </div>
   </section>
 </main>
@@ -1310,6 +1311,7 @@ const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfor
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 // پیغام کوچیک بالای صفحه که خودش می‌ره
+document.addEventListener("click", e=>{ if (e.target.closest("#toast")){ $("toast").classList.remove("show"); clearTimeout(toast.h); } });   // v0.52: زدن روی پیام = بسته شدن
 function toast(msg, kind="", ms=2200){ ms=Math.min(ms, 3500);
   const t=$("toast"); t.textContent=msg; t.title=msg; t.className="toast show "+kind;
   clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"), ms);
@@ -2650,6 +2652,7 @@ const HS = { last: store.get("histLast")||0, lastT: store.get("histLastT")||0, b
   cur:0, job:null, bGot:0, gotMax:0, recAt: store.get("histRecAt")||0, have: store.get("histHave") || null };
 // v0.39: چه بازه‌هایی از شماره‌ی رکوردها رو داریم، جدا برای سفر (t) و رویداد (e): [[از (بدون خودش), تا]]
 if (!HS.have){ HS.have = { t: HS.last ? [[0, HS.last]] : [], e: HS.last ? [[0, HS.last]] : [] }; }
+if (!store.get("hv52")){ store.set("hv52", 1); HS.have={t:[], e:[]}; store.set("histHave", HS.have); }   // v0.52: علامت‌های اشتباه «گرفته شد» پاک؛ دفعه‌ی بعد دوباره پرسیده می‌شه
 const iv = {
   add(L, a, b){ if (!(b>a)) return L; L.push([a,b]); L.sort((x,y)=>x[0]-y[0]); const o=[];
     for (const r of L){ const p=o[o.length-1]; if (p && r[0]<=p[1]) p[1]=Math.max(p[1], r[1]); else o.push([r[0], r[1]]); } L.length=0; L.push(...o); return L; },
@@ -2732,7 +2735,7 @@ async function hsFetch(a, b, toEnd){                             // بازه‌�
   if (toEnd) b = 2e9;                                             // v0.43: پایان = جواب «بیشتر ۰»، نه شماره‌ی histinfo
   const hk=hsKinds(HS.job), filt = fwAtLeast("34.1") && hk!=="te" ? " "+hk : "";
   for (const [x,y] of hsGaps(hk, a, b)){
-    let cur=x, busyTry=0;
+    let cur=x, busyTry=0, stuck=0;
     while (cur<y){
       if (!HS.busy || !isLive()) return false;
       HS.cur=cur; HS.bGot=0; const pr=hsWait("page", 30000); send(`hist ${cur} ${Math.max(1, Math.min(6, y-cur))}${filt}`, true);   // بیشتر از چیزی که لازمه نخواه
@@ -2740,7 +2743,16 @@ async function hsFetch(a, b, toEnd){                             // بازه‌�
       if (r.more && r.n===0 && !(r.last>cur)){                           // v34.27+: «ok hist 0 <from> 1» = هنوز فرصت نکرد؛ همون درخواست دوباره
         if (++busyTry > 40){ HS.busy && histPause(); return false; } await sleep(400); continue; }
       busyTry=0;
-      const end = r.more ? r.last : Math.max(r.last, Math.min(y, (HS.devLast|0) || r.last));
+      const dl=HS.devLast|0;
+      if (!r.more && dl && r.last < Math.min(y, dl)){                   // v0.52: «تموم شد» ولی دستگاه خودش تا #dl داره: باور نکن
+        if (r.last>cur){ for (const k of hk) iv.add(HS.have[k] ||= [], cur, r.last); store.set("histHave", HS.have); cur=r.last; HS.cur=cur; stuck=0; lgSyncTxt(); await sleep(150); continue; }
+        if (++stuck<=2){                                                  // جای خوندن دستگاه گیر کرده: با دو درخواست دیگه جاش رو عوض کن، بعد دوباره
+          for (const f of [cur+2, cur+1]){ const p=hsWait("page", 15000); send(`hist ${f} 1${filt}`, true); await p; await sleep(150); }
+          continue; }
+        addLog("warn", `دستگاه از رکورد ${cur+1} جلوتر نرفت؛ از روش رد شدم (احتمالاً یه خط خراب توی حافظه‌ی دستگاه)`);
+        cur+=1; stuck=0; continue;
+      }
+      const end = r.more ? r.last : Math.max(r.last, Math.min(y, dl || r.last));
       if (!(end>cur)) return true;
       for (const k of hk) iv.add(HS.have[k] ||= [], cur, end);
       store.set("histHave", HS.have); cur=end; HS.cur=cur; lgSyncTxt();
