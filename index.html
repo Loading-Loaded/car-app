@@ -1252,7 +1252,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.53</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.54</span></div></div>
     </div>
   </section>
 </main>
@@ -2816,7 +2816,12 @@ async function histInfo(i){
   // v0.44: هیچ‌وقت خودکار پاک نکن (دستگاه‌های قبل از v34.29 پشت میز last:0 می‌دادن و تاریخچه‌ی گوشی پاک می‌شد). فقط بپرس.
   if (typeof i.last==="number" && i.last>0 && i.last < HS.last && !HS.askedWipe){ HS.askedWipe=true;
     $("hsAsk").hidden=false; $("hsAskT").textContent=`دستگاه می‌گه آخرین رکوردش ${fa(i.last)}ه، ولی روی گوشی تا ${fa(HS.last)} هست. شاید حافظه‌ی دستگاه پاک شده. تاریخچه‌ی گوشی سر جاشه.`; }
-  HS.devLast = i.last; hsWake("info", i);
+  HS.devLast = i.last; HS.info=i;
+  { const kb=v=>fa(Math.round((+v||0)/1024));                       // v0.54: هر چی دستگاه درباره‌ی حافظه‌ش گفت
+    hsLog(`حافظه‌ی دستگاه: تاریخچه ${kb(i.bytes)}KB${i.sz?` (قدیمی ${kb(i.sz[0])}، تازه ${kb(i.sz[1])})`:""} · شماره‌ها ${i.f0?`${i.f0[0]}-${i.f0[1]}`:""} ${i.f1?`${i.f1[0]}-${i.f1[1]}`:""} · شمارنده ${i.seq??"?"} · جای خالی ${kb(i.free)}KB${i.skip?` · ${i.skip} بار نوشتن نشد (${i.why||""})`:""}`);
+    HS.infoWhy = !(i.last>0) ? ((+i.bytes||0)>200 ? `فایل تاریخچه روی دستگاه هست (${kb(i.bytes)} کیلوبایت) ولی هیچ رکوردی ازش خونده نمی‌شه — فایل خراب شده؛ گزارش رو برای چت فریمور بفرست`
+      : (i.seq>0 ? `دستگاه ${fa(i.seq)} تا رکورد شماره زده ولی فایل تاریخچه‌ش خالیه — حافظه‌ی دستگاه پاک شده (احتمالاً «ترمیم حافظه»ی نسخه‌ی ۳۴.۵۲)` : "حافظه‌ی تاریخچه‌ی دستگاه خالیه؛ دستگاه هنوز چیزی ذخیره نکرده") + (i.skip ? ` · دستگاه ${fa(i.skip)} بار نتونست بنویسه (${i.why||"?"})` : "")) : ""; }
+  hsWake("info", i);
 }
 function histReply(r){                                          // ok hist <تعداد> <آخرین شماره‌ای که دستگاه دید> <بیشتر؟>
   if (!HS.w?.page) return;
@@ -2827,7 +2832,7 @@ function histReply(r){                                          // ok hist <تع
   wait();
 }
 async function histDone(){
-  { const p=hsProg(); HS.doneMsg = HS.busy ? `تموم شد${p ? ` — ${fa(p.pct)}٪ از ${fa(p.tot)} رکوردِ این بازه` : ""} · ${fa(HS.got||0)} رکورد تازه اومد${HS.skipped ? ` · ${fa(HS.skipped)} رکورد خونده نشد` : ""}` : ""; HS.skipped=0;
+  { const p=hsProg(); HS.doneMsg = HS.busy && HS.infoWhy ? HS.infoWhy : HS.busy ? `تموم شد${p ? ` — ${fa(p.pct)}٪ از ${fa(p.tot)} رکوردِ این بازه` : ""} · ${fa(HS.got||0)} رکورد تازه اومد${HS.skipped ? ` · ${fa(HS.skipped)} رکورد خونده نشد` : ""}` : ""; HS.skipped=0;
     if (HS.busy) hsLog(HS.doneMsg); }
   clearTimeout(HS.timer); const was=HS.busy; HS.busy=false; HS.resume=false; for (const k in (HS.w||{})) hsWake(k, null); await histFlush();
   if (was){ HS.at=Date.now(); store.set("histAt", HS.at); }
