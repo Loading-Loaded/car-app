@@ -654,6 +654,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   <!-- ===== لاگ‌ها: سفرها روی نقشه، رویدادها، قدرت (از تاریخچه‌ی دستگاه) ===== -->
   <section id="v-logs">
     <div class="card lgbar filebar" id="fileBar" hidden><div style="flex:1;min-width:0"><b>در حال دیدن فایل</b><div class="note" id="fileName"></div></div><button class="btn" id="fileClose">بستن</button></div>
+    <div class="card lgbar" id="pfBar" hidden><span class="note">داده‌ی کدوم ماشین؟</span><select class="btn" id="pfSel" style="flex:1;min-width:0" aria-label="ماشین"></select></div>
     <div class="card lgbar" id="syncBar"><div class="note" id="lgSync" style="flex:1;min-width:0">—</div><button class="btn" id="lgSyncBtn">بگیر</button></div>
     <div class="card warnbox" id="hsAsk" hidden><span id="hsAskT"></span>
       <div class="row" style="margin-top:8px"><button class="btn" id="hsKeep">نگه دار (پیشنهادی)</button><button class="btn danger" id="hsWipe">پاک کن و از اول بگیر</button></div></div>
@@ -1105,6 +1106,13 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
   <!-- ===== مشخصات ماشین (v0.39) ===== -->
   <section id="v-carspec">
     <div class="card">
+      <div id="pfCard" hidden style="margin-bottom:14px">
+        <h3>پروفایل روی دستگاه</h3>
+        <p class="note">دستگاه هر لاگ، سفر، آمار و اسب‌بخار رو برای ماشینِ فعال ذخیره می‌کنه. ماشین رو عوض کنی، داده‌های تازه مال اون می‌شه و توی لاگ‌ها جدا نشون داده می‌شه.</p>
+        <div id="pfList"></div>
+        <div class="row" style="margin-top:8px"><input id="pfNew" class="btn" style="flex:1;min-width:0" placeholder="اسم ماشین تازه، مثلاً سمند" autocomplete="off" aria-label="اسم پروفایل تازه"><button class="btn primary" id="pfAdd">ساختن</button></div>
+        <div class="row" style="margin-top:8px;align-items:center"><span class="note" style="flex:1">داده‌هایی که قبل از پروفایل ذخیره شده مال کدوم ماشینه؟</span><select class="btn" id="pfLeg" aria-label="داده‌های قدیمی"></select></div>
+      </div>
       <h3>ماشین‌ها</h3>
       <p class="note">تا ۶ ماشین. هر کدوم یه اسم (مثلاً «ماشین سامان») و مشخصات خودش؛ با «انتخاب»، مشخصاتش روی دستگاه نشسته و اسمش بالای داشبورد میاد.</p>
       <div id="cpList"></div>
@@ -1265,7 +1273,7 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.55</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.56</span></div></div>
     </div>
   </section>
 </main>
@@ -2650,6 +2658,47 @@ document.addEventListener("click", e=>{
 
 
 /* ===== لاگ‌ها: تاریخچه‌ی دستگاه (سفر، مسیر، هشدار، کد خطا، ناک، شتاب) روی گوشی ذخیره می‌شه ===== */
+/* ===== v0.56: پروفایل ماشین روی دستگاه ("prof"). هر داده با اسم پروفایلِ همون زمان برچسب می‌خوره و آمار/اسب/سفرها جدا نشون داده می‌شه ===== */
+const PF = { act: store.get("pfAct") ?? null, name: store.get("pfName")||"", list: store.get("pfList")||[], hist: store.get("pfHist")||[],
+  view: store.get("pfView") ?? "", legacy: store.get("pfLegacy") ?? null, alias: store.get("pfAlias")||{} };
+const pfRes = n => { let k=0; while (n && PF.alias[n] && k++<9) n=PF.alias[n]; return n; };      // اسم عوض شده ← اسم تازه
+function pfAt(t){ const H=PF.hist; if (!H.length || !t) return PF.name||""; let n=null; for (const [a,b] of H){ if (a<=t) n=b; else break; } return n ?? PF.name ?? ""; }
+const pfShow = () => PF.view==="*" ? "" : pfRes(PF.view || PF.name || "");                       // کدوم ماشین رو نشون بدیم ("" = همه)
+function pfOk(r){ const v=pfShow(); if (!v || !r) return true; return pfRes(r.pf || PF.legacy || PF.list[0] || "")===v; }
+function pfSave(){ store.set("pfAct", PF.act); store.set("pfName", PF.name); store.set("pfList", PF.list); store.set("pfHist", PF.hist); store.set("pfAlias", PF.alias); store.set("pfLegacy", PF.legacy); }
+function pfSet(name, act){
+  const was=PF.name; if (act!=null) PF.act=+act; if (!name) return;
+  PF.name=name; const L=PF.hist[PF.hist.length-1]; if (!L || L[1]!==name){ PF.hist.push([nowS(), name]); if (PF.hist.length>200) PF.hist.shift(); }
+  if (PF.legacy==null) PF.legacy = PF.list[0] || name;                                  // داده‌های قبل از پروفایل: پیش‌فرض ماشین اول
+  pfSave();
+  if (was!==name){ const c=(typeof CP!=="undefined") && CP.list.find(x=>x.name===name); if (c){ CP.cur=c.id; cpSave(); }
+    if (was) toast(`ماشین فعال: ${name}`, "ok"); pfChanged(); }
+}
+function pfLive(p){ if (!p || p.name==null) return; if (p.name===PF.name && +p.i===PF.act) return;
+  if (p.i!=null && PF.list[+p.i]!==p.name){ PF.list[+p.i]=p.name; }
+  pfSet(String(p.name), p.i); if (!PF.asked && isLive()){ PF.asked=1; setTimeout(()=>send("prof", true), 3000); } pfRender(); }
+function pfGot(p){ if (!p) return;
+  if (p.i!=null && p.name!=null && !p.list){ pfLive(p); return; }
+  if (Array.isArray(p.list)){ const old=PF.list.slice(), L=p.list.map(String);
+    old.forEach((o,i)=>{ if (o && L[i] && o!==L[i] && !L.includes(o)) PF.alias[o]=L[i]; });   // تغییر اسم: داده‌های قبلی هم با اسم تازه
+    PF.list=L; }
+  const a = p.act ?? p.i; pfSet(a!=null ? PF.list[+a] : PF.name, a); pfSave(); pfRender(); pfChanged(); }
+function pfChanged(){ if (typeof HS!=="undefined") HS.model=null; if (typeof DC!=="undefined") DC.bounds=null; cpRender?.();
+  if (S.view && S.view.startsWith("logs")){ lgRender(); if (S.view==="logs-pwr"){ dcOpen(); pkStats(); dySavedRender(); } } }
+function pfRender(){
+  const names=[...new Set([...PF.list.filter(Boolean), ...PF.hist.map(x=>pfRes(x[1]))])];
+  const sel=$("pfSel"), bar=$("pfBar"); if (bar) bar.hidden = !names.length;
+  if (sel){ sel.innerHTML = `<option value="">ماشین فعلی${PF.name ? " ("+esc(PF.name)+")" : ""}</option>` + names.filter(n=>n!==PF.name).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("") + `<option value="*">همه‌ی ماشین‌ها</option>`;
+    sel.value = PF.view===PF.name ? "" : PF.view; if (sel.value!==PF.view && PF.view!==PF.name) sel.value=""; }
+  const card=$("pfCard"); if (!card) return; card.hidden=false;
+  $("pfList").innerHTML = PF.list.length ? PF.list.map((n,i)=>`<div class="cprow${i===PF.act?" on":""}"><div><b>${esc(n||"—")}</b><small class="num" data-pfcnt="${esc(n)}"></small></div>
+    <div class="row">${i===PF.act ? '<button class="btn primary" disabled>فعال</button>' : `<button class="btn" data-pfset="${i}">فعال کن</button>`}<button class="btn" data-pfren="${i}">تغییر اسم</button></div></div>`).join("")
+    : `<p class="note">${isLive() ? "هنوز لیست پروفایل از دستگاه نیومده." : "به دستگاه وصل شو تا پروفایل‌ها بیاد."}</p>`;
+  $("pfLeg").innerHTML = names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(""); if (PF.legacy) $("pfLeg").value=pfRes(PF.legacy);
+  pfCounts();
+}
+async function pfCounts(){ const all=await HDB.all(true), c={}; all.forEach(r=>{ const p=pfRes(r.pf || PF.legacy || PF.list[0] || ""); c[p]=(c[p]||0)+1; });
+  document.querySelectorAll("[data-pfcnt]").forEach(el=>{ const n=c[el.dataset.pfcnt]||0; el.textContent = n ? fa(n)+" رکورد روی گوشی" : "هنوز داده‌ای روی گوشی نیست"; }); }
 const HDB = { db:null, mem:[],
   open(){ if (this.db || !window.indexedDB) return Promise.resolve(this.db);
     return new Promise(ok=>{ try{ const r=indexedDB.open("ibox",2);
@@ -2658,8 +2707,8 @@ const HDB = { db:null, mem:[],
       r.onsuccess=()=>{ this.db=r.result; ok(this.db); }; r.onerror=()=>ok(null); }catch(e){ ok(null); } }); },
   async put(recs){ const db=await this.open(); if (!db){ this.mem.push(...recs); return; }
     await new Promise(ok=>{ const tx=db.transaction("hist","readwrite"), st=tx.objectStore("hist"); recs.forEach(r=>st.put(r)); tx.oncomplete=ok; tx.onerror=ok; tx.onabort=ok; }); },
-  async all(){ const db=await this.open(); if (!db) return this.mem.slice();
-    return new Promise(ok=>{ const r=db.transaction("hist").objectStore("hist").getAll(); r.onsuccess=()=>ok(r.result||[]); r.onerror=()=>ok([]); }); },
+  async all(raw){ const db=await this.open(), f = a => raw ? a : a.filter(pfOk); if (!db) return f(this.mem.slice());     // v0.56: فقط ماشینِ انتخاب‌شده (raw = همه)
+    return new Promise(ok=>{ const r=db.transaction("hist").objectStore("hist").getAll(); r.onsuccess=()=>ok(f(r.result||[])); r.onerror=()=>ok([]); }); },
   async clear(){ const db=await this.open(); this.mem=[]; if (!db) return;
     await new Promise(ok=>{ const tx=db.transaction("hist","readwrite"); tx.objectStore("hist").clear(); tx.oncomplete=ok; tx.onerror=ok; }); },
 };
@@ -2708,7 +2757,7 @@ $("hsWipe").onclick=async()=>{ if (!confirm("همه‌ی تاریخچه‌ی ر�
 $("hsFull").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (HS.busy){ toast("یه گرفتن دیگه در جریانه"); return; }
   HS.have={t:[], e:[]}; store.set("histHave", HS.have);              // هر چی داریم می‌مونه؛ فقط از اول دوباره پرسیده می‌شه (رکورد با همون شماره روی خودش نوشته می‌شه)
   histRun({t0:0, t1:0, kinds:"te", win:"new", full:true}); toast("دانلود کامل از رکورد اول شروع شد"); };
-async function hsCountTxt(){ const el=$("hsCount"); if (!el) return; const all=await HDB.all(); const k=c=>all.filter(r=>r.k===c).length;
+async function hsCountTxt(){ const el=$("hsCount"); if (!el) return; const all=await HDB.all(true); const k=c=>all.filter(r=>r.k===c).length;
   el.textContent = `روی گوشی: ${fa(all.length)} رکورد (${fa(k("tstart")+k("trip"))} سفر، ${fa(k("trk"))} تکه مسیر، ${fa(all.length-k("tstart")-k("trip")-k("trk"))} رویداد)` + (all.length ? ` · بی‌تاریخ: ${fa(all.filter(r=>!(r.t>1600000000)).length)}` : ""); }
 function histSyncStart(){ histStart(fxJob("new","te")); }          // سازگاری: «همه‌ی تازه‌ها»
 // v0.39: گرفتن رکوردها، پنجره به پنجره. «اول جدیدترها»: ۱ دقیقه‌ی اخیر، بعد ۲، ۵، ۱۰، ۳۰، ۶۰ دقیقه… هر پنجره که تموم شد همون موقع ذخیره و نشون داده می‌شه.
@@ -2821,6 +2870,7 @@ function histGot(r){
   if (!r || typeof r.s!=="number") return;
   HS.probeRec = {s:r.s, t:r.t||0};
   { const key=r.k+"|"+r.t+"|"+(r.trip??"")+"|"+(r.p??""); HS.seenTK ||= new Map(); const o=HS.seenTK.get(key); if (r.t && o!=null && o!==r.s) return; if (r.t) HS.seenTK.set(key, r.s); }
+  if (r.pf==null){ const p=pfAt(r.t); if (p) r.pf=p; }               // v0.56: برچسب پروفایل
   HS.pend.push(r); HS.got++; HS.bGot++; HS.recAt=Date.now(); if (r.t) HS.recT=r.t;
   if (r.s>HS.gotMax) HS.gotMax=r.s;
   if (r.s>HS.last){ HS.last=r.s; if (r.t) HS.lastT=r.t; }
@@ -3116,11 +3166,12 @@ function lgEvents(ev){
 
 /* ===== نمودار رانندگی طولانی: هر دقیقه {"pwrmin"} از دستگاه → IndexedDB (کلید t)؛ جاهای خالی با «pwrlog 7200» ===== */
 const PDB = {
-  async put(rec){ const db=await HDB.open(); if (!db){ (PDB.mem ||= new Map()).set(rec.t, rec); return; }
+  async put(rec){ if (rec.pf==null){ const p=pfAt(rec.t); if (p) rec.pf=p; }
+    const db=await HDB.open(); if (!db){ (PDB.mem ||= new Map()).set(rec.t, rec); return; }
     await new Promise(ok=>{ const tx=db.transaction("pwr","readwrite"); tx.objectStore("pwr").put(rec); tx.oncomplete=ok; tx.onerror=ok; tx.onabort=ok; }); },
   async range(t0, t1){ const db=await HDB.open();
-    if (!db) return [...(PDB.mem||new Map()).values()].filter(r=>r.t>=t0 && r.t<=t1).sort((a,b)=>a.t-b.t);
-    return new Promise(ok=>{ const q=db.transaction("pwr").objectStore("pwr").getAll(IDBKeyRange.bound(t0, t1)); q.onsuccess=()=>ok(q.result||[]); q.onerror=()=>ok([]); }); },
+    if (!db) return [...(PDB.mem||new Map()).values()].filter(r=>r.t>=t0 && r.t<=t1 && pfOk(r)).sort((a,b)=>a.t-b.t);
+    return new Promise(ok=>{ const q=db.transaction("pwr").objectStore("pwr").getAll(IDBKeyRange.bound(t0, t1)); q.onsuccess=()=>ok((q.result||[]).filter(pfOk)); q.onerror=()=>ok([]); }); },
   async bounds(){ const db=await HDB.open();
     if (!db){ const k=[...(PDB.mem||new Map()).keys()].sort((a,b)=>a-b); return k.length?[k[0],k[k.length-1]]:null; }
     const st=db.transaction("pwr").objectStore("pwr");
@@ -3138,7 +3189,7 @@ const DC = { x0:0, x1:0, win: store.get("dcWin") ?? 60, recs:[], bounds:null, cu
 const LV = { m:new Map(), kn:[], kPrev:null, drawAt:0 };
 function lvAdd(t, j){
   const mk=Math.floor(t/60); let r=LV.m.get(mk);
-  if (!r){ r={t:mk*60, src:"live", off:[], rpm:[], kmh:[], load:[], cool:[], batt:[], ign:[], kr:[], pwrEcu:[]}; LV.m.set(mk, r);
+  if (!r){ r={t:mk*60, src:"live", pf:PF.name||undefined, off:[], rpm:[], kmh:[], load:[], cool:[], batt:[], ign:[], kr:[], pwrEcu:[]}; LV.m.set(mk, r);
     for (const k of LV.m.keys()) if (k < mk-360) LV.m.delete(k); }
   const p=j.p||{}, n=v=>v==null||isNaN(+v)?null:+v;
   r.off.push(+(t-mk*60).toFixed(2)); r.rpm.push(n(j.rpm)); r.kmh.push(n(j.kmh)); r.load.push(n(j.load ?? p.load));
@@ -3149,7 +3200,7 @@ function lvAdd(t, j){
   if (S.view==="logs-pwr" && DC.follow && Date.now()-LV.drawAt > 1000){ LV.drawAt=Date.now(); DC.bounds=null; dcView(DC.x1-DC.x0 || DC.win || 600, true); }
   else if (S.view==="logs-pwr" && Date.now()-LV.drawAt > 2000){ LV.drawAt=Date.now(); DC.bounds=null; dcBarDraw(); }   // مرور: صفحه نمی‌پره، فقط نوار پایین
 }
-function lvRange(t0, t1){ return [...LV.m.values()].filter(r=>r.t>=t0 && r.t<=t1); }
+function lvRange(t0, t1){ return [...LV.m.values()].filter(r=>r.t>=t0 && r.t<=t1 && pfOk(r)); }
 function dcFollow(on){ DC.follow=on; $("dcLive").hidden=on; }
 function dcSerRender(){ $("dcSer").innerHTML = DSER.filter(s=>!s.tech || tech()).map(s=>`<button data-k="${s.k}" style="--c:${s.c}" aria-pressed="${s.on}"><i></i>${s.n}</button>`).join(""); }
 $("dcSer").onclick = e=>{ const b=e.target.closest("button"); if (!b) return; const s=DSER.find(x=>x.k===b.dataset.k); s.on=!s.on; b.setAttribute("aria-pressed", s.on);
@@ -3376,7 +3427,7 @@ async function pkStats(){                                       // v0.47: بیش
       const v=w.slice().sort((a,b)=>a-b)[2]; const t=r.t+tt(i);                // میانه‌ی ۵ نمونه: فقط نویز یه‌لحظه‌ای کنار می‌ره
       for (const k in B) if (t>=B[k][0] && v>P[k].hp){ P[k].hp=v; P[k].rpm=rp; P[k].t=t; } } };
   if (FILEV) FILEV.pwr.forEach(eat);
-  else { const db=await HDB.open(); if (db) await new Promise(ok=>{ const q=db.transaction("pwr").objectStore("pwr").openCursor(); q.onsuccess=()=>{ const x=q.result; if (!x) return ok(); eat(x.value); x.continue(); }; q.onerror=ok; }); }
+  else { const db=await HDB.open(); if (db) await new Promise(ok=>{ const q=db.transaction("pwr").objectStore("pwr").openCursor(); q.onsuccess=()=>{ const x=q.result; if (!x) return ok(); if (pfOk(x.value)) eat(x.value); x.continue(); }; q.onerror=ok; }); }
   const R=(n,v)=>`<tr><td class="n">${n}</td><td class="v" style="white-space:normal;direction:rtl;text-align:right">${v}</td></tr>`;
   const V=x=>x.hp ? `<bdi><b style="color:#5AD2F0">${fa(Math.round(x.hp))} اسب</b> <small>در ${fa(Math.round(x.rpm/50)*50)} دور</small></bdi>` : "<small>--</small>";
   const devRec = (S.d.records||[]).find(x=>/قدرت|power|hp/i.test(x[0]));
@@ -3404,15 +3455,15 @@ function dyDev(){
 const DYS = { list: store.get("dynoSaved") || [], on: new Set() }, DYS_C=["#c58bff","#7bf3ce","#ffe27b","#ff8eb5","#8ed2ff","#b4ff7b"];
 function dyGot(d){ if (!d || !Array.isArray(d.hp)) return; d.at=Date.now(); DY.dev=d; store.set("dyno", d);
   const last=DYS.list[DYS.list.length-1], same = last && JSON.stringify(last.c.hp)===JSON.stringify(d.hp);
-  if (!same && d.hp.some(v=>v)){ DYS.list.push({at:d.at, name:"", c:{rpm0:d.rpm0, step:d.step, hp:d.hp, tq:d.tq}}); if (DYS.list.length>20) DYS.list.shift(); store.set("dynoSaved", DYS.list); }
+  if (!same && d.hp.some(v=>v)){ DYS.list.push({at:d.at, name:"", pf:PF.name||undefined, c:{rpm0:d.rpm0, step:d.step, hp:d.hp, tq:d.tq}}); if (DYS.list.length>20) DYS.list.shift(); store.set("dynoSaved", DYS.list); }
   if (S.view==="logs-pwr"){ dyDraw(); dySavedRender(); } }
 const dyLabel = s => (s.name ? s.name+" · " : "") + dDay(Math.floor(s.at/1000)).split(" ").slice(1).join(" ") + " " + dTime(Math.floor(s.at/1000));
 function dySavedRender(){ const el=$("dySaved"); if (!el) return;
-  el.innerHTML = DYS.list.length ? DYS.list.slice().reverse().map(s=>{ const i=DYS.list.indexOf(s), c=DYS_C[i%DYS_C.length];
+  el.innerHTML = DYS.list.some(pfOk) ? DYS.list.slice().reverse().filter(pfOk).map(s=>{ const i=DYS.list.indexOf(s), c=DYS_C[i%DYS_C.length];
     return `<button data-dys="${s.at}" style="--c:${c}" aria-pressed="${DYS.on.has(s.at)}"><i></i>${esc(dyLabel(s))}</button>`; }).join("") : '<span class="note">هنوز منحنی‌ای ذخیره نشده.</span>'; }
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-dys]"); if (!b) return; const at=+b.dataset.dys; DYS.on.has(at) ? DYS.on.delete(at) : DYS.on.add(at); dySavedRender(); dyDraw(); });
 $("dySave").onclick=()=>{ const d=dyDev(); if (!d){ toast("هنوز منحنی‌ای نیست","hot"); return; } const name=$("dySaveName").value.trim()||"ذخیره‌ی دستی";
-  DYS.list.push({at:Date.now(), name, c:{rpm0:d.rpm0, step:d.step, hp:d.hp, tq:d.tq}}); if (DYS.list.length>20) DYS.list.shift(); store.set("dynoSaved", DYS.list); $("dySaveName").value=""; dySavedRender(); toast("منحنی ذخیره شد","ok"); };
+  DYS.list.push({at:Date.now(), name, pf:PF.name||undefined, c:{rpm0:d.rpm0, step:d.step, hp:d.hp, tq:d.tq}}); if (DYS.list.length>20) DYS.list.shift(); store.set("dynoSaved", DYS.list); $("dySaveName").value=""; dySavedRender(); toast("منحنی ذخیره شد","ok"); };
 // هر شتاب‌گیری (سرعت و دور هر ۰.۲ ثانیه) → اسب و گشتاور هر ۲۵۰ دور: نیرو = جرم × شتاب + غلتش + هوا
 function dyFromRun(r){
   const dt=+r.dt||0.2, v=(r.spd||[]).map(x=>+x/3.6), rp=(r.rpm||[]).map(Number), m=(+S.cfg.weight||1150)+75, n=Math.min(v.length, rp.length);
@@ -3501,7 +3552,7 @@ async function pwrAll(){ const db=await HDB.open(); if (!db) return [...(PDB.mem
 $("logExp").onclick=async()=>{
   const d=new Date(), p=n=>String(n).padStart(2,"0");
   const name=`eyebox_log_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
-  const data = FILEV ? {hist:FILEV.hist, pwr:FILEV.pwr, runs:FILEV.runs} : {hist:await HDB.all(), pwr:await pwrAll(), runs:HS.runs};
+  const data = FILEV ? {hist:FILEV.hist, pwr:FILEV.pwr, runs:FILEV.runs} : {hist:await HDB.all(true), pwr:await pwrAll(), runs:HS.runs};
   data.dyno = FILEV ? FILEV.dyno : dyDev();
   const out = Object.assign({app:"ibox", v:1, at:Math.floor(Date.now()/1000), car:store.get("carName")||"", fw:S.d.fw||"", saved:store.get("dcSaved")||[]}, data);
   const url=URL.createObjectURL(new Blob([JSON.stringify(out)], {type:"application/json"}));
@@ -3962,8 +4013,19 @@ function cpRender(){
     <div class="row"><button class="btn${c.id===CP.cur?" primary":""}" data-cpsel="${c.id}">${c.id===CP.cur?"فعلی":"انتخاب"}</button><button class="btn danger" data-cpdel="${c.id}">حذف</button></div></div>`).join("")
     : '<p class="note">هنوز ماشینی ذخیره نشده.</p>';
   $("cpAdd").disabled = CP.list.length>=6 && !CP.list.find(c=>c.id===CP.cur);
-  const cur=CP.list.find(c=>c.id===CP.cur), top=$("carNameTop"); if (top){ top.hidden=!cur; top.textContent = cur ? cur.name : ""; }
+  const cur=CP.list.find(c=>c.id===CP.cur), top=$("carNameTop"), nm = PF.name || cur?.name || ""; if (top){ top.hidden=!nm; top.textContent = nm; }
 }
+$("pfSel").onchange=e=>{ PF.view=e.target.value; store.set("pfView", PF.view); pfChanged(); };
+$("pfLeg").onchange=e=>{ PF.legacy=e.target.value; pfSave(); pfChanged(); pfCounts(); };
+$("pfAdd").onclick=()=>{ const n=$("pfNew").value.trim().replace(/\s+/g," "); if (!n){ toast("یه اسم بنویس","hot"); return; } if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
+  if (PF.list.includes(n)){ toast("این اسم هست","hot"); return; } send("prof add "+n); $("pfNew").value=""; toast(`«${n}» ساخته شد؛ برای ذخیره‌ی داده روش، «فعال کن» رو بزن`, "ok"); setTimeout(()=>send("prof", true), 1500); };
+document.addEventListener("click", e=>{
+  const s=e.target.closest("[data-pfset]"), r=e.target.closest("[data-pfren]"); if (!s && !r) return;
+  if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
+  if (s){ const i=+s.dataset.pfset; send("prof set "+i); toast(`ماشین «${PF.list[i]}» فعال می‌شه…`); setTimeout(()=>send("prof", true), 1500); }
+  if (r){ const i=+r.dataset.pfren, n=(prompt("اسم تازه:", PF.list[i]||"")||"").trim().replace(/\s+/g," "); if (!n || n===PF.list[i]) return; send(`prof name ${i} ${n}`); setTimeout(()=>send("prof", true), 1500); }
+});
+setTimeout(()=>{ try{ pfRender(); }catch(e){} }, 0);
 $("cpAdd").onclick=()=>{ const name=$("cpName").value.trim() || (CP.list.find(c=>c.id===CP.cur)?.name); if (!name){ toast("یه اسم بنویس","hot"); return; }
   const spec=Object.fromEntries(CP_KEYS.filter(k=>S.cfg[k]!=null && S.cfg[k]!=="").map(k=>[k, S.cfg[k]]));
   let c=CP.list.find(x=>x.name===name); if (!c){ if (CP.list.length>=6){ toast("حداکثر ۶ ماشین","hot"); return; } c={id:"c"+Date.now(), name}; CP.list.push(c); }
@@ -4523,6 +4585,7 @@ $("csPresets").onclick=e=>{ const b=e.target.closest("[data-cp]"); if (!b) retur
   setCfg("disp", disp); setCfg("weight", w); setCfg("tank", tank); setCfg("trans", tr); setCfg("body", body); setCfg("drive", "fwd"); setCfg("gmax", gm);
   send("set model "+n, true); S.cfg.model=n; store.set("carName", n); csRender(); toast(n+" پر شد", "ok"); };
 function csRender(){
+  pfRender(); if (isLive() && !PF.csAsk){ PF.csAsk=1; setTimeout(()=>{ PF.csAsk=0; }, 30000); send("prof", true); }
   const c=S.cfg, ecu = c.vinsrc==="ecu";
   if (document.activeElement!==$("csVin")) $("csVin").value = c.vin || store.get("carVin") || "";
   $("csVin").readOnly = ecu; $("csVinSave").hidden = ecu;
@@ -4825,6 +4888,7 @@ function handleMsg(m, src){
   if (m.ioscan){ ptScan(m.ioscan); return; }
   if (m.iolist){ ptIoGot(m.iolist); return; }
   if (m.can){ canGot(m.can); return; }
+  if (m.prof){ pfGot(m.prof); return; }
   if (m.actmap){ actMapGot(m.actmap); return; }
   if (m.actlog){ hsWake("actlog", m.actlog); return; }
   if (m.actscan && m.actscan.done){ ACT.busy=false; actFetch(); return; }
@@ -4845,6 +4909,7 @@ function onLive(m, src){
   const now=Date.now();
   if (!PG.asked && m.fw && fwAtLeast("34.16")){ PG.asked=true; setTimeout(()=>{ if (isLive() && !HS.busy && PG.fw!==(S.d.fw||"")) send("pages", true); }, 20000); }   // v0.42: فقط اگه برای این نسخه نداریم
   if (src) LK.liveMs[src]=now; LK.liveAny=now;
+  if (m.prof) pfLive(m.prof);                                          // v0.56
   const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
   S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix();
   { const d=S.d, avg=a=>{ const x=(a||[]).filter(v=>v!=null); return x.length ? x.reduce((s,v)=>s+v,0)/x.length : null; };
