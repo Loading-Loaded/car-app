@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>آی‌باکس</title>
 <meta name="description" content="نمایش و کنترل آی‌باکس از روی گوشی">
-<meta name="theme-color" content="#080c10">
+<meta name="theme-color" content="#060a10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="iBox">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&family=Oxanium:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Oxanium:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
 /* Layout: phone app, same folders as the device (v32.23). Header (back · title · link · settings), folder chips, one view, five-tab bar.
@@ -522,6 +522,147 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 @media (orientation:landscape) and (max-height:560px){#intro{flex-direction:row;gap:5vw} #intro .iCore{width:min(60vh,300px)} #intro .iRule{display:none}
   #intro .iWord{margin:0} #intro .iTag{position:absolute;bottom:8vh}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ================= v0.57: طراحی تازه =================
+   شب‌کابین: زمینه‌ی جوهری با نور ملایم داشبورد از بالا، سطح‌ها با یه خط نور بالایی به جای سایه،
+   فیروزه‌ای خود دستگاه برای «زنده و فعال»، کهربایی برای «توجه». نوار پایین شناور و شیشه‌ای. */
+:root{
+  --bg:#060a10; --panel:#0d131b; --panel2:#151d28; --panel3:#1c2634; --line:rgba(150,178,210,.11); --line2:rgba(150,178,210,.2);
+  --fg:#edf3fa; --dim:#8a99ad; --accent:#4adaff; --on-accent:#022531; --accent2:#ffb547;
+  --ok:#6ff0c4; --warn:#ffd36b; --hot:#ff6b86; --cold:#9db8ff;
+  --r-lg:22px; --r-md:14px; --r-sm:10px; --hi:inset 0 1px 0 rgba(255,255,255,.045);
+  --glass:color-mix(in srgb,var(--panel) 72%,transparent); --tabh:64px;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#eef2f6; --panel:#ffffff; --panel2:#f2f5f9; --panel3:#e7ecf2; --line:rgba(20,40,70,.09); --line2:rgba(20,40,70,.16);
+  --fg:#0f1a28; --dim:#5b6a7f; --accent:#0089ad; --on-accent:#fff; --accent2:#c97500; --ok:#13936a; --warn:#a57900; --hot:#d2334f; --cold:#3b5fd6;
+  --hi:inset 0 1px 0 rgba(255,255,255,.9); --glass:color-mix(in srgb,#fff 78%,transparent)}}
+:root[data-theme="light"]{
+  --bg:#eef2f6; --panel:#ffffff; --panel2:#f2f5f9; --panel3:#e7ecf2; --line:rgba(20,40,70,.09); --line2:rgba(20,40,70,.16);
+  --fg:#0f1a28; --dim:#5b6a7f; --accent:#0089ad; --on-accent:#fff; --accent2:#c97500; --ok:#13936a; --warn:#a57900; --hot:#d2334f; --cold:#3b5fd6;
+  --hi:inset 0 1px 0 rgba(255,255,255,.9); --glass:color-mix(in srgb,#fff 78%,transparent)}
+
+body{background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 60%) var(--bg) no-repeat;font-size:15px;letter-spacing:0}
+main{padding-block:10px calc(var(--tabh) + 34px + env(safe-area-inset-bottom,0px))}
+section{gap:12px}
+
+/* سربرگ: شیشه‌ای، عنوان درشت */
+header{border-bottom:0;background:var(--glass);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);position:relative;z-index:5}
+h1{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.iconbtn{width:40px;height:40px;border-radius:13px;background:var(--panel2);box-shadow:var(--hi)}
+.iconbtn svg{width:21px;height:21px;stroke-width:1.75}
+.brand b{font-size:21px}
+.pill{border:0;background:var(--panel2);padding:6px 12px;font-weight:500;box-shadow:var(--hi)}
+.pill::before{width:7px;height:7px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent)}
+
+/* زیرپوشه‌ها: یه ردیف کپسول که با انگشت کنار می‌ره */
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:4px 8px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;border:0!important;background:var(--panel2)!important;color:var(--dim)!important;border-radius:99px!important;padding:7px 14px!important;font-size:13.5px!important;font-weight:500;box-shadow:var(--hi)}
+#chips button[aria-current="page"],#chips button[aria-pressed="true"],#chips button.on{background:var(--fg)!important;color:var(--bg)!important;font-weight:700}
+
+/* نوار پایین: شناور، شیشه‌ای، آیتم فعال توی کپسول */
+nav.tabs{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  height:var(--tabh);padding:6px!important;border:1px solid var(--line2)!important;border-radius:24px;background:var(--glass)!important;
+  backdrop-filter:saturate(1.6) blur(22px);-webkit-backdrop-filter:saturate(1.6) blur(22px);box-shadow:0 12px 32px rgba(0,0,0,.35),var(--hi);z-index:50;max-width:560px;margin:0 auto}
+nav.tabs button{padding:0!important;gap:1px;font-size:11px;font-weight:500;border-radius:18px;justify-content:center;transition:color .2s}
+nav.tabs button svg{width:22px;height:22px;stroke-width:1.75;padding:0;transition:transform .2s}
+nav.tabs button[aria-current="page"]{color:var(--fg);font-weight:700;background:color-mix(in srgb,var(--accent) 15%,transparent)}
+nav.tabs button[aria-current="page"] svg{stroke:var(--accent)}
+nav.tabs button:active svg{transform:scale(.88)}
+
+/* کارت و دکمه */
+.card{border-radius:var(--r-lg);padding:16px;box-shadow:var(--hi);border-color:var(--line)}
+h3{font-size:15px;font-weight:700;color:var(--fg);margin-bottom:10px;letter-spacing:-.005em}
+.note{line-height:1.75}
+.btn{min-height:40px;border:0;background:var(--panel2);border-radius:var(--r-md);padding:8px 16px;font-weight:500;box-shadow:var(--hi);transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97);background:var(--panel3)}
+.btn.primary{background:var(--accent);color:var(--on-accent);font-weight:700;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
+.btn.danger{background:color-mix(in srgb,var(--hot) 12%,var(--panel2));color:var(--hot)}
+input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
+.link{color:var(--accent)}
+
+/* انتخاب‌گر: شیار با دکمه‌ی برجسته */
+.seg{border:0;background:var(--panel2);border-radius:13px;padding:3px;gap:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.seg button{border-radius:10px;padding:6px 12px;font-weight:500;transition:background .18s,color .18s}
+.seg button[aria-pressed="true"]{background:var(--panel3);color:var(--fg);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.3),var(--hi)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .seg button[aria-pressed="true"]{background:#fff}}
+:root[data-theme="light"] .seg button[aria-pressed="true"]{background:#fff}
+
+/* منو: کاشی با آیکون توی نشان رنگی */
+.fgrid{gap:10px}
+.ftile{border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;min-height:132px;gap:6px;box-shadow:var(--hi);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 9%,var(--panel)) 0%,var(--panel) 55%);transition:transform .12s}
+.ftile:active{transform:scale(.975)}
+.ftile svg{width:42px;height:42px;padding:9px;border-radius:14px;stroke-width:1.75;background:color-mix(in srgb,var(--fc) 16%,transparent);margin-bottom:4px}
+.ftile b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.ftile small{font-size:12px}
+.ftile .fv{font-size:16px}
+
+/* کاشی داده: نوار رنگ وضعیت به جای لبه‌ی کلفت */
+.tile{border:1px solid var(--line);border-radius:18px;padding:11px 13px 12px;box-shadow:var(--hi);position:relative;border-inline-start-width:1px}
+.tile::before{content:"";position:absolute;inset-inline-start:13px;top:0;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--ok)}
+.tile.warn::before{background:var(--warn)} .tile.hot::before{background:var(--hot)} .tile.cold::before{background:var(--cold)} .tile.info::before{background:var(--accent)} .tile.na::before{background:var(--line2)}
+.tile.warn,.tile.hot,.tile.cold,.tile.na,.tile.info{border-inline-start-color:var(--line)}
+.tile.hot{background:color-mix(in srgb,var(--hot) 7%,var(--panel))}
+
+/* پیام پایین: شیشه‌ای */
+.toast,html.ios .toast{bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom,0px));background:var(--glass)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--line2)!important;border-radius:16px;padding:9px 16px;font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.toast.hot{border-color:color-mix(in srgb,var(--hot) 55%,transparent)!important} .toast.ok{border-color:color-mix(in srgb,var(--ok) 55%,transparent)!important}
+
+/* پنجره‌ها: روی گوشی از پایین بالا میان */
+.wizbox{border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.5),var(--hi)}
+@media (max-width:600px){ .wiz{align-items:flex-end;padding:0!important} .wizbox{width:100%;border-radius:26px 26px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:sheet .28s cubic-bezier(.2,.9,.3,1)} }
+@keyframes sheet{from{transform:translateY(40px);opacity:.4}}
+.wizbody .slide{border-radius:16px;background:var(--panel2)}
+
+/* بدنه‌ی کوچیک روی داشبورد */
+.bpill{border:0;background:var(--panel2);padding:4px 11px;font-size:12px;font-weight:500;box-shadow:var(--hi)}
+.bpill.on{background:color-mix(in srgb,var(--ok) 18%,var(--panel2));color:var(--ok)}
+.bpill.on.warn{background:color-mix(in srgb,var(--warn) 18%,var(--panel2));color:var(--warn)}
+
+/* ===== بدنه‌ی ماشین (دوبعدی) ===== */
+.c3box{height:auto;min-height:0;aspect-ratio:auto;border:0;border-radius:28px;padding:18px 0 8px;overflow:hidden;
+  background:radial-gradient(70% 55% at 50% 42%,color-mix(in srgb,var(--accent) 10%,#141c27) 0%,#0b1017 62%,#070a0f 100%);box-shadow:var(--hi),inset 0 0 0 1px var(--line)}
+.c3box::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(255,255,255,.07) 50%,transparent calc(50% + 1px)) 0 0/100% 34px,
+             repeating-linear-gradient(0deg,transparent 0 32px,rgba(255,255,255,.035) 32px 34px)}
+.c2box{position:relative!important;inset:auto!important;display:flex;justify-content:center;padding:0!important}
+.c2svg{height:min(58vh,470px);width:auto;max-width:100%;overflow:visible}
+.c2svg .c2l{opacity:0;transition:opacity .16s} .c2svg .c2l.on{opacity:1}
+.c2svg #c2beams{transform-origin:130px 70px;transition:opacity .3s,transform .4s} .c2svg #c2beams.on{opacity:.55}
+.c2svg #c2gBrake.on{opacity:.75} .c2svg #c2gRev.on{opacity:.6} .c2svg #c2gL.on,.c2svg #c2gR.on{opacity:.8}
+.c2svg #c2head.on~#c2lensL,.c2svg #c2head.on~#c2lensR{fill:#fff}
+.c2ico circle{fill:rgba(6,10,16,.72);stroke:rgba(255,255,255,.18)} .c2ico g{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c2ico.lk g{stroke:#6ff0c4} .c2ico.ul g{stroke:#ffd36b} .c2ico.pk g{stroke:#ff6b86}
+.c3hud{position:static!important;display:grid!important;grid-template-columns:repeat(2,1fr);gap:8px;pointer-events:auto!important;margin-top:2px}
+@media (min-width:600px){ .c3hud{grid-template-columns:repeat(4,1fr)} }
+.c2st{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 11px;box-shadow:var(--hi);transition:background .2s,border-color .2s}
+.c2st svg{width:34px;height:34px;padding:7px;border-radius:11px;flex:none;fill:none;stroke:var(--dim);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;background:var(--panel2)}
+.c2st small{display:block;font-size:11.5px;color:var(--dim);line-height:1.3} .c2st b{font-size:14px;font-weight:700;line-height:1.35}
+.c2st.on{--sc:var(--ok);border-color:color-mix(in srgb,var(--sc) 40%,transparent);background:color-mix(in srgb,var(--sc) 8%,var(--panel))}
+.c2st.on svg{stroke:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
+.c2st.on.amb{--sc:#ffb547} .c2st.on.red{--sc:var(--hot)} .c2st.on.grn{--sc:var(--ok)} .c2st.on.ice{--sc:#7cc9ff}
+.c3cols{gap:12px} .c3col{width:36px;height:36px;border:0;box-shadow:inset 0 -7px 12px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.35),0 0 0 1px var(--line2)}
+.c3col[aria-pressed="true"]{box-shadow:inset 0 -7px 12px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.35),0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+
+/* آزمایش دستگاه */
+.stlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.strow{display:grid;grid-template-columns:12px 108px 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2);font-size:13.5px}
+.strow i{width:10px;height:10px;border-radius:50%;background:var(--dim)} .strow span{color:var(--dim);font-size:12.5px;overflow-wrap:anywhere}
+.strow.ok i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)} .strow.bad i{background:var(--hot);box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 25%,transparent)}
+.strow.run i{animation:bl 1s steps(1) infinite;background:var(--accent)}
+
+
+.inst{bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom,0px));border-radius:20px;background:var(--glass)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);max-width:560px;margin:0 auto}
+/* داشبورد: کاشی‌های کوچیک و بدنه */
+.mini{border:1px solid var(--line)!important;border-radius:18px;padding:10px 12px;box-shadow:var(--hi);position:relative}
+.mini::before{content:"";position:absolute;inset-inline-start:12px;top:0;width:20px;height:3px;border-radius:0 0 3px 3px;background:var(--line2)}
+.mini.ok::before{background:var(--ok)} .mini.warn::before{background:var(--warn)} .mini.hot::before{background:var(--hot)} .mini.cold::before{background:var(--cold)} .mini.info::before{background:var(--accent)}
+.dtcx{border:1px solid var(--line);border-radius:18px;box-shadow:var(--hi);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--warn) 7%,transparent)),var(--panel)}
+#bodyDash{cursor:pointer} #bodyDash .bpill:not(.on){display:none}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <script src="dtc_db.js" defer></script>
 </head>
@@ -1033,14 +1174,11 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
 
   <!-- ===== ماشین سه‌بعدی (v0.49) ===== -->
   <section id="v-car3d">
-    <div class="seg c3mode" id="c3style"><button data-s="toon">کارتونی قدیمی</button><button data-s="real">واقعی</button></div>
-    <div class="seg c3mode" id="c3mode"><button data-m="3d">سه‌بعدی</button><button data-m="2d">دوبعدی (از بالا)</button></div>
-    <div class="c3box" id="c3box"><canvas id="c3cv" aria-label="ماشین سه‌بعدی: چراغ‌ها، راهنما، درها"></canvas><div class="c2box" id="c3svgbox" hidden></div><div class="c3hud" id="c3hud"></div><div class="c3msg" id="c3msg" hidden></div></div>
-    <div class="dctl" id="c3views"><button class="btn" data-c3v="q">سه‌رخ</button><button class="btn" data-c3v="front">جلو</button><button class="btn" data-c3v="side">بغل</button><button class="btn" data-c3v="rear">عقب</button><button class="btn" data-c3v="top">از بالا</button></div>
-    <div class="bodyc" id="c3body" style="margin-top:8px"></div>
+    <div class="c3box" id="c3box"><div class="c2box" id="c3svgbox"></div></div>
+    <div class="c3hud" id="c3hud"></div>
     <p class="note" id="c3st"></p>
-    <div class="card"><h3>رنگ ماشین</h3><div class="c3cols" id="c3cols"></div><p class="note">با یه انگشت بچرخون، با دو انگشت بزرگ و کوچیک کن.</p></div>
-    <div class="card" data-tech-only><h3>پیش‌نمایش (فقط برای دیدن مدل)</h3><p class="note">این دکمه‌ها داده‌ی واقعی نیستن؛ فقط نشون می‌دن هر چراغ روی مدل چطوریه.</p><div class="bodyc" id="c3prev"></div></div>
+    <div class="card"><h3>رنگ ماشین</h3><div class="c3cols" id="c3cols"></div></div>
+    <div class="card" data-tech-only><h3>پیش‌نمایش چراغ‌ها</h3><p class="note">این دکمه‌ها داده‌ی واقعی نیستن؛ فقط نشون می‌دن هر چیز روی شکل ماشین چطوریه.</p><div class="bodyc" id="c3prev"></div></div>
   </section>
 
   <!-- ===== شنود CAN (فنی، v0.44) ===== -->
@@ -1270,20 +1408,25 @@ body.gbar.land-rpm #gDualSpd, body.gbar.land-spd #gDualRpm{display:none}
       <p class="note">رویدادهای اتصال دستگاه (ماشین، بلوتوث، وای‌فای، حافظه) و قطعی‌های بلوتوث همین گوشی. برای پیدا کردن علت قطع و وصل، کپی کن و بفرست.</p>
       <pre class="dglog" id="dgLog" dir="ltr">—</pre>
     </div>
+    <div data-stab="dev" class="card">
+      <div class="row between"><h3 style="margin:0">آزمایش دستگاه</h3><div class="row"><button class="btn primary" id="stRun">شروع</button><button class="btn" id="stCopy">کپی</button></div></div>
+      <p class="note">فرمان‌های اصلی رو یکی‌یکی به دستگاه می‌فرسته و می‌گه کدوم جواب داد. اگه چیزی کار نکرد، کپی کن و بفرست.</p>
+      <div id="stList" class="stlist"></div>
+    </div>
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.56</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.57</span></div></div>
     </div>
   </section>
 </main>
 
 <nav class="tabs" aria-label="بخش‌ها">
-  <button data-go="rpm"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>داشبورد</button>
-  <button data-go="menu"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>منو</button>
-  <button data-go="all"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>همه</button>
-  <button data-go="map"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>مسیر</button>
-  <button data-go="control"><svg viewBox="0 0 24 24"><path d="M12 3l3 4H9zM12 21l-3-4h6zM3 12l4-3v6zM21 12l-4 3V9z"/><circle cx="12" cy="12" r="2"/></svg>کنترل</button>
+  <button data-go="rpm"><svg viewBox="0 0 24 24"><path d="M3.5 15.5a8.5 8.5 0 1 1 17 0"/><path d="M12 15.5l4.2-4.7"/><circle cx="12" cy="15.5" r="1.4"/></svg>داشبورد</button>
+  <button data-go="menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="3.5"/></svg>منو</button>
+  <button data-go="all"><svg viewBox="0 0 24 24"><path d="M9.5 6h11M9.5 12h11M9.5 18h11"/><path d="M3.5 6h2M3.5 12h2M3.5 18h2"/></svg>همه</button>
+  <button data-go="map"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>مسیر</button>
+  <button data-go="control"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 6.5l1.8 2.3h-3.6zM12 17.5l-1.8-2.3h3.6zM6.5 12l2.3-1.8v3.6zM17.5 12l-2.3 1.8v-3.6z"/></svg>کنترل</button>
 </nav>
 
 <div id="dual" aria-label="دور موتور و سرعت">
@@ -1400,29 +1543,39 @@ const T = {
 const GO_DEV = { rpm:"rpm", spd:"speed", clt:"coolant", bat:"battery" };   // صفحه‌هایی که دستگاه با «go» باز می‌کنه
 
 /* ===== drawer: همه‌ی چیزهایی که نشون می‌دیم، مستقیم ===== */
-const IC = {
-  gauge:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
-  speed:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l-3-6"/><path d="M8 20h8"/>',
-  ov:'<rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><path d="M4 18h16M4 15h9"/>',
-  lcd:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
-  pad:'<path d="M12 3l3 4H9zM12 21l-3-4h6zM3 12l4-3v6zM21 12l-4 3V9z"/>',
-  temp:'<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
-  bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
-  fuel:'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M7 7h5v4H7z"/>',
-  engine:'<path d="M4 10h3l2-3h6v3h3v6h-3l-2 2H8l-2-2H4z"/>',
-  wave:'<path d="M3 12h3l3-7 4 14 3-7h5"/>',
-  trips:'<path d="M5 19c3 0 3-6 7-6s4 6 7 6"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="19" r="1.5"/><path d="M12 13V4l5 3-5 3"/>',
-  perf:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l5-6"/><path d="M7 16h.01M17 16h.01"/>',
-  diag:'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
-  map:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
-  comp:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 4-4 2 2-4z"/>',
-  tilt:'<path d="M3 18L21 8"/><path d="M3 18h18"/><path d="M15 18a6 6 0 0 0-1-3"/>',
-  remote:'<path d="M5 12a10 10 0 0 1 14 0"/><path d="M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="18" r="1.3"/>',
-  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+const IC = {   // v0.57: یه دست آیکون، خط ۱.۷۵، گوشه‌گرد
+  gauge:'<path d="M3.5 15.5a8.5 8.5 0 1 1 17 0"/><path d="M12 15.5l4.2-4.7"/><circle cx="12" cy="15.5" r="1.4"/><path d="M6.4 9.6l1 .9M12 6.5v1.3M17.6 9.6l-1 .9"/>',
+  speed:'<path d="M3.5 15.5a8.5 8.5 0 1 1 17 0"/><path d="M12 15.5L9 9.8"/><path d="M8 19.5h8"/>',
+  ov:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><path d="M3.5 15h17M3.5 19.5h11"/>',
+  lcd:'<rect x="3" y="4.5" width="18" height="12.5" rx="3"/><path d="M8.5 20.5h7M12 17v3.5"/>',
+  pad:'<circle cx="12" cy="12" r="8.5"/><path d="M12 6.5l1.8 2.3h-3.6zM12 17.5l-1.8-2.3h3.6zM6.5 12l2.3-1.8v3.6zM17.5 12l-2.3 1.8v-3.6z"/>',
+  temp:'<path d="M10 13.6V5.5a2 2 0 1 1 4 0v8.1a4 4 0 1 1-4 0z"/><path d="M12 9.5v6.5"/><path d="M17 6h2.5M17 9.5h2.5"/>',
+  bolt:'<path d="M13.2 2.8L5.5 13.4h5.8l-1 7.8 7.7-10.6h-5.8z"/>',
+  fuel:'<path d="M5 20.5V5.2c0-.9.7-1.7 1.7-1.7h6.6c.9 0 1.7.8 1.7 1.7v15.3"/><path d="M3.5 20.5h13"/><path d="M15 9h1.6c.8 0 1.4.6 1.4 1.4v5.4a1.5 1.5 0 0 0 3 0V8.6L18.4 6"/><rect x="7.3" y="6.5" width="5.4" height="4" rx="1"/>',
+  engine:'<path d="M3 10.5v5M3 13h2.5"/><path d="M5.5 9.5h3l1.6-2.5h5.4v2.5h2.2l1.3 1.8v4.4l-1.3 1.8h-2.2l-1.8 1.5H9.2l-1.7-1.5h-2z"/><path d="M19 12h2"/><path d="M10.5 4.5h4M12.5 4.5V7"/>',
+  wave:'<path d="M3 12.5h3.2l2.6-6.5 4 13 2.8-7.3 1.4 2.3H21"/>',
+  trips:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/>',
+  perf:'<path d="M3.5 15.5a8.5 8.5 0 0 1 14.8-5.7"/><path d="M12 15.5l6.5-6.2"/><circle cx="12" cy="15.5" r="1.4"/><path d="M20.4 13.2c.1.8.1 1.5.1 2.3"/>',
+  diag:'<path d="M10.3 4.3L2.9 17.2A2 2 0 0 0 4.6 20.2h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2M12 16.8v.2"/>',
+  map:'<path d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  comp:'<circle cx="12" cy="12" r="8.5"/><path d="M15.3 8.7l-2.1 4.5-4.5 2.1 2.1-4.5z"/>',
+  tilt:'<path d="M3 18.5L20.5 9"/><path d="M3 18.5h18"/><path d="M14.6 18.5a6 6 0 0 0-1-3.3"/>',
+  remote:'<path d="M4.5 10.5a10.5 10.5 0 0 1 15 0"/><path d="M7.6 13.6a6 6 0 0 1 8.8 0"/><circle cx="12" cy="17.5" r="1.5"/>',
+  set:'<path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.2 13.6l1.5 1.2-1.9 3.3-1.8-.7a7 7 0 0 1-1.9 1.1l-.3 1.9h-3.8l-.3-1.9a7 7 0 0 1-1.9-1.1l-1.8.7-1.9-3.3 1.5-1.2a7 7 0 0 1 0-2.2L3.3 9.2l1.9-3.3 1.8.7a7 7 0 0 1 1.9-1.1l.3-1.9h3.8l.3 1.9a7 7 0 0 1 1.9 1.1l1.8-.7 1.9 3.3-1.5 1.2a7 7 0 0 1 0 2.2z"/>',
+  car:'<path d="M4 15.5v2.8M20 15.5v2.8"/><path d="M3.5 15.5v-3l1.9-4.9A2 2 0 0 1 7.3 6.3h9.4a2 2 0 0 1 1.9 1.3l1.9 4.9v3z"/><path d="M3.5 12.5h17"/><circle cx="7.5" cy="15" r=".6"/><circle cx="16.5" cy="15" r=".6"/>',
+  // وضعیت‌های بدنه
+  b_lights:'<path d="M9.5 6.5c-3.6 0-5.5 2.4-5.5 5.5s1.9 5.5 5.5 5.5c1.3 0 2-1 2-2.4V8.9c0-1.4-.7-2.4-2-2.4z"/><path d="M15 8l5.5-1.5M15 12h5.5M15 16l5.5 1.5"/>',
+  b_turn:'<path d="M10 5.5L3.5 12 10 18.5V14.5h4.5V9.5H10z"/><path d="M18 9v6"/>',
+  b_brake:'<circle cx="12" cy="12" r="6"/><path d="M12 9v3.4M12 14.8v.2"/><path d="M4.4 6.5a9 9 0 0 0 0 11M19.6 6.5a9 9 0 0 1 0 11"/>',
+  b_doors:'<path d="M5 20.5h14"/><path d="M7 20.5V5.3c0-.6.4-1 1-.9l8.5 1.4c.5.1.9.5.9 1v13.7"/><path d="M13.5 12.5v1"/>',
+  b_lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/>',
+  b_park:'<circle cx="12" cy="12" r="8.5"/><path d="M10 16.5v-9h3a3 3 0 0 1 0 6h-3"/>',
+  b_rev:'<path d="M8.5 5.5v13"/><path d="M8.5 5.5h4.3a3.2 3.2 0 0 1 0 6.4H8.5"/><path d="M12.5 11.9l3.5 6.6"/>',
+  b_ac:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 6.5l2.5-2M9.5 19.5L12 17.5l2.5 2"/>',
 };
 /* ===== پوشه‌ها: همون ترتیب و رنگ منوی دستگاه (v32.23) ===== */
 const FOLD = [
-  {id:"dash", n:"داشبورد", c:"#4adaff", ic:"gauge", k:"rpm", s:"دور، سرعت، ماشین سه‌بعدی، برد", items:[["دور موتور","rpm"],["ماشین سه‌بعدی","car3d"]]},
+  {id:"dash", n:"داشبورد", c:"#4adaff", ic:"gauge", k:"rpm", s:"دور، سرعت، بدنه‌ی ماشین، برد", items:[["دور موتور","rpm"],["بدنه‌ی ماشین","car3d"]]},
   {id:"perf", n:"پرفورمنس", c:"#ff8eb5", ic:"perf", k:"hp", s:"قدرت، گشتاور، شتاب، رکوردها",
     items:[["خلاصه","car-perf"],["اسب و گشتاور","logs-pwr"],["رکوردها","sum-perf"]]},
   {id:"engine", n:"موتور", c:"#ffb96b", ic:"engine", k:"clt", s:"هوا و سوخت، دماها، ناک",
@@ -2625,7 +2778,7 @@ function devPageName(v){ const x=VIEW_DEV[v]; if (x) return Array.isArray(x) ? x
 function devGoCmd(v){
   const name=devPageName(v), short=devPage(v);
   if (name && PG.list.length && PG.fw===(S.d.fw||"")){                  // v0.40: فهرست فقط برای همون نسخه‌ی دستگاه (منوها جابه‌جا می‌شن)
-    const fo = Array.isArray(VIEW_DEV[v]) ? VIEW_DEV[v][0] : null, same=x=>!x.sub && x.name.toUpperCase()===name.toUpperCase() && (!fo || x.folder===fo);
+    const fo = Array.isArray(VIEW_DEV[v]) ? VIEW_DEV[v][0] : null, same=x=>x && !x.sub && String(x.name||"").toUpperCase()===name.toUpperCase() && (!fo || x.folder===fo);
     const p = PG.list.find(same);
     if (p) return "go "+p.go;
     const f = PG.list.find(x=>x.folder===name); if (f || name==="MAIN") return "go "+(name==="MAIN" ? "home" : name.toLowerCase());
@@ -4044,355 +4197,144 @@ const BODY_I = [["low","نور پایین"],["high","نور بالا"],["side","
   ["doorD","در راننده"],["doorP","در شاگرد"],["lock","قفل"],["rev","دنده عقب"],["ac","کولر"]];
 function renderBody(el, wrap){ const b=S.d.body; if (!el) return; (wrap||el).hidden = !b;
   if (!b) return; el.innerHTML = BODY_I.filter(([k])=>b[k]!=null).map(([k,n])=>`<span class="bpill${b[k]?" on":""}${b[k] && /^turn|hazard/.test(k)?" blink":""}${b[k] && /door|hbrake/.test(k)?" warn":""}">${n}</span>`).join(""); }
-/* ===== ماشین سه‌بعدی و دوبعدی (v0.50): چراغ‌ها، راهنما، ترمز، دنده عقب، درها، قفل، کولر از داده‌ی بدنه‌ی دستگاه (CAN ۲۰۶) ===== */
-const C3 = { ready:false, loading:false, raf:0, prev:null, prevOn:false, mode: store.get("c3mode") || "3d", style: store.get("c3style") || "toon",
-  colors:[["#eef1f4","سفید"],["#a7afb8","نقره‌ای"],["#15181d","مشکی"],["#9e1220","قرمز"],["#1b4fb8","آبی"],["#2a5c44","سبز"]],
-  color: store.get("c3color") || "#9e1220", idleAt:0, doorA:{D:0,P:0}, anim:null };
-function c3Script(src){ return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
-async function c3Open(){
-  c3Ui(); c3ModeApply(); c3StyleApply();
-  if (C3.mode==="3d" && !C3.ready){
-    if (C3.loading) return; C3.loading=true; $("c3msg").textContent="در حال آماده کردن مدل…"; $("c3msg").hidden=false;
-    try{ const B="https://cdn.jsdelivr.net/npm/three@0.147.0/";
-      if (!window.THREE) await c3Script(B+"build/three.min.js");
-      if (!THREE.OrbitControls) await c3Script(B+"examples/js/controls/OrbitControls.js");
-      if (!THREE.RoomEnvironment) await c3Script(B+"examples/js/environments/RoomEnvironment.js");
-      c3Init(); C3.ready=true; $("c3msg").hidden=true; c3StyleApply();
-    }catch(e){ $("c3msg").textContent="مدل سه‌بعدی بار نشد (اینترنت گوشی؟). نمای دوبعدی رو ببین."; C3.mode="2d"; c3ModeApply(); }
-    C3.loading=false;
-  }
-  cancelAnimationFrame(C3.raf); if (C3.mode==="3d" && C3.ready) c3Resize(); C3.raf=requestAnimationFrame(c3Loop);
-}
-function c3Stop(){ cancelAnimationFrame(C3.raf); C3.raf=0; }
-document.addEventListener("visibilitychange", ()=>{ if (document.hidden) c3Stop(); else if (S.view==="car3d"){ C3.raf=requestAnimationFrame(c3Loop); } });
-function c3Resize(){ const cv=$("c3cv"), b=cv.parentElement.getBoundingClientRect(); if (!C3.r || !b.width) return;
-  C3.r.setSize(b.width, b.height, false); C3.cam.aspect=b.width/b.height; C3.cam.updateProjectionMatrix();
-  const vf=C3.cam.fov*Math.PI/360, hf=Math.atan(Math.tan(vf)*C3.cam.aspect); C3.fit=Math.max(2.75/Math.tan(hf), 1.45/Math.tan(vf));
-  const dir=C3.cam.position.clone().sub(C3.ctl.target).normalize(); C3.cam.position.copy(C3.ctl.target).add(dir.multiplyScalar(C3.fit));
-  C3.ctl.maxDistance=C3.fit*1.9; C3.ctl.minDistance=Math.min(3.6, C3.fit*0.55); }
-window.addEventListener("resize", ()=>{ if (S.view==="car3d" && C3.mode==="3d") c3Resize(); });
-
-// ---------- مدل ----------
-const C3_BELT=0.975;
-function c3F(x, y){                                               // باریک شدن بدنه: جلو و عقب گرد، اتاق رو به بالا باریک‌تر
-  let s=1;
-  if (y>C3_BELT) s -= 0.2*Math.min(1,(y-C3_BELT)/0.47);
-  if (x>1.48) s -= 0.23*Math.pow((x-1.48)/0.58,2);
-  if (x<-1.62) s -= 0.15*Math.pow((-1.62-x)/0.44,2);
-  return Math.max(0.5, s);
-}
-function c3Taper(g){ const p=g.attributes.position; for (let i=0;i<p.count;i++) p.setZ(i, p.getZ(i)*c3F(p.getX(i), p.getY(i))); p.needsUpdate=true; g.computeVertexNormals(); return g; }
-function c3Ext(shape, depth, bev, segs=5, curve=36){ const T3=THREE; const g=new T3.ExtrudeGeometry(shape,{depth, bevelEnabled:bev>0, bevelThickness:bev, bevelSize:bev, bevelSegments:segs, curveSegments:curve}); g.translate(0,0,-depth/2); return g; }
-function c3Poly(pts){ const s=new THREE.Shape(); pts.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b)); return s; }
-// تکه‌ای که روی سطح بغل بدنه می‌شینه (z0 = فاصله‌ی سطح از وسط، قبل از باریک شدن)
-function c3Skin(shape, z0, side, t=0.008){ const g=new THREE.ExtrudeGeometry(shape,{depth:t, bevelEnabled:false, curveSegments:24}); g.translate(0,0, side>0 ? z0 : -z0-t); return c3Taper(g); }
-
-function c3Init(){
-  const T3=THREE, cv=$("c3cv");
-  const r = C3.r = new T3.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
-  r.setPixelRatio(Math.min(2, window.devicePixelRatio||1)); r.outputEncoding=T3.sRGBEncoding; r.toneMapping=T3.ACESFilmicToneMapping; r.toneMappingExposure=0.85;
-  const sc = C3.sc = new T3.Scene(); const pm=new T3.PMREMGenerator(r); sc.environment=C3.env=pm.fromScene(new T3.RoomEnvironment(), 0.03).texture;
-  const cam = C3.cam = new T3.PerspectiveCamera(30, 1, 0.1, 120); cam.position.set(5.2, 2.0, 4.4);
-  const ctl = C3.ctl = new T3.OrbitControls(cam, cv); ctl.target.set(0, 0.62, 0); ctl.enableDamping=true; ctl.dampingFactor=0.08; ctl.enablePan=false;
-  ctl.maxPolarAngle=Math.PI*0.495; ctl.autoRotate=true; ctl.autoRotateSpeed=0.5;
-  ctl.addEventListener("start", ()=>{ ctl.autoRotate=false; C3.anim=null; C3.idleAt=Date.now(); });
-  sc.add(new T3.HemisphereLight(0xcfe2ff, 0x140f0a, 0.35));
-  const key=new T3.DirectionalLight(0xffffff, 1.0); key.position.set(3,6,4); sc.add(key);
-  const rim=new T3.DirectionalLight(0x9fc4ff, 0.45); rim.position.set(-5,3,-4); sc.add(rim);
-
-  // زمین: کف تیره‌ی براق + سایه‌ی نرم + خط‌های راهنمای کف
-  const tex=(w,h,fn)=>{ const c=document.createElement("canvas"); c.width=w; c.height=h; fn(c.getContext("2d"),w,h); const t=new T3.CanvasTexture(c); t.encoding=T3.sRGBEncoding; return t; };
-  const shadow=tex(256,256,(x,w,h)=>{ const g=x.createRadialGradient(128,128,8,128,128,128); g.addColorStop(0,"rgba(0,0,0,.9)"); g.addColorStop(.6,"rgba(0,0,0,.5)"); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(0,0,w,h); });
-  const sh=C3.shadow=new T3.Mesh(new T3.PlaneGeometry(5.0,2.6), new T3.MeshBasicMaterial({map:shadow, transparent:true, depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.position.y=0.003; sc.add(sh);
-  const floorTex=tex(512,512,(x,w,h)=>{ const g=x.createRadialGradient(256,256,20,256,256,256); g.addColorStop(0,"#1a222c"); g.addColorStop(1,"#05070a"); x.fillStyle=g; x.fillRect(0,0,w,h);
-    x.strokeStyle="rgba(120,170,220,.10)"; x.lineWidth=1; for (let i=0;i<=16;i++){ const p=i*32; x.beginPath(); x.moveTo(p,0); x.lineTo(p,h); x.stroke(); x.beginPath(); x.moveTo(0,p); x.lineTo(w,p); x.stroke(); } });
-  const floor=C3.floor=new T3.Mesh(new T3.CircleGeometry(12,72), new T3.MeshStandardMaterial({map:floorTex, roughness:.75, metalness:.15, envMapIntensity:.25})); floor.rotation.x=-Math.PI/2; sc.add(floor);
-  const glowT = C3.glowT = tex(128,128,(x,w,h)=>{ const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.25,"rgba(255,255,255,.55)"); g.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=g; x.fillRect(0,0,w,h); });
-  const beamT = tex(128,512,(x,w,h)=>{ const g=x.createLinearGradient(0,h,0,0); g.addColorStop(0,"rgba(255,246,222,.95)"); g.addColorStop(1,"rgba(255,246,222,0)"); x.fillStyle=g; x.beginPath(); x.moveTo(54,h); x.lineTo(74,h); x.lineTo(w,0); x.lineTo(0,0); x.fill(); });
-  C3.beams=[-1,1].map(s=>{ const m=new T3.Mesh(new T3.PlaneGeometry(2.8,7.5), new T3.MeshBasicMaterial({map:beamT, transparent:true, opacity:0, depthWrite:false, blending:T3.AdditiveBlending})); m.rotation.x=-Math.PI/2; m.rotation.z=-Math.PI/2; m.position.set(5.75,0.01,s*0.62); sc.add(m); return m; });
-
-  const car = C3.car = new T3.Group(); sc.add(car);
-  const M = C3.M = {
-    paint: new T3.MeshPhysicalMaterial({color:new T3.Color(C3.color).convertSRGBToLinear(), metalness:.5, roughness:.34, clearcoat:1, clearcoatRoughness:.08, envMapIntensity:.55}),
-    glass: new T3.MeshPhysicalMaterial({color:0x05080c, metalness:.3, roughness:.05, clearcoat:1, envMapIntensity:.8}),
-    black: new T3.MeshStandardMaterial({color:0x0e1014, roughness:.55, metalness:.2}),
-    gloss: new T3.MeshPhysicalMaterial({color:0x07080a, roughness:.15, metalness:.3, clearcoat:1}),
-    chrome: new T3.MeshStandardMaterial({color:0xe6eaee, roughness:.12, metalness:1}),
-    lensC: new T3.MeshPhysicalMaterial({color:0xffffff, metalness:0, roughness:.02, transmission:.9, transparent:true, opacity:.35, envMapIntensity:1.2}),
-    lensR: new T3.MeshPhysicalMaterial({color:0x8a0510, metalness:.1, roughness:.08, clearcoat:1, transparent:true, opacity:.88}),
-    plate: new T3.MeshStandardMaterial({color:0xf2f4f6, roughness:.5}),
-  };
-  const W=1.48, BEV=0.11, ZS=W/2+BEV;                         // بدنه حدود ۱.۷ متر پهنا
-
-  // بدنه‌ی پایین (تا خط کمر)، با گودی چرخ‌ها
-  const lower=new T3.Shape();
-  lower.moveTo(-1.98,0.36); lower.lineTo(-1.66,0.31); lower.absarc(-1.26,0.31,0.395,Math.PI,0,true); lower.lineTo(0.88,0.30); lower.absarc(1.28,0.31,0.395,Math.PI,0,true); lower.lineTo(1.95,0.32);
-  lower.quadraticCurveTo(2.07,0.36,2.08,0.52); lower.quadraticCurveTo(2.08,0.70,1.97,0.77);
-  lower.quadraticCurveTo(1.55,0.86,1.05,0.95); lower.lineTo(1.0,C3_BELT); lower.lineTo(-1.90,C3_BELT);
-  lower.quadraticCurveTo(-2.04,0.96,-2.06,0.80); lower.quadraticCurveTo(-2.08,0.48,-1.98,0.36);
-  const body=new T3.Mesh(c3Taper(c3Ext(lower, W, BEV, 6, 40)), M.paint); car.add(body);
-  // اتاق: شیشه‌ی تیره (کل اتاق) + سقف و ستون‌ها رنگ بدنه
-  const WC=1.38, BC=0.06, ZC=WC/2+BC;
-  const cab=new T3.Shape(); cab.moveTo(1.06,C3_BELT-0.01); cab.lineTo(0.26,1.385); cab.quadraticCurveTo(0.10,1.455,-0.12,1.458); cab.lineTo(-1.32,1.432);
-  cab.quadraticCurveTo(-1.60,1.42,-1.74,1.30); cab.lineTo(-1.95,C3_BELT-0.01); cab.lineTo(1.06,C3_BELT-0.01);
-  car.add(new T3.Mesh(c3Taper(c3Ext(cab, WC, BC, 4, 30)), M.glass));
-  const roof=new T3.Shape(); roof.moveTo(0.30,1.39); roof.quadraticCurveTo(0.11,1.468,-0.12,1.472); roof.lineTo(-1.32,1.447); roof.quadraticCurveTo(-1.62,1.435,-1.77,1.31);
-  roof.lineTo(-1.70,1.29); roof.quadraticCurveTo(-1.58,1.40,-1.32,1.41); roof.lineTo(-0.12,1.43); roof.quadraticCurveTo(0.10,1.43,0.22,1.37); roof.lineTo(0.30,1.39);
-  const rg=c3Ext(roof, WC+0.02, BC, 4, 30); rg.translate(0,0.004,0); car.add(new T3.Mesh(c3Taper(rg), M.paint));
-  // ستون‌ها روی بغل اتاق: A (رنگ بدنه)، B (مشکی براق)، C (رنگ بدنه)
-  for (const sd of [-1,1]){
-    car.add(new T3.Mesh(c3Skin(c3Poly([[1.06,0.97],[0.27,1.39],[0.18,1.40],[0.96,0.97]]), ZC, sd, 0.01), M.paint));
-    car.add(new T3.Mesh(c3Skin(c3Poly([[-0.10,0.97],[-0.10,1.44],[-0.21,1.44],[-0.21,0.97]]), ZC, sd, 0.01), M.gloss));
-    car.add(new T3.Mesh(c3Skin(c3Poly([[-1.22,0.97],[-1.36,1.43],[-1.62,1.38],[-1.93,0.97]]), ZC, sd, 0.01), M.paint));
-    car.add(new T3.Mesh(c3Skin(c3Poly([[-1.92,C3_BELT-0.004],[1.04,C3_BELT-0.004],[1.04,C3_BELT+0.012],[-1.92,C3_BELT+0.012]]), ZC, sd, 0.012), M.chrome));   // نوار کروم خط کمر
-    // خط درها و دستگیره‌ها
-    for (const [x0,x1] of [[0.96,0.95],[-0.16,-0.17]]) car.add(new T3.Mesh(c3Skin(c3Poly([[x0,0.36],[x0,0.97],[x1,0.97],[x1,0.36]].map(([a,b])=>[a+0.004,b])), ZS, sd, 0.004), M.black));
-    car.add(new T3.Mesh(c3Skin(c3Poly([[-0.17,0.36],[-1.0,0.36],[-1.0,0.35],[-0.17,0.35]]), ZS, sd, 0.004), M.black));
-    // رکاب (زیر در) و گلگیرها
-    car.add(new T3.Mesh(c3Skin(c3Poly([[-0.86,0.30],[0.88,0.30],[0.88,0.38],[-0.86,0.38]]), ZS, sd, 0.03), M.black));
-  }
-  // جلو: جلوپنجره، کاپوت، پلاک، سپر
-  const grille=new T3.Mesh(new T3.BoxGeometry(0.05,0.15,0.86), new T3.MeshStandardMaterial({color:0x0a0c0f, roughness:.45, metalness:.4, emissive:0x3ab8ff, emissiveIntensity:0}));
-  grille.position.set(2.085,0.55,0); car.add(grille); C3.grille=grille;
-  const gTrim=new T3.Mesh(new T3.BoxGeometry(0.02,0.012,0.88), M.chrome); gTrim.position.set(2.075,0.632,0); car.add(gTrim);
-  const intake=new T3.Mesh(new T3.BoxGeometry(0.05,0.08,1.2), M.black); intake.position.set(2.06,0.38,0); car.add(intake);
-  const pf=new T3.Mesh(new T3.BoxGeometry(0.02,0.11,0.48), M.plate); pf.position.set(2.105,0.46,0); car.add(pf);
-  const pr=new T3.Mesh(new T3.BoxGeometry(0.02,0.11,0.48), M.plate); pr.position.set(-2.1,0.62,0); car.add(pr);
-  const diff=new T3.Mesh(new T3.BoxGeometry(0.06,0.1,1.3), M.black); diff.position.set(-2.045,0.40,0); car.add(diff);
-  const under=new T3.Mesh(new T3.BoxGeometry(3.9,0.12,1.5), M.black); under.position.set(0,0.24,0); car.add(under);
-  const wiper=new T3.Mesh(new T3.BoxGeometry(0.02,0.015,0.55), M.black); wiper.position.set(0.98,1.0,0.12); wiper.rotation.y=0.15; car.add(wiper);
-  // آینه‌ها
-  for (const sd of [-1,1]){ const m=new T3.Mesh(new T3.SphereGeometry(1,24,16), M.paint); m.scale.set(0.12,0.075,0.1); m.position.set(0.86,1.04,sd*0.99); car.add(m);
-    const arm=new T3.Mesh(new T3.BoxGeometry(0.08,0.03,0.12), M.black); arm.position.set(0.88,1.02,sd*0.89); car.add(arm); }
-
-  // ---------- چراغ‌ها: روی خود سطح بدنه (با پرتاب شعاع پیدا می‌شه)؛ پوسته‌ی مشکی + لنز + کاسه‌ی کروم + لامپ + هاله ----------
-  const lampMat=(c)=>new T3.MeshStandardMaterial({color:0x1a1a1a, emissive:c, emissiveIntensity:0, roughness:.2, metalness:.5});
-  const halo=(c, pos, s)=>{ const sp=new T3.Sprite(new T3.SpriteMaterial({map:glowT, color:c, transparent:true, opacity:0, depthWrite:false, blending:T3.AdditiveBlending})); sp.position.copy(pos); sp.scale.set(s,s,s); car.add(sp); return sp; };
-  const L = C3.L = { head:[], drl:[], ind:{L:[],R:[]}, tail:[], brake:[], rev:[] };
-  const H = C3.H = { head:[], ind:{L:[],R:[]}, tail:[], rev:[], drl:[] };
-  body.updateMatrixWorld(true); const ray=new T3.Raycaster();
-  const hit=(dirX, y, z)=>{ ray.set(new T3.Vector3(dirX*6, y, z), new T3.Vector3(-dirX,0,0)); const h=ray.intersectObject(body)[0]; if (!h) return null;
-    const n=h.face.normal.clone().transformDirection(body.matrixWorld).normalize(); return {p:h.point, n}; };
-  // یه تیکه که روی سطح، رو به بیرون می‌شینه
-  const onSurf=(geo, mat, at, out=0, sx=1, sy=1, sz=1)=>{ const m=new T3.Mesh(geo, mat); m.position.copy(at.p).addScaledVector(at.n, out);
-    m.lookAt(at.p.clone().addScaledVector(at.n, 2)); m.scale.set(sx,sy,sz); car.add(m); return m; };
-  const disc=(r)=>new T3.CircleGeometry(r, 40), dome=new T3.SphereGeometry(1, 32, 18, 0, Math.PI*2, 0, Math.PI/2).rotateX(Math.PI/2);
-  for (const sd of [-1,1]){
-    const side = sd<0 ? "L" : "R";
-    // ---- جلو: چراغ اصلی (دو کاسه)، نوار روز، راهنما ----
-    const hp=hit(1, 0.725, sd*0.56);
-    if (hp){
-      const shell=onSurf(new T3.SphereGeometry(1,40,24), M.gloss, hp, 0.0, 0.2, 0.075, 0.035); shell.rotateZ(0);
-      onSurf(new T3.SphereGeometry(1,40,24), M.lensC, hp, 0.006, 0.205, 0.078, 0.038);
-      for (const [dz, col, r, arr] of [[-0.07*sd, 0xfff4da, 0.042, "low"], [0.07*sd, 0xeaf3ff, 0.034, "high"]]){
-        const at=hit(1, 0.725, sd*0.56+dz) || hp;
-        onSurf(dome, M.chrome, at, -0.004, r, r, 0.022);
-        const b=onSurf(new T3.SphereGeometry(r*0.45, 16, 12), lampMat(col), at, 0.012); b.userData.kind=arr; L.head.push(b);
-      }
-      H.head.push(halo(0xfff1d6, hp.p.clone().addScaledVector(hp.n, 0.08), 0.6));
-    }
-    const dp=hit(1, 0.655, sd*0.58);
-    if (dp){ const d=onSurf(new T3.BoxGeometry(0.2,0.016,0.01), lampMat(0xd8ecff), dp, 0.008); L.drl.push(d); H.drl.push(halo(0xcfe6ff, dp.p.clone().addScaledVector(dp.n,0.05), 0.32)); }
-    const ip=hit(1, 0.725, sd*0.72) || hit(1, 0.725, sd*0.68);
-    if (ip){ const f=onSurf(new T3.SphereGeometry(1,16,12), lampMat(0xffa21a), ip, 0.004, 0.045, 0.03, 0.012); L.ind[side].push(f); H.ind[side].push(halo(0xffa21a, ip.p.clone().addScaledVector(ip.n,0.06), 0.42)); }
-    // ---- عقب: خوشه‌ی چراغ (عقب/ترمز، راهنما، دنده عقب) ----
-    const tp=hit(-1, 0.86, sd*0.6);
-    if (tp){
-      onSurf(new T3.SphereGeometry(1,40,24), M.gloss, tp, 0.0, 0.17, 0.12, 0.03);
-      onSurf(new T3.SphereGeometry(1,40,24), M.lensR, tp, 0.005, 0.175, 0.125, 0.033);
-      const tb=onSurf(new T3.BoxGeometry(0.22,0.06,0.01), lampMat(0xff1414), hit(-1,0.9,sd*0.6)||tp, 0.012); L.tail.push(tb);
-      const ti=onSurf(new T3.BoxGeometry(0.12,0.035,0.01), lampMat(0xffa21a), hit(-1,0.835,sd*0.64)||tp, 0.012); L.ind[side].push(ti);
-      const tr=onSurf(new T3.BoxGeometry(0.09,0.03,0.01), lampMat(0xffffff), hit(-1,0.79,sd*0.6)||tp, 0.012); L.rev.push(tr);
-      H.tail.push(halo(0xff2020, tp.p.clone().addScaledVector(tp.n,0.09), 0.65)); H.ind[side].push(halo(0xffa21a, tp.p.clone().addScaledVector(tp.n,0.08).setY(0.835), 0.45));
-      H.rev.push(halo(0xffffff, tp.p.clone().addScaledVector(tp.n,0.08).setY(0.79), 0.42));
-    }
-    // آینه: راهنمای کوچیک
-    const mi=new T3.Mesh(new T3.BoxGeometry(0.07,0.016,0.06), lampMat(0xffa21a)); mi.position.set(0.86,1.005,sd*1.04); car.add(mi); L.ind[side].push(mi);
-    H.ind[side].push(halo(0xffa21a, new T3.Vector3(0.86,1.0,sd*1.07), 0.25));
-  }
-  // چراغ ترمز سوم بالای شیشه‌ی عقب
-  const s3=new T3.Mesh(new T3.BoxGeometry(0.03,0.022,0.34), lampMat(0xff1414)); s3.position.set(-1.775,1.33,0); s3.rotation.z=0.6; car.add(s3); L.brake.push(s3);
-  H.stop3=halo(0xff2020, new T3.Vector3(-1.84,1.33,0), 0.45);
-
-  // ---------- درها: لولا جلو، باز = چرخش به بیرون ----------
-  const doorS=c3Poly([[0.95,0.37],[0.95,C3_BELT],[-0.16,C3_BELT],[-0.16,0.37]]);
-  const winS=c3Poly([[0.95,C3_BELT],[0.30,1.37],[-0.06,1.425],[-0.16,1.425],[-0.16,C3_BELT]]);
-  C3.doors={};
-  for (const [k,sd] of [["D",-1],["P",1]]){
-    // جای در روی بدنه (وقتی بازه): داخل تیره و صندلی
-    car.add(new T3.Mesh(c3Skin(doorS, ZS, sd, 0.002), new T3.MeshStandardMaterial({color:0x15181c, roughness:.9})));
-    const seat=new T3.Mesh(new T3.BoxGeometry(0.5,0.55,0.48), new T3.MeshStandardMaterial({color:0x24282f, roughness:.85})); seat.position.set(0.1,0.66,sd*0.42); car.add(seat);
-    const g=new T3.Group(); const hinge=0.95, zh=sd*ZS*c3F(hinge,0.6); g.position.set(hinge,0,zh);
-    const pg=c3Skin(doorS, ZS, sd, 0.03); pg.translate(-hinge,0,-zh); g.add(new T3.Mesh(pg, M.paint));
-    const wg=c3Skin(winS, ZC, sd, 0.012); wg.translate(-hinge,0,-zh); g.add(new T3.Mesh(wg, M.glass));
-    const hd=new T3.Mesh(new T3.BoxGeometry(0.16,0.03,0.025), M.chrome); hd.position.set(-0.95,0.87,sd*0.03); g.add(hd);
-    car.add(g); C3.doors[k]={g, sd};
-  }
-  // ---------- چرخ‌ها: لاستیک گرد، رینگ پنج‌پره، دیسک و کالیپر ----------
-  const prof=[]; const R=0.315, Wt=0.205; for (let i=0;i<=16;i++){ const a=-Math.PI/2+Math.PI*i/16; prof.push(new T3.Vector2(R-0.06+0.06*Math.cos(a)+0.0, Wt/2*Math.sin(a))); }
-  const tireG=new T3.LatheGeometry([new T3.Vector2(0.20,-Wt/2), ...prof, new T3.Vector2(0.20,Wt/2)], 48); tireG.rotateX(Math.PI/2);
-  const tireM=new T3.MeshStandardMaterial({color:0x111214, roughness:.9});
-  const rimM=new T3.MeshStandardMaterial({color:0xc3c9cf, metalness:1, roughness:.22});
-  C3.wheels=[];
-  for (const x of [-1.26,1.28]) for (const sd of [-1,1]){
-    const w=new T3.Group(); w.position.set(x,0.315,sd*0.735);
-    w.add(new T3.Mesh(tireG, tireM));
-    const disc=new T3.Mesh(new T3.CylinderGeometry(0.15,0.15,0.03,32), new T3.MeshStandardMaterial({color:0x6b7076, metalness:.8, roughness:.4})); disc.rotation.x=Math.PI/2; disc.position.z=sd*0.02; w.add(disc);
-    const cal=new T3.Mesh(new T3.BoxGeometry(0.1,0.12,0.06), new T3.MeshStandardMaterial({color:0xc4161c, roughness:.4})); cal.position.set(x>0?0.1:-0.1,0.08,sd*0.03); w.add(cal);
-    const lip=new T3.Mesh(new T3.TorusGeometry(0.205,0.012,10,48), rimM); lip.position.z=sd*0.085; w.add(lip);
-    for (let i=0;i<10;i++){ const a=i*Math.PI/5 + (i%2?0.12:-0.12)*0, sp=new T3.Mesh(new T3.BoxGeometry(0.028,0.2,0.02), rimM);
-      const ang=Math.floor(i/2)*Math.PI*2/5 + (i%2? 0.13 : -0.13); sp.position.set(Math.sin(ang)*0.1, Math.cos(ang)*0.1, sd*0.085); sp.rotation.z=-ang; w.add(sp); }
-    const hub=new T3.Mesh(new T3.CylinderGeometry(0.045,0.05,0.03,24), M.chrome); hub.rotation.x=Math.PI/2; hub.position.z=sd*0.09; w.add(hub);
-    car.add(w); C3.wheels.push(w);
-  }
-  // نور واقعی روی زمین
-  C3.spot=[-1,1].map(sd=>{ const l=new T3.SpotLight(0xfff1d0, 0, 15, 0.45, 0.6, 1.5); l.position.set(2.0,0.72,sd*0.6); l.target.position.set(8,0,sd*1.0); sc.add(l); sc.add(l.target); return l; });
-  C3.redGlow=new T3.PointLight(0xff2020, 0, 3.2, 2); C3.redGlow.position.set(-2.5,0.85,0); sc.add(C3.redGlow);
-  C3.ambO=[-1,1].map(sd=>{ const l=new T3.PointLight(0xffa21a, 0, 2.5, 2); l.position.set(0.3,0.9,sd*1.5); sc.add(l); return l; });
-  C3.revL=new T3.PointLight(0xffffff, 0, 3, 2); C3.revL.position.set(-2.6,0.6,0); sc.add(C3.revL);
-  c3ToonSetup();
-}
-
-// ---------- دوبعدی (از بالا) ----------
+/* ===== بدنه‌ی ماشین، دوبعدی از بالا (v0.57): چراغ‌ها، راهنما، ترمز، دنده عقب، درها، قفل، ترمز دستی، کولر از داده‌ی «body» دستگاه ===== */
+const C3 = { raf:0, prev:null, prevOn:false,
+  colors:[["#e9edf1","سفید"],["#a9b1ba","نقره‌ای"],["#1a1d22","مشکی"],["#b3121f","قرمز"],["#1d56c9","آبی"],["#24654a","سبز"],["#c9a36a","طلایی"]],
+  color: store.get("c3color") || "#b3121f", doorA:{D:0,P:0}, hudAt:0 };
 function c3Svg(){
-  return `<svg id="c3svg" viewBox="0 0 240 420" class="c2svg" aria-label="ماشین از بالا">
+  // جلوی ماشین بالاست؛ سمت چپ تصویر = سمت راننده
+  const tire=(x,y)=>`<rect x="${x-10}" y="${y-31}" width="20" height="62" rx="8" fill="#0b0d10"/><rect x="${x-6}" y="${y-25}" width="12" height="50" rx="5" fill="none" stroke="#2b3138" stroke-width="1.5"/>`;
+  return `<svg id="c3svg" viewBox="0 0 260 520" class="c2svg" role="img" aria-label="ماشین از بالا">
   <defs>
-    <linearGradient id="c2body" x1="0" x2="1"><stop offset="0" style="stop-color:var(--c2);stop-opacity:.75"/><stop offset=".5" style="stop-color:var(--c2)"/><stop offset="1" style="stop-color:var(--c2);stop-opacity:.75"/></linearGradient>
-    <linearGradient id="c2glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22303d"/><stop offset="1" stop-color="#070b10"/></linearGradient>
-    <linearGradient id="c2beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3d6" stop-opacity=".85"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
-    <radialGradient id="c2glow"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <filter id="c2blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <linearGradient id="c2paint" x1="0" x2="1">
+      <stop offset="0" style="stop-color:var(--c2)" stop-opacity=".62"/><stop offset=".16" style="stop-color:var(--c2)"/>
+      <stop offset=".5" style="stop-color:var(--c2)"/><stop offset=".84" style="stop-color:var(--c2)"/><stop offset="1" style="stop-color:var(--c2)" stop-opacity=".62"/></linearGradient>
+    <linearGradient id="c2shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="c2glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4a5c"/><stop offset=".55" stop-color="#121a24"/><stop offset="1" stop-color="#070a0f"/></linearGradient>
+    <linearGradient id="c2glassR" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2c3a4a"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+    <linearGradient id="c2beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff4da" stop-opacity=".9"/><stop offset=".45" stop-color="#fff4da" stop-opacity=".28"/><stop offset="1" stop-color="#fff4da" stop-opacity="0"/></linearGradient>
+    <radialGradient id="c2haloW"><stop offset="0" stop-color="#eaf4ff" stop-opacity=".9"/><stop offset="1" stop-color="#eaf4ff" stop-opacity="0"/></radialGradient><radialGradient id="c2haloR"><stop offset="0" stop-color="#ff2638" stop-opacity=".9"/><stop offset="1" stop-color="#ff2638" stop-opacity="0"/></radialGradient><radialGradient id="c2haloA"><stop offset="0" stop-color="#ffab1f" stop-opacity=".9"/><stop offset="1" stop-color="#ffab1f" stop-opacity="0"/></radialGradient>
+    <filter id="c2soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="c2glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="c2clip"><path d="M130 62 C176 62 200 74 203 104 L208 200 L208 400 C208 440 196 462 166 468 L94 468 C64 462 52 440 52 400 L52 200 L57 104 C60 74 84 62 130 62 Z"/></clipPath>
   </defs>
-  <g id="c2beams" opacity="0"><path d="M84 92 L40 0 L118 0 Z" fill="url(#c2beam)"/><path d="M156 92 L122 0 L200 0 Z" fill="url(#c2beam)"/></g>
-  <ellipse cx="120" cy="250" rx="78" ry="160" fill="#000" opacity=".45" filter="url(#c2blur)"/>
-  ${[[52,150],[188,150],[52,330],[188,330]].map(([x,y])=>`<rect x="${x-9}" y="${y-30}" width="18" height="60" rx="6" fill="#101214" stroke="#2a2e33"/>`).join("")}
-  <path id="c2shell" d="M120 92 C 160 92 184 100 186 124 L 190 200 L 190 330 C 190 372 178 398 150 404 L 90 404 C 62 398 50 372 50 330 L 50 200 L 54 124 C 56 100 80 92 120 92 Z" fill="url(#c2body)" stroke="#000" stroke-opacity=".35"/>
-  <path d="M120 100 C 150 100 172 106 176 124 L 178 150 L 62 150 L 64 124 C 68 106 90 100 120 100 Z" style="fill:var(--c2)" opacity=".55"/>
-  <path d="M68 168 C 90 156 150 156 172 168 L 168 200 L 72 200 Z" fill="url(#c2glass)"/>
-  <rect x="72" y="200" width="96" height="120" rx="10" style="fill:var(--c2)"/>
-  <path d="M74 324 L 166 324 L 170 356 C 146 366 94 366 70 356 Z" fill="url(#c2glass)"/>
-  <g id="c2doorD"><rect x="50" y="176" width="10" height="92" rx="4" style="fill:var(--c2)" stroke="#000" stroke-opacity=".4"/></g>
-  <g id="c2doorP"><rect x="180" y="176" width="10" height="92" rx="4" style="fill:var(--c2)" stroke="#000" stroke-opacity=".4"/></g>
-  <rect x="40" y="168" width="14" height="9" rx="4" style="fill:var(--c2)"/><rect x="186" y="168" width="14" height="9" rx="4" style="fill:var(--c2)"/>
-  <g class="c2l" id="c2mirL"><rect x="38" y="172" width="8" height="4" rx="2" fill="#ffa21a"/></g><g class="c2l" id="c2mirR"><rect x="194" y="172" width="8" height="4" rx="2" fill="#ffa21a"/></g>
-  <g class="c2l" id="c2headL"><circle cx="72" cy="104" r="16" fill="url(#c2glow)" opacity=".9"/><path d="M60 100 Q72 94 86 98 L84 106 Q72 104 62 108 Z" fill="#fff8e6"/></g>
-  <g class="c2l" id="c2headR"><circle cx="168" cy="104" r="16" fill="url(#c2glow)" opacity=".9"/><path d="M180 100 Q168 94 154 98 L156 106 Q168 104 178 108 Z" fill="#fff8e6"/></g>
-  <path d="M60 100 Q72 94 86 98 L84 106 Q72 104 62 108 Z" fill="none" stroke="#cfd6dd" stroke-width="1.2" opacity=".8"/><path d="M180 100 Q168 94 154 98 L156 106 Q168 104 178 108 Z" fill="none" stroke="#cfd6dd" stroke-width="1.2" opacity=".8"/>
-  <g class="c2l" id="c2drl"><rect x="64" y="111" width="22" height="3" rx="1.5" fill="#d8ecff"/><rect x="154" y="111" width="22" height="3" rx="1.5" fill="#d8ecff"/></g>
-  <g class="c2l" id="c2indFL"><circle cx="56" cy="114" r="5" fill="#ffa21a"/></g><g class="c2l" id="c2indFR"><circle cx="184" cy="114" r="5" fill="#ffa21a"/></g>
-  <g class="c2l" id="c2grille"><rect x="96" y="93" width="48" height="5" rx="2.5" fill="#3ab8ff"/></g>
-  <path d="M60 392 Q 64 402 84 403 L 84 394 Q 70 394 62 386 Z" fill="#5a0a10"/><path d="M180 392 Q 176 402 156 403 L 156 394 Q 170 394 178 386 Z" fill="#5a0a10"/>
-  <g class="c2l" id="c2tail"><path d="M60 392 Q 64 402 84 403 L 84 394 Q 70 394 62 386 Z" fill="#ff2a2a"/><path d="M180 392 Q 176 402 156 403 L 156 394 Q 170 394 178 386 Z" fill="#ff2a2a"/></g>
-  <g class="c2l" id="c2brake"><circle cx="72" cy="404" r="18" fill="#ff2020" opacity=".55" filter="url(#c2blur)"/><circle cx="168" cy="404" r="18" fill="#ff2020" opacity=".55" filter="url(#c2blur)"/><rect x="100" y="358" width="40" height="4" rx="2" fill="#ff2a2a"/></g>
-  <g class="c2l" id="c2indRL"><circle cx="58" cy="380" r="5" fill="#ffa21a"/></g><g class="c2l" id="c2indRR"><circle cx="182" cy="380" r="5" fill="#ffa21a"/></g>
-  <g class="c2l" id="c2rev"><circle cx="100" cy="402" r="5" fill="#fff"/><circle cx="140" cy="402" r="5" fill="#fff"/><circle cx="120" cy="414" r="26" fill="#fff" opacity=".25" filter="url(#c2blur)"/></g>
-  <g id="c2icons" font-size="13" text-anchor="middle" fill="#fff"><text id="c2lock" x="120" y="262"></text><text id="c2hb" x="120" y="284"></text><text id="c2ac" x="120" y="134"></text></g>
-  <text x="120" y="20" text-anchor="middle" font-size="10" fill="#8ca0b4">جلو</text>
+  <!-- نور جلو روی زمین -->
+  <g id="c2beams" class="c2l"><path d="M88 70 L30 -20 L126 -20 L104 70 Z" fill="url(#c2beam)"/><path d="M172 70 L230 -20 L134 -20 L156 70 Z" fill="url(#c2beam)"/></g>
+  <!-- هاله‌ها روی زمین -->
+  <g class="c2l" id="c2gRev"><ellipse cx="130" cy="492" rx="70" ry="22" fill="url(#c2haloW)"/></g>
+  <g class="c2l" id="c2gBrake"><ellipse cx="130" cy="484" rx="104" ry="26" fill="url(#c2haloR)"/></g>
+  <g class="c2l" id="c2gL"><circle cx="48" cy="80" r="26" fill="url(#c2haloA)"/><circle cx="50" cy="458" r="24" fill="url(#c2haloA)"/></g>
+  <g class="c2l" id="c2gR"><circle cx="212" cy="80" r="26" fill="url(#c2haloA)"/><circle cx="210" cy="458" r="24" fill="url(#c2haloA)"/></g>
+  <ellipse cx="130" cy="272" rx="92" ry="214" fill="#000" opacity=".5" filter="url(#c2soft)"/>
+  ${tire(52,140)}${tire(208,140)}${tire(52,392)}${tire(208,392)}
+  <!-- جای باز شدن درها (زیر در) -->
+  <g id="c2openD" class="c2l"><rect x="52" y="200" width="16" height="96" rx="5" fill="#05070a"/><rect x="60" y="214" width="16" height="56" rx="6" fill="#2a2f36"/></g>
+  <g id="c2openP" class="c2l"><rect x="192" y="200" width="16" height="96" rx="5" fill="#05070a"/><rect x="184" y="214" width="16" height="56" rx="6" fill="#2a2f36"/></g>
+  <!-- بدنه -->
+  <g id="c2body">
+    <path d="M130 62 C176 62 200 74 203 104 L208 200 L208 400 C208 440 196 462 166 468 L94 468 C64 462 52 440 52 400 L52 200 L57 104 C60 74 84 62 130 62 Z" fill="url(#c2paint)"/>
+    <g clip-path="url(#c2clip)">
+      <rect x="40" y="50" width="180" height="430" fill="url(#c2shade)"/>
+      <path d="M92 76 C110 70 150 70 168 76 L172 150 L88 150 Z" fill="#fff" opacity=".07"/>
+      <path d="M104 80 C96 110 94 130 96 150" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none"/>
+      <path d="M156 80 C164 110 166 130 164 150" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none"/>
+    </g>
+    <!-- شیشه‌ها و سقف -->
+    <path d="M70 172 C100 156 160 156 190 172 L182 216 C150 208 110 208 78 216 Z" fill="url(#c2glass)"/>
+    <path d="M78 216 C110 208 150 208 182 216 L184 356 C150 362 110 362 76 356 Z" style="fill:var(--c2)"/>
+    <path d="M78 216 C110 208 150 208 182 216 L184 356 C150 362 110 362 76 356 Z" fill="url(#c2shade)" opacity=".6"/>
+    <rect x="100" y="238" width="60" height="58" rx="12" fill="url(#c2glass)" opacity=".45"/>
+    <path d="M76 356 C110 362 150 362 184 356 L186 398 C150 410 110 410 74 398 Z" fill="url(#c2glassR)"/>
+    <path d="M70 172 L64 214 L64 350 L74 398" stroke="#000" stroke-opacity=".35" stroke-width="1.5" fill="none"/>
+    <path d="M190 172 L196 214 L196 350 L186 398" stroke="#000" stroke-opacity=".35" stroke-width="1.5" fill="none"/>
+    <!-- خط درها -->
+    <path d="M53 200 L66 200 M53 296 L66 296 M53 300 L66 300 M53 372 L66 372" stroke="#000" stroke-opacity=".45" stroke-width="1.4"/>
+    <path d="M207 200 L194 200 M207 296 L194 296 M207 300 L194 300 M207 372 L194 372" stroke="#000" stroke-opacity=".45" stroke-width="1.4"/>
+  </g>
+  <!-- درهای جلو (لولا سمت جلو، به بیرون باز می‌شن) -->
+  <g id="c2doorD" class="c2door" style="transform-origin:58px 201px"><path d="M52 201 L66 201 L66 295 L52 295 C50 260 50 236 52 201 Z" style="fill:var(--c2)"/><path d="M52 201 L66 201 L66 295 L52 295 C50 260 50 236 52 201 Z" fill="url(#c2shade)" opacity=".7"/><rect x="56" y="262" width="7" height="3" rx="1.5" fill="#000" opacity=".35"/></g>
+  <g id="c2doorP" class="c2door" style="transform-origin:202px 201px"><path d="M208 201 L194 201 L194 295 L208 295 C210 260 210 236 208 201 Z" style="fill:var(--c2)"/><path d="M208 201 L194 201 L194 295 L208 295 C210 260 210 236 208 201 Z" fill="url(#c2shade)" opacity=".7"/><rect x="197" y="262" width="7" height="3" rx="1.5" fill="#000" opacity=".35"/></g>
+  <!-- آینه‌ها و راهنمای روی آینه -->
+  <path d="M60 182 L40 176 C36 175 35 182 38 184 L60 192 Z" style="fill:var(--c2)"/><path d="M200 182 L220 176 C224 175 225 182 222 184 L200 192 Z" style="fill:var(--c2)"/>
+  <g class="c2l" id="c2mirL" filter="url(#c2glow)"><path d="M40 177 L50 180 L49 183 L39 181 Z" fill="#ffb12e"/></g>
+  <g class="c2l" id="c2mirR" filter="url(#c2glow)"><path d="M220 177 L210 180 L211 183 L221 181 Z" fill="#ffb12e"/></g>
+  <!-- چراغ‌های جلو: شیشه (خاموش) + روشن -->
+  <path id="c2lensL" d="M64 92 C72 78 88 72 104 72 L102 84 C88 86 76 92 68 102 Z" fill="#1c232c" stroke="#56606c" stroke-width="1"/>
+  <path id="c2lensR" d="M196 92 C188 78 172 72 156 72 L158 84 C172 86 184 92 192 102 Z" fill="#1c232c" stroke="#56606c" stroke-width="1"/>
+  <g class="c2l" id="c2head" filter="url(#c2glow)"><path d="M70 90 C78 80 88 77 100 76 L99 82 C88 84 79 88 72 96 Z" fill="#fffaf0"/><path d="M190 90 C182 80 172 77 160 76 L161 82 C172 84 181 88 188 96 Z" fill="#fffaf0"/></g>
+  <g class="c2l" id="c2drl" filter="url(#c2glow)"><path d="M67 99 C76 89 88 85 101 84" stroke="#dff1ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M193 99 C184 89 172 85 159 84" stroke="#dff1ff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
+  <g class="c2l" id="c2indFL" filter="url(#c2glow)"><path d="M60 100 C61 94 63 90 66 87 L69 92 C66 95 64 99 63 103 Z" fill="#ffab1f"/></g>
+  <g class="c2l" id="c2indFR" filter="url(#c2glow)"><path d="M200 100 C199 94 197 90 194 87 L191 92 C194 95 196 99 197 103 Z" fill="#ffab1f"/></g>
+  <!-- جلوپنجره (کولر) -->
+  <rect x="112" y="66" width="36" height="5" rx="2.5" fill="#0d1117" opacity=".55"/>
+  <g class="c2l" id="c2ac"><rect x="112" y="66" width="36" height="5" rx="2.5" fill="#62c8ff" filter="url(#c2glow)"/></g>
+  <!-- چراغ‌های عقب -->
+  <path id="c2tailLensL" d="M56 424 C58 446 70 460 92 466 L94 454 C78 450 68 440 64 424 Z" fill="#3a0a10"/>
+  <path id="c2tailLensR" d="M204 424 C202 446 190 460 168 466 L166 454 C182 450 192 440 196 424 Z" fill="#3a0a10"/>
+  <g class="c2l" id="c2tail"><path d="M58 428 C61 446 72 458 92 463 L93 456 C78 452 69 442 65 428 Z" fill="#ff3443" opacity=".75"/><path d="M202 428 C199 446 188 458 168 463 L167 456 C182 452 191 442 195 428 Z" fill="#ff3443" opacity=".75"/></g>
+  <g class="c2l" id="c2brake" filter="url(#c2glow)"><path d="M58 428 C61 446 72 458 92 463 L93 456 C78 452 69 442 65 428 Z" fill="#ff1f33"/><path d="M202 428 C199 446 188 458 168 463 L167 456 C182 452 191 442 195 428 Z" fill="#ff1f33"/><rect x="110" y="400" width="40" height="3.5" rx="1.75" fill="#ff1f33"/></g>
+  <g class="c2l" id="c2indRL" filter="url(#c2glow)"><path d="M56 416 L64 416 L64 426 L56 424 Z" fill="#ffab1f"/></g>
+  <g class="c2l" id="c2indRR" filter="url(#c2glow)"><path d="M204 416 L196 416 L196 426 L204 424 Z" fill="#ffab1f"/></g>
+  <g class="c2l" id="c2rev" filter="url(#c2glow)"><rect x="98" y="462" width="12" height="4" rx="2" fill="#f4fbff"/><rect x="150" y="462" width="12" height="4" rx="2" fill="#f4fbff"/></g>
+  <!-- نشان‌های روی سقف -->
+  <g id="c2badge" transform="translate(130 326)"></g>
 </svg>`;
 }
+const C2_ICON = {
+  lock:'<rect x="-7" y="-2" width="14" height="11" rx="3"/><path d="M-4.5 -2 V-5 a4.5 4.5 0 0 1 9 0 V-2"/>',
+  unlock:'<rect x="-7" y="-2" width="14" height="11" rx="3"/><path d="M-4.5 -2 V-5 a4.5 4.5 0 0 1 8.6 -1.8"/>',
+  park:'<circle r="9"/><path d="M-3 5 V-5 h4 a3 3 0 0 1 0 6 h-4"/>',
+};
 function c2Draw(b, blink){
   const sv=$("c3svg"); if (!sv) return; sv.style.setProperty("--c2", C3.color);
   const on=(id,v)=>{ const e=document.getElementById(id); if (e) e.classList.toggle("on", !!v); };
-  const side=b.side||b.low||b.high, tL=(b.turnL||b.hazard)&&blink, tR=(b.turnR||b.hazard)&&blink;
-  on("c2headL", b.low||b.high); on("c2headR", b.low||b.high); on("c2drl", side); on("c2tail", side||b.brake); on("c2brake", b.brake); on("c2rev", b.rev); on("c2grille", b.ac);
-  on("c2indFL", tL); on("c2indRL", tL); on("c2mirL", tL); on("c2indFR", tR); on("c2indRR", tR); on("c2mirR", tR);
-  const bm=document.getElementById("c2beams"); if (bm){ bm.style.opacity = b.high ? .75 : b.low ? .45 : 0; bm.style.transform = b.high ? "scaleY(1)" : "scaleY(.75)"; }
-  const d=(id,v,sd)=>{ const e=document.getElementById(id); if (e) e.style.transform = v ? `rotate(${sd*-58}deg)` : ""; };
-  d("c2doorD", b.doorD, -1); d("c2doorP", b.doorP, 1);   // در به بیرون باز می‌شه
-  const t=(id,s)=>{ const e=document.getElementById(id); if (e) e.textContent=s; };
-  t("c2lock", b.lock ? "🔒" : b.lock===0 ? "🔓" : ""); t("c2hb", b.hbrake ? "(P) ترمز دستی" : ""); t("c2ac", b.ac ? "❄" : "");
+  const head=b.low||b.high, side=b.side||head, tL=(b.turnL||b.hazard)&&blink, tR=(b.turnR||b.hazard)&&blink;
+  on("c2head", head); on("c2drl", side); on("c2tail", side && !b.brake); on("c2brake", b.brake); on("c2gBrake", b.brake); on("c2rev", b.rev); on("c2gRev", b.rev); on("c2ac", b.ac);
+  on("c2indFL", tL); on("c2indRL", tL); on("c2mirL", tL); on("c2gL", tL); on("c2indFR", tR); on("c2indRR", tR); on("c2mirR", tR); on("c2gR", tR);
+  const bm=$("c2beams"); if (bm){ bm.classList.toggle("on", !!head); bm.style.transform = b.high ? "scale(1.18,1.45)" : "scale(1,1)"; }
+  for (const [k,v,sd] of [["D",b.doorD,1],["P",b.doorP,-1]]){ C3.doorA[k]+= ((v?1:0)-C3.doorA[k])*.18; const e=$("c2door"+k); if (e) e.style.transform=`rotate(${sd*58*C3.doorA[k]}deg)`; on("c2open"+k, C3.doorA[k]>.05); }
+  const bd=$("c2badge"); if (bd){ const key=[b.lock, b.hbrake].join(); if (bd.dataset.k!==key){ bd.dataset.k=key; const g=[];
+      if (b.lock!=null) g.push(`<g class="c2ico ${b.lock?"lk":"ul"}" transform="translate(${b.hbrake?-16:0} 0)"><circle r="15"/><g>${C2_ICON[b.lock?"lock":"unlock"]}</g></g>`);
+      if (b.hbrake) g.push(`<g class="c2ico pk" transform="translate(${b.lock!=null?16:0} 0)"><circle r="15"/><g>${C2_ICON.park}</g></g>`);
+      bd.innerHTML=g.join(""); } }
 }
-// ---------- حلقه ----------
-const c3Ease=(a,b,k)=>a+(b-a)*k;
+// وضعیت‌ها زیر ماشین: هر کدوم یه کاشی کوچیک
+const C2_ST = [
+  ["lights","چراغ‌ها", b=>b.high?"نور بالا":b.low?"نور پایین":b.side?"چراغ کوچیک":"خاموش", b=>b.low||b.high||b.side, "", b=>b.low!=null||b.high!=null||b.side!=null],
+  ["turn","راهنما", b=>b.hazard?"فلاشر":b.turnL?"چپ":b.turnR?"راست":"خاموش", b=>b.hazard||b.turnL||b.turnR, "amb", b=>b.turnL!=null||b.turnR!=null||b.hazard!=null],
+  ["brake","ترمز", b=>b.brake?"گرفته":"آزاد", b=>b.brake, "red", b=>b.brake!=null],
+  ["doors","درها", b=>b.doorD&&b.doorP?"هر دو بازه":b.doorD?"راننده بازه":b.doorP?"شاگرد بازه":"بسته", b=>b.doorD||b.doorP, "amb", b=>b.doorD!=null||b.doorP!=null],
+  ["lock","قفل", b=>b.lock?"قفله":"بازه", b=>b.lock, "grn", b=>b.lock!=null],
+  ["park","ترمز دستی", b=>b.hbrake?"کشیده":"خوابیده", b=>b.hbrake, "red", b=>b.hbrake!=null],
+  ["rev","دنده عقب", b=>b.rev?"توی دنده‌ست":"نه", b=>b.rev, "", b=>b.rev!=null],
+  ["ac","کولر", b=>b.ac?"روشن":"خاموش", b=>b.ac, "ice", b=>b.ac!=null],
+];
 function c3State(){ if (C3.prevOn) return C3.prev || {}; return S.d.body || null; }
-function c3Loop(t){
-  if (S.view!=="car3d" || document.hidden){ C3.raf=0; return; }
-  const b=c3State()||{}, blink=(t%760)<420;
-  if (C3.mode==="2d") c2Draw(b, blink);
-  else if (C3.ready){
-    const L=C3.L, H=C3.H, E=(m,on,i)=>{ m.material.emissiveIntensity=c3Ease(m.material.emissiveIntensity, on?i:0, .3); }, O=(s,on,a)=>{ s.material.opacity=c3Ease(s.material.opacity, on?a:0, .3); };
-    const low=!!b.low, high=!!b.high, side=!!(b.side||low||high), tL=(b.turnL||b.hazard)&&blink, tR=(b.turnR||b.hazard)&&blink;
-    L.head.forEach(m=>E(m, m.userData.kind==="high" ? high : (low||high), m.userData.kind==="high" ? 7 : 5)); H.head.forEach(s=>O(s, low||high, high?1:.75));
-    L.drl.forEach(m=>E(m, side, 3)); H.drl.forEach(s=>O(s, side, .6));
-    L.ind.L.forEach(m=>m.material.emissiveIntensity=tL?5:0); L.ind.R.forEach(m=>m.material.emissiveIntensity=tR?5:0);
-    H.ind.L.forEach(s=>s.material.opacity=tL?.95:0); H.ind.R.forEach(s=>s.material.opacity=tR?.95:0);
-    C3.ambO[0].intensity=tL?1.4:0; C3.ambO[1].intensity=tR?1.4:0;
-    L.tail.forEach(m=>E(m, side||b.brake, b.brake?7:2)); H.tail.forEach(s=>O(s, side||b.brake, b.brake?1:.45));
-    L.brake.forEach(m=>E(m, b.brake, 7)); O(H.stop3, b.brake, .9); C3.redGlow.intensity=c3Ease(C3.redGlow.intensity, b.brake?2.6:side?.6:0, .3);
-    L.rev.forEach(m=>E(m, b.rev, 6)); H.rev.forEach(s=>O(s, b.rev, .9)); C3.revL.intensity=c3Ease(C3.revL.intensity, b.rev?2:0, .3);
-    C3.spot.forEach(l=>{ l.intensity=c3Ease(l.intensity, high?10:low?5:0, .25); l.distance=high?17:11; });
-    C3.beams.forEach(m=>{ m.material.opacity=c3Ease(m.material.opacity, high?.5:low?.3:0, .25); m.scale.set(1, high?1.3:1, 1); m.position.x=high?6.7:5.75; });
-    C3.grille.material.emissiveIntensity=c3Ease(C3.grille.material.emissiveIntensity, b.ac?1.0:0, .2);
-    for (const [k,on] of [["D",b.doorD],["P",b.doorP]]){ const d=C3.doors[k]; C3.doorA[k]=c3Ease(C3.doorA[k], on?1:0, .1); d.g.rotation.y = d.sd<0 ? -1.0*C3.doorA[k] : 1.0*C3.doorA[k]; }
-    if (C3.anim){ const a=C3.anim, f=Math.min(1,(t-(a.t0??=t))/550), e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2; C3.cam.position.lerpVectors(a.from, a.to, e); if (f>=1) C3.anim=null; }
-    if (!C3.ctl.autoRotate && !C3.anim && Date.now()-C3.idleAt > 12000) C3.ctl.autoRotate=true;
-    c3ToonTick(t); C3.ctl.update(); C3.r.render(C3.sc, C3.cam);
-  }
-  if ((C3.hudAt||0) < t-300){ C3.hudAt=t; c3Hud(); }
-  C3.raf=requestAnimationFrame(c3Loop);
-}
-function c3View(name){
-  if (C3.mode!=="3d" || !C3.ready) return; const T3=THREE, d=C3.fit||7, tgt=C3.ctl.target;
-  const dir={front:[1,0.18,0.02], side:[0.02,0.16,1], rear:[-1,0.2,0.02], top:[0.001,1,0.001], q:[0.75,0.33,0.62]}[name]; if (!dir) return;
-  const v=new T3.Vector3(...dir).normalize().multiplyScalar(d*({front:.62, rear:.62, top:.95, q:.9}[name]||1)).add(tgt);
-  C3.ctl.autoRotate=false; C3.idleAt=Date.now(); C3.anim={from:C3.cam.position.clone(), to:v};
-}
-function c3ModeApply(){
-  document.querySelectorAll("#c3mode button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.m===C3.mode));
-  $("c3cv").hidden = C3.mode!=="3d"; $("c3views").hidden = C3.mode!=="3d";
-  const s=$("c3svgbox"); s.hidden = C3.mode!=="2d"; if (C3.mode==="2d" && !s.innerHTML) { s.innerHTML=c3Svg(); }
-}
 function c3Hud(){
-  const b=c3State(), chip=(on,txt,cls="")=>`<span class="c3c ${on?"on "+cls:""}">${txt}</span>`;
-  $("c3hud").innerHTML = b ? chip(b.lock, b.lock?"🔒 قفل":"🔓 باز", "lk") + chip(b.hbrake, "ترمز دستی", "hot") + chip(b.ac, "❄ کولر", "ac") + chip(b.rev, "دنده عقب", "") : "";
-  if (C3.prevOn){ $("c3st").textContent="پیش‌نمایش — این‌ها داده‌ی واقعی ماشین نیستن"; $("c3st").className="note warnbox"; }
-  else { $("c3st").className="note"; $("c3st").textContent = S.d.body ? `زنده از ماشین · ${LK.liveAny ? "آخرین داده "+agoS(LK.liveAny) : ""}` : isLive() ? "داده‌ی بدنه نمیاد (فقط پژو ۲۰۶ با شبکه‌ی CAN، دستگاه v34.38 به بالا)" : "به دستگاه وصل نیستی"; }
-  if (C3.prevOn){ const save=S.d.body; S.d.body=C3.prev; renderBody($("c3body")); S.d.body=save; } else renderBody($("c3body"));
+  const b=c3State();
+  $("c3hud").innerHTML = b ? C2_ST.filter(s=>s[5](b)).map(([k,n,txt,act,cls])=>`<div class="c2st ${act(b)?"on "+cls:""}"><svg viewBox="0 0 24 24">${IC["b_"+k]||""}</svg><div><small>${n}</small><b>${txt(b)}</b></div></div>`).join("") : "";
+  const st=$("c3st");
+  if (C3.prevOn){ st.textContent="پیش‌نمایش — داده‌ی واقعی ماشین نیست"; st.className="note warnbox"; }
+  else { st.className="note"; st.textContent = S.d.body ? `زنده از ماشین${LK.liveAny ? " · آخرین داده "+agoS(LK.liveAny) : ""}` : isLive() ? "داده‌ی بدنه از ماشین نمیاد. این بخش فعلاً برای پژو ۲۰۶ با شبکه‌ی CAN کار می‌کنه." : "به دستگاه وصل نیستی."; }
 }
 function c3Ui(){
   $("c3cols").innerHTML = C3.colors.map(([c,n])=>`<button class="c3col" style="--c:${c}" data-c3c="${c}" aria-label="${n}" aria-pressed="${c===C3.color}"></button>`).join("");
   $("c3prev").innerHTML = BODY_I.map(([k,n])=>`<button class="bpill${C3.prev?.[k]?" on":""}" data-c3p="${k}">${n}</button>`).join("");
 }
+function c3Open(){ const s=$("c3svgbox"); if (!s.innerHTML) s.innerHTML=c3Svg(); c3Ui(); c3Hud(); cancelAnimationFrame(C3.raf); C3.raf=requestAnimationFrame(c3Loop); }
+function c3Stop(){ cancelAnimationFrame(C3.raf); C3.raf=0; }
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden) c3Stop(); else if (S.view==="car3d") C3.raf=requestAnimationFrame(c3Loop); });
+function c3Loop(t){
+  if (S.view!=="car3d" || document.hidden){ C3.raf=0; return; }
+  c2Draw(c3State()||{}, (t%760)<420);
+  if (C3.hudAt < t-300){ C3.hudAt=t; c3Hud(); }
+  C3.raf=requestAnimationFrame(c3Loop);
+}
 document.addEventListener("click", e=>{
-  const c=e.target.closest("[data-c3c]"); if (c){ C3.color=c.dataset.c3c; store.set("c3color", C3.color); C3.M?.paint.color.set(C3.color).convertSRGBToLinear(); C3.tPaint?.color.set(C3.color).convertSRGBToLinear(); c3Ui(); }
+  const c=e.target.closest("[data-c3c]"); if (c){ C3.color=c.dataset.c3c; store.set("c3color", C3.color); c3Ui(); }
   const p=e.target.closest("[data-c3p]"); if (p){ C3.prev ||= {}; C3.prev[p.dataset.c3p] = C3.prev[p.dataset.c3p] ? 0 : 1; C3.prevOn = Object.values(C3.prev).some(Boolean); c3Ui(); c3Hud(); }
-  const st=e.target.closest("#c3style [data-s]"); if (st){ C3.style=st.dataset.s; store.set("c3style", C3.style); c3StyleApply(); }
-  const m=e.target.closest("#c3mode [data-m]"); if (m){ C3.mode=m.dataset.m; store.set("c3mode", C3.mode); c3Open(); }
-  const v=e.target.closest("[data-c3v]"); if (v) c3View(v.dataset.c3v);
   if (e.target.closest("#bodyDash")) go("car3d");
 });
-
-// ---------- v0.51: سبک «کارتونی قدیمی»: رنگ‌های تخت سه‌سایه، خط دور سیاه، کف کاغذی، لرزش و بالا و پایین پریدن ----------
-function c3ToonSetup(){
-  const T3=THREE, car=C3.car;
-  const gm=new T3.DataTexture(new Uint8Array([70,150,255]), 3, 1, T3.RedFormat); gm.minFilter=gm.magFilter=T3.NearestFilter; gm.needsUpdate=true;
-  const toon=(c)=>new T3.MeshToonMaterial({color:c, gradientMap:gm});
-  const tPaint=toon(new T3.Color(C3.color).convertSRGBToLinear()); C3.tPaint=tPaint;
-  const map=new Map([[C3.M.paint,tPaint],[C3.M.glass,toon(0x23384a)],[C3.M.black,toon(0x1c1714)],[C3.M.gloss,toon(0x16120f)],[C3.M.chrome,toon(0xe8dcc0)],[C3.M.plate,toon(0xf4ead2)],[C3.M.lensC,toon(0xfdf6e0)],[C3.M.lensR,toon(0xb3241c)]]);
-  // خط دور: همون شکل، کمی بزرگ‌تر به سمت بیرون، پشت‌ورو و سیاه
-  const ol=new T3.MeshBasicMaterial({color:0x120a05, side:T3.BackSide});
-  ol.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = position + normal * 0.034;"); };
-  C3.swap=[]; C3.outl=[];
-  car.traverse(o=>{ if (!o.isMesh) return; const t=map.get(o.material); if (t) C3.swap.push({o, real:o.material, toon:t});
-    const big = o.geometry && (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)).radius*Math.max(o.scale.x,o.scale.y,o.scale.z) > 0.09;
-    if (big && t){ const m=new T3.Mesh(o.geometry, ol); m.userData.outline=1; o.add(m); C3.outl.push(m); } });
-  C3.floorReal=C3.floor.material; C3.floorToon=toon(0xbfa070);
-}
-function c3StyleApply(){
-  const toon = C3.style==="toon"; $("c3box")?.classList.toggle("toon", toon); $("c3svg")?.classList.toggle("toon", toon);
-  document.querySelectorAll("#c3style button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===C3.style));
-  if (!C3.ready) return;
-  C3.swap.forEach(s=>s.o.material = toon ? s.toon : s.real); C3.outl.forEach(m=>m.visible=toon);
-  C3.floor.material = toon ? C3.floorToon : C3.floorReal; C3.r.toneMapping = toon ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-  C3.sc.environment = toon ? null : C3.env; C3.shadow.material.opacity = toon ? .55 : 1;
-  C3.swap.forEach(s=>{ s.o.material.needsUpdate=true; });
-}
-function c3ToonTick(t){
-  if (C3.style!=="toon"){ C3.car.position.y=0; C3.car.scale.set(1,1,1); C3.car.rotation.z=0; return; }
-  const b=Math.abs(Math.sin(t/240));                                  // بالا و پایین پریدن مثل کارتون‌های قدیمی
-  C3.car.position.y = 0.03*b; C3.car.scale.set(1+0.012*(1-b), 1-0.025*(1-b), 1+0.012*(1-b)); C3.car.rotation.z = 0.012*Math.sin(t/380);
-  C3.wheels.forEach(w=>{ w.rotation.z -= 0.06; });                     // چرخ‌ها درجا می‌چرخن
-}
 
 /* ===== v0.49: توضیح کامل هر کد خطا (همون جدول و منطق خود دستگاه، dtc_db.js) ===== */
 function dtcSystem(c){                                            // مال کجاست (مثل dtcCategory دستگاه)
@@ -4681,6 +4623,29 @@ function dgText(){
   const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""}${RX.lastErr?` · last err: ${RX.lastErr}`:""} · ble ${LK.ble?"on":"off"} rx ${LK.bleRxMs?Math.round((Date.now()-LK.bleRxMs)/1000)+"s":"never"} live ${["ble","net","wifi"].map(k=>k+":"+(LK.liveMs[k]?Math.round((Date.now()-LK.liveMs[k])/1000)+"s":"-")).join(" ")} · net ${LK.net?"on":"off"}`;
   return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""} · car ${S.d.ecuLive?"connected":"not connected"}\n${rx}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
 }
+/* v0.57: آزمایش دستگاه */
+const ST = { rows:[], busy:false };
+const waitFor = (fn, ms) => new Promise(ok=>{ const t0=Date.now(), k=setInterval(()=>{ let v=false; try{ v=fn(); }catch(e){} if (v || Date.now()-t0>ms){ clearInterval(k); ok(!!v); } }, 150); });
+function stDraw(){ $("stList").innerHTML = ST.rows.map(r=>`<div class="strow ${r.ok==null?"run":r.ok?"ok":"bad"}"><i></i><b>${esc(r.n)}</b><span>${esc(r.d||"")}</span></div>`).join(""); }
+function stText(){ return `EyeBox self-test · fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""} · ${linkName()||"no link"} · auth ${AUTH.last||"-"}\n` + ST.rows.map(r=>`${r.ok?"OK ":"BAD"} ${r.c.padEnd(9)} ${r.d||""}`).join("\n") + (S.diag ? "\n--- diaglog (BLE/APP)\n"+S.diag.filter(l=>/BLE|APP/.test(l)).slice(-25).join("\n") : ""); }
+async function stRun(){
+  if (ST.busy) return; if (!isLive()){ toast("اول به دستگاه وصل شو","hot"); return; } ST.busy=true; ST.rows=[]; $("stRun").disabled=true;
+  const step = async (n, c, fn) => { const r={n, c, ok:null}; ST.rows.push(r); stDraw(); try{ const v=await fn(); r.ok=!!v.ok; r.d=v.d; }catch(e){ r.ok=false; r.d=String(e); } stDraw(); };
+  await step("اتصال", "link", async()=>({ok:true, d:`${linkName()} · نسخه‌ی ${S.d.fw||"؟"}`}));
+  await step("قفل گوشی", "auth", async()=>({ok: !LK.ble || AUTH.last==="ok" || AUTH.last==="old", d: !LK.ble ? "از بلوتوث وصل نیستیم" : AUTH.last==="ok" ? "باز شد (ok auth)" : AUTH.last==="old" ? "دستگاه قفل نداشت" : "باز نشده: "+(AUTH.last||"جواب نیومد")}));
+  await step("پینگ", "ping", async()=>{ const t0=Date.now(), p=hsWait("pong", 5000); send("ping", true); const r=await p; return {ok:!!r, d: r ? `pong در ${Date.now()-t0} میلی‌ثانیه` : "جواب نیومد"}; });
+  await step("داده‌ی زنده", "get", async()=>{ const a=LK.liveAny||0; send("get", true); const ok=await waitFor(()=>(LK.liveAny||0)>a, 5000);
+    const k=Object.keys(S.d||{}).filter(x=>S.d[x]!=null); return {ok, d: ok ? `اومد · دور ${S.d.rpm??"--"} · ${k.length} مقدار` : "۵ ثانیه چیزی نیومد"}; });
+  await step("تنظیمات", "cfg", async()=>{ const a=S.devCfg; S.devCfg=null; send("cfg", true); const ok=await waitFor(()=>S.devCfg, 6000); if (!ok) S.devCfg=a; return {ok, d: ok ? Object.keys(S.devCfg).length+" تنظیم" : "نیومد"}; });
+  await step("فرم تنظیمات", "cfgmeta", async()=>{ const a=S.meta; S.meta=null; send("cfgmeta", true); const ok=await waitFor(()=>S.meta, 8000); if (!ok) S.meta=a; return {ok, d: ok ? S.meta.length+" مورد" : "نیومد"}; });
+  await step("تاریخچه", "histinfo", async()=>{ const p=hsWait("info", 8000); send("histinfo", true); const i=await p; return {ok:!!i, d: i ? `آخرین رکورد #${i.last} · ${Math.round((+i.bytes||0)/1024)}KB` : "نیومد"}; });
+  await step("صفحه‌ها", "pages", async()=>{ const p=hsWait("pages", 8000); send("pages", true); const r=await p; return {ok:!!r, d: r ? (PG.list?.length||0)+" صفحه" : "نیومد"}; });
+  await step("پروفایل ماشین", "prof", async()=>{ const a=PF.list.join(); send("prof", true); const ok=await waitFor(()=>PF.list.length && (PF.list.join()!==a || PF.name), 5000); return {ok, d: ok ? PF.list.join("، ")+" · فعال: "+PF.name : "نیومد"}; });
+  await step("دفترچه‌ی دستگاه", "diaglog", async()=>{ S.diag=null; send("diaglog", true); const ok=await waitFor(()=>S.diag, 8000); return {ok, d: ok ? S.diag.length+" خط" : "نیومد"}; });
+  ST.busy=false; $("stRun").disabled=false; const bad=ST.rows.filter(r=>!r.ok).length; toast(bad ? `${fa(bad)} مورد جواب نداد` : "همه جواب دادن ✓", bad?"hot":"ok");
+}
+$("stRun").onclick=stRun;
+$("stCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(stText()); toast("کپی شد","ok"); }catch(e){ toast("کپی نشد"); } };
 function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
 $("dgGet").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم"); dgRender(); return; } if (!fwAtLeast("34.0")){ toast("این کار آی‌باکس v34 رو لازم داره"); dgRender(); return; } send("diaglog"); };
 $("dgCopy").onclick=async()=>{ dgRender(); try{ await navigator.clipboard.writeText(dgText()); toast("کپی شد", "ok"); }catch(e){ toast("کپی نشد"); } };
@@ -4933,6 +4898,7 @@ const REPLY_FA = { "err unknown page":"این صفحه روی دستگاه پی�
   "err navlink: device has no internet":"دستگاه اینترنت نداره؛ لینک رو خود گوشی باز می‌کنه" };
 function replyMsg(r){
   r=String(r).trim();
+  if (r==="pong" || r==="ok pong"){ hsWake("pong", 1); return; }
   { const m=r.match(/^(?:ok|err) (\S+)/); if (m) hsWake("r:"+m[1], r); }
   if (authReply(r)) return;
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
@@ -4994,7 +4960,7 @@ function parseLines(buf){
   let i; while((i=buf.indexOf("\n"))>=0){
     const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
     if (!line) continue;
-    if (line.startsWith("nav ")){ replyMsg(line); continue; }
+    if (line.startsWith("nav ") || /^(pong|ok\b|err\b)/.test(line)){ RX.ok++; replyMsg(line); continue; }   // v0.57: جواب ساده‌ی متنی
     let m=null;
     if (line[0]==="{"){ try{ m=safeJSON(line); }catch(e){} }          // safeJSON خودش خراب رو می‌شمره
     else rxBad(line);
@@ -5011,6 +4977,7 @@ function sentNote(c, quiet){ const s = /^wifi add/.test(c) ? "wifi add" : /^(aut
 async function send(c, quiet){
   sentNote(c, quiet);
   for (let tr=0; tr<2; tr++){
+    if (LK.ble && bleRx && AUTH.gate && !/^(auth|bind|ping)\b/.test(c)) await AUTH.gate;   // v0.57: اول قفل باز بشه
     if (LK.ble && bleRx){ try{ await bleQueue(c); return true; }catch(e){} }
     if (LK.wifi){ try{ const r=await fetch(`http://${LK.ip}/cmd?c=${encodeURIComponent(c)}`); const t=(await r.text()).trim(); if (t) replyMsg(t); return true; }catch(e){} }
     if (LK.mq && LK.netSrv && LK.pair && LK.net){ netSend(c); return true; }
@@ -5063,7 +5030,8 @@ async function bleOpen(){
   await bleReady(quick);
 }
 async function bleReady(quick){
-  await sendWait("pair"); if (!quick){ await sendWait("cfg"); await sendWait("data"); }   // v0.44: یکی‌یکی، هر کدوم بعد از جواب قبلی
+  AUTH.ready=true;
+  await sendWait("pair", 4000); if (!quick){ await sendWait("cfg"); await sendWait("data"); }   // v0.44: یکی‌یکی، هر کدوم بعد از جواب قبلی
   if (!quick) addLog("ok","با بلوتوث وصل شد");
   onLinkUp();
 }
@@ -5071,12 +5039,14 @@ async function bleReady(quick){
 // فقط بار اول ساخته می‌شه و دیگه هیچ‌وقت عوض نمی‌شه (دستگاه با همین این گوشی رو می‌شناسه)
 function bleTok(){ let t=store.get("bleTok"); if (!t){ const a=new Uint8Array(12); crypto.getRandomValues(a); t=[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); store.set("bleTok", t); } return t; }
 // last = جواب آخرین auth همین اتصال: "ok" | "need" (err auth) | "old" (جواب نیومد) | null (هنوز نپرسیدیم)
-const AUTH = { wait:null, last:null };
+const AUTH = { wait:null, last:null, gate:null, ready:false, reAt:0 };
+// v0.57: تا ۸ ثانیه صبر (دستگاه جواب رو توی حلقه‌ی اصلیش می‌فرسته و گاهی کنده)، ۳.۵ ثانیه بی‌جواب = یه بار دیگه
 function bleAuth(){
-  AUTH.last=null;
-  return new Promise(res=>{ const done=v=>{ if (!AUTH.wait) return; AUTH.wait=null; AUTH.last=v; clearTimeout(t); res(v); };
-    AUTH.wait=done; const t=setTimeout(()=>done("old"), 2500);           // جواب نیومد: یا نسخه‌ی قدیمی، یا بعداً «err locked» میاد
-    send("auth "+bleTok(), true); });
+  AUTH.last=null; AUTH.ready=false; let openGate;
+  AUTH.gate = new Promise(r=>openGate=r);
+  return new Promise(res=>{ const done=v=>{ if (!AUTH.wait) return; AUTH.wait=null; AUTH.last=v; clearTimeout(t); clearTimeout(t2); AUTH.gate=null; openGate(); res(v); };
+    AUTH.wait=done; const t=setTimeout(()=>done("old"), 8000), t2=setTimeout(()=>bleQueue("auth "+bleTok()).catch(()=>{}), 3500);
+    sentNote("auth x", true); bleQueue("auth "+bleTok()).catch(()=>{}); });
 }
 function bindOpen(){
   if (!$("bindDlg").hidden) return;
@@ -5085,7 +5055,8 @@ function bindOpen(){
 }
 function bindClose(){ $("bindDlg").hidden=true; }
 function authReply(r){
-  if (r==="ok auth"){ if (AUTH.wait) AUTH.wait("ok"); else AUTH.last="ok";       // دستگاه این گوشی رو می‌شناسه
+  if (r==="ok auth"){ if (AUTH.wait) AUTH.wait("ok"); else { const was=AUTH.last; AUTH.last="ok";       // دستگاه این گوشی رو می‌شناسه
+      if (LK.ble && (was==="old" || was==="re" || !AUTH.ready)){ addLog("info","قفل دستگاه دیرتر باز شد؛ داده‌ها دوباره خواسته شد"); bleReady(was==="re"); } }
     if (!$("bindDlg").hidden) bindClose(); return true; }                        // پنجره‌ی کد بی‌خودی باز مونده بود: ببند
   if (r==="err auth"){ if (AUTH.wait) AUTH.wait("need"); else AUTH.last="need"; return true; }
   if (r==="err unknown command" && AUTH.wait){ AUTH.wait("old"); return true; }
@@ -5094,7 +5065,9 @@ function authReply(r){
   if (r==="err bind"){ $("bindSt").textContent="کد اشتباهه؛ دوباره بزن."; $("bindIn").select(); vib([60,40,60]); return true; }
   if (r==="err bind expired"){ $("bindSt").textContent="وقتش تموم شد؛ «کد تازه» رو بزن."; return true; }
   // پنجره‌ی کد فقط وقتی: auth در جریان نیست، و جوابش «err auth» بوده یا اصلاً نیومده (نه وقتی «ok auth» گرفتیم)
-  if (r==="err locked"){ if (LK.ble && !AUTH.wait && AUTH.last!=="ok") bindOpen(); return true; }
+  if (r==="err locked"){ if (!LK.ble || AUTH.wait) return true;
+    if (Date.now()-AUTH.reAt > 6000){ AUTH.reAt=Date.now(); AUTH.last="re"; bleQueue("auth "+bleTok()).catch(()=>{}); return true; }   // v0.57: اول دوباره خودمون رو معرفی کن
+    if (AUTH.last!=="ok") bindOpen(); return true; }
   if (r==="ok blereset"){ toast("همه‌ی گوشی‌ها پاک شدن؛ هر گوشی باید دوباره کد بزنه", "ok", 3500); return true; }
   return false;
 }
@@ -5114,7 +5087,7 @@ const bleFresh = () => Date.now()-(LK.bleLiveMs||0) < 4000;          // v0.37: �
 setInterval(()=>{
   if (!LK.ble || !bleRx) return;
   const q = Date.now() - Math.max(LK.bleLiveMs||0, LK.bleAt||0);       // v0.39: از آخرین داده‌ی زنده‌ی سالم، نه هر بسته‌ای
-  if (q > 6000 && !HS.busy && Date.now()-(LK.getAt||0) > 10000){ LK.getAt=Date.now(); bleQueue("get").catch(()=>{}); netHello(); }
+  if (q > 6000 && !HS.busy && !AUTH.gate && Date.now()-(LK.getAt||0) > 10000){ LK.getAt=Date.now(); bleQueue("get").catch(()=>{}); netHello(); }
   else if (!bleFresh() && Date.now()-(LK.bleAt||0) > 6000 && Date.now()-(LK.helloAt||0) > 25000) netHello();   // بسته میاد ولی خرابه: اینترنت هم بگه «یکی نگاه می‌کنه»
   const silent = Date.now() - Math.max(LK.bleRxMs||0, LK.bleAt||0);      // v0.42: هیچ بسته‌ای (نه فقط داده‌ی زنده)
   if (silent > 30000 && Date.now()-(LK.bleAt||0) > 40000 && !HS.busy && !LK.bleKick){ LK.bleKick=true; addLog("warn","بلوتوث وصل بود ولی داده نمی‌داد؛ از نو وصل می‌شه");
