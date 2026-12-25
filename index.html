@@ -1506,7 +1506,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.58</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.59</span></div></div>
     </div>
   </section>
 </main>
@@ -4303,6 +4303,7 @@ const ltClamp = s => { const horn = s.fn===15, c=(v,a,b)=>Math.max(a, Math.min(b
   return { fn:s.fn, count:c(s.count, 1, horn?2:5), on:c(s.on, 100, horn?300:3000), off:c(s.off, 0, 3000) }; };
 const ltStr = L => L.map(s=>{ s=ltClamp(s); return `${s.fn}:${s.count}:${s.on}:${s.off}`; }).join(",");
 function ltParse(t){ return String(t||"").trim().split(/[,\s]+/).map(x=>x.split(":").map(Number)).filter(a=>a.length>=4 && LT_FN[a[0]]).slice(0,12).map(([fn,count,on,off])=>ltClamp({fn,count,on,off})); }
+const ltOk = r => !!r && (/^ok/.test(r) || r==="json");   // v35.53: set/reset با {"show":…} یا {"park":…} جواب می‌ده
 const ltDur = L => L.reduce((t,s)=>t+s.count*(s.on+s.off), 0);
 
 // --- فرستادن و صبر برای جواب؛ «err unknown command» یا بی‌جوابی = این نسخه پشتیبانی نمی‌کنه ---
@@ -4367,24 +4368,24 @@ document.addEventListener("click", e=>{
   if (e.target.closest("#ltAdd")){ const L=LT.steps[LT.name]; if (L.length>=12) return; const p=L[L.length-1]; L.push(ltClamp(p ? {...p} : {fn:8, count:2, on:400, off:300})); ltSave(); ltRender(); return; }
   if (e.target.closest("#ltPlay")){ LT.playT ? ltStop() : ltPlay(); return; }
   if (e.target.closest("#ltSave")){ const L=LT.steps[LT.name]; if (!L.length) return; const s=ltStr(L);
-    ltMsg("در حال ذخیره…"); ltSend(`show set ${LT.name} ${s}`).then(r=>{ if (r && /^ok/.test(r)){ LT.dev[LT.name]=s; ltRender(); ltMsg(`«${LT_NAME[LT.name]}» روی دستگاه ذخیره شد.`, "ok"); } }); return; }
+    ltMsg("در حال ذخیره…"); ltSend(`show set ${LT.name} ${s}`).then(r=>{ if (ltOk(r)){ LT.dev[LT.name]=s; ltRender(); ltMsg(`«${LT_NAME[LT.name]}» روی دستگاه ذخیره شد.`, "ok"); } }); return; }
   if (e.target.closest("#ltGet")){ ltMsg("در حال خوندن از دستگاه…"); ltSend("show get "+LT.name); return; }
   if (e.target.closest("#ltReset")){ if (!confirm(`«${LT_NAME[LT.name]}» به حالت کارخانه برگرده؟ قدم‌های خودت روی دستگاه پاک می‌شه.`)) return;
-    ltSend("show reset "+LT.name).then(r=>{ if (r && /^ok/.test(r)){ LT.dev[LT.name]=null; ltMsg("به حالت کارخانه برگشت؛ برای دیدنش «از دستگاه بخون» رو بزن.", "ok"); ltSend("show get "+LT.name); } }); return; }
+    ltSend("show reset "+LT.name).then(r=>{ if (ltOk(r)){ LT.dev[LT.name]=null; ltMsg("به حالت کارخانه برگشت؛ برای دیدنش «از دستگاه بخون» رو بزن.", "ok"); ltSend("show get "+LT.name); } }); return; }
   const run=e.target.closest("[data-ltrun]"); if (run){ const w=run.dataset.ltrun==="cur" ? LT.name : run.dataset.ltrun;
     if (w!=="stop" && ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     SHOW.at=Date.now(); SHOW.what=w; ACT.opAt=Date.now(); if (w!=="stop") SHOW.on=true;
-    ltSend("show "+w).then(r=>{ if (r && /^ok/.test(r)){ toast(w==="stop" ? "متوقف شد" : `«${LT_NAME[w]}» در حال اجرا…`, "ok"); if (w==="stop") SHOW.on=false; } else SHOW.on=false; }); return; }
+    ltSend("show "+w).then(r=>{ if (ltOk(r)){ toast(w==="stop" ? "متوقف شد" : `«${LT_NAME[w]}» در حال اجرا…`, "ok"); if (w==="stop") SHOW.on=false; } else SHOW.on=false; }); return; }
   // چراغ پارک
   const pk=e.target.closest("[data-park]"); if (pk){ const v=pk.dataset.park; if (v!=="off" && ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
-    ltSend(v==="off" ? "park off" : "park on "+v).then(r=>{ if (r && /^ok/.test(r)){ LT.park.on = v!=="off"; LT.park.side = v==="off" ? LT.park.side : v; ltParkRender(); toast(v==="off" ? "چراغ پارک خاموش شد" : "چراغ پارک روشن شد", "ok"); } }); return; }
-  if (e.target.closest("#pkHoursSave")){ const n=Math.max(0, Math.round(+$("pkHours").value||0)); ltSend("park hours "+n).then(r=>{ if (r && /^ok/.test(r)){ LT.park.hours=n; ltParkRender(); toast(n ? `حداکثر ${fa(n)} ساعت` : "بدون محدودیت زمانی", "ok"); } }); return; }
+    ltSend(v==="off" ? "park off" : "park on "+v).then(r=>{ if (ltOk(r)){ LT.park.on = v!=="off"; LT.park.side = v==="off" ? LT.park.side : v; ltParkRender(); toast(v==="off" ? "چراغ پارک خاموش شد" : "چراغ پارک روشن شد", "ok"); } }); return; }
+  if (e.target.closest("#pkHoursSave")){ const n=Math.max(0, Math.round(+$("pkHours").value||0)); ltSend("park hours "+n).then(r=>{ if (ltOk(r)){ LT.park.hours=n; ltParkRender(); toast(n ? `حداکثر ${fa(n)} ساعت` : "بدون محدودیت زمانی", "ok"); } }); return; }
 });
 document.addEventListener("input", e=>{ const f=e.target.closest(".ltstep [data-lf]"); if (!f || f.tagName!=="INPUT") return; const st=f.closest(".ltstep"), lab=f.closest("label")?.querySelector("b");
   if (lab) lab.textContent=fa(f.value); const s=LT.steps[LT.name][+st.dataset.i]; s[f.dataset.lf]=+f.value; ltSave(); });
 document.addEventListener("change", e=>{
   const f=e.target.closest(".ltstep [data-lf]"); if (f){ ltEdit(+f.closest(".ltstep").dataset.i, {[f.dataset.lf]: +f.value}); return; }
-  if (e.target.id==="pkAuto"){ const v=e.target.checked?1:0; ltSend("park auto "+v).then(r=>{ if (!(r && /^ok/.test(r))) e.target.checked=!v; else LT.park.auto=v; }); }
+  if (e.target.id==="pkAuto"){ const v=e.target.checked?1:0; ltSend("park auto "+v).then(r=>{ if (!(ltOk(r))) e.target.checked=!v; else LT.park.auto=v; }); }
 });
 // پیش‌نمایش روی گوشی (فقط نشون می‌ده؛ چیزی به ماشین نمی‌ره)
 function ltStop(){ clearTimeout(LT.playT); LT.playT=0; document.querySelectorAll("#ltLamps i").forEach(x=>x.classList.remove("on")); $("ltPlay") && ($("ltPlay").textContent="▶ پیش‌نمایش روی گوشی"); $("ltHead") && ($("ltHead").style.insetInlineStart="0%"); }
@@ -4648,7 +4649,7 @@ async function renderDtcFull(){
 }
 
 /* ===== تست عملگر بدنه (v0.55، فنی): act / actscan / actmap ===== */
-const ACT_FN = ["در راننده","در شاگرد","صندوق","دنده‌عقب","ترمز","راهنمای چپ","راهنمای راست","فلاشر","چراغ کوچیک","نور پایین","نور بالا","چراغ اصلی","قفل","بازکردن قفل","بوق","عقب چپ","عقب راست"];   // v0.58: ۱۵ بوق، ۱۶ عقب چپ، ۱۷ عقب راست   // شماره‌ی کارکرد = جای توی لیست + ۱
+const ACT_FN = ["در راننده","در شاگرد","صندوق","دنده‌عقب","ترمز","راهنمای چپ","راهنمای راست","فلاشر","چراغ کوچیک","نور پایین","نور بالا","چراغ اصلی","قفل","بازکردن قفل","بوق","چراغ عقب چپ","چراغ عقب راست"];   // ۱۵ بوق، ۱۶ و ۱۷ چراغ‌های عقب (فرم‌ور v35.53)   // شماره‌ی کارکرد = جای توی لیست + ۱
 const ACT = { rows: [], map: store.get("actMap") || {}, busy:false, last:{} };
 const ACT_PRESET = [["راهنما","cbm","0E"],["بازکردن قفل","cbm","10"],["قفل","cbm","11"]];
 const actKey = (n,id) => n.toLowerCase()+" "+String(id).toUpperCase();
