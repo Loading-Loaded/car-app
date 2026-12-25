@@ -713,6 +713,17 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 <div id="chips" class="gut" hidden></div>
 
 <main class="gut" id="main">
+  <div class="card warnbox" id="bleHelp" hidden style="max-width:760px;margin:0 auto 12px">
+    <b>بلوتوث همون لحظه‌ی وصل شدن قطع می‌شه</b>
+    <p class="note" style="margin-top:6px">معمولاً یعنی اطلاعات جفت‌شدنِ ذخیره‌شده روی گوشی با دستگاه نمی‌خونه (مثلاً بعد از ریختن نسخه‌ی تازه روی دستگاه). این‌طوری درست می‌شه:</p>
+    <ol class="note" style="margin:6px 0;padding-inline-start:20px;line-height:1.9">
+      <li>تنظیمات آیفون ← بلوتوث ← کنار «EyeBox» روی ⓘ بزن ← «Forget This Device».</li>
+      <li>توی Bluefy هم اگه EyeBox توی فهرست دستگاه‌های ذخیره‌شده هست، پاکش کن.</li>
+      <li>اپ رو ببند و باز کن، «وصل شدن با بلوتوث» رو بزن و EyeBox رو انتخاب کن. اگه آیفون پرسید «جفت بشه؟» قبول کن.</li>
+    </ol>
+    <p class="note">تا اون موقع، اگه دستگاه به وای‌فای یا اینترنت وصله، اپ از همون راه کار می‌کنه.</p>
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="bleHelpRetry">دوباره وصل شو</button><button class="btn" id="bleHelpX">بستن</button></div>
+  </div>
 
   <!-- ===== داشبورد: ۵ صفحه‌ی ورقی، مثل پوشه‌ی DASHBOARD دستگاه ===== -->
   <section id="v-rpm">
@@ -4683,7 +4694,8 @@ $("odoBtn").onclick=()=>{ const v=Math.round(+$("odoIn").value); if (!(v>0)){ to
 function dgText(){
   const pad=n=>String(n).padStart(2,"0"), tm=t=>{ const d=new Date(t); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
   const dev = S.diag ? S.diag.join("\n") : (isLive() ? "(برای دیدن رویدادهای دستگاه «بگیر» رو بزن)" : "(به دستگاه وصل نیستی)");
-  const ph = LKSTAT.drops.slice(0,15).map(([t,sec])=>`${tm(t)}  BLE drop after ${sec}s`).join("\n") || "(no drops)";
+  const ph = (LKSTAT.drops.slice(0,15).map(([t,sec,rx,au])=>`${tm(t)}  BLE drop after ${sec}s${rx===0?" (no data)":rx===1?"":""}${au?" auth:"+au:""}`).join("\n") || "(no drops)") +
+    (LKSTAT.fails.length ? "\n--- connect failed\n" + LKSTAT.fails.slice(0,10).map(([t,m])=>`${tm(t)}  ${m}`).join("\n") : "");
   const rx = `received ${RX.ok} ok, ${RX.bad} broken${RX.lastOk?` · last ${Math.round((Date.now()-RX.lastOk)/1000)}s ago`:""}${RX.lastBad?` · last broken: ${RX.lastBad}`:""}${RX.lastErr?` · last err: ${RX.lastErr}`:""} · ble ${LK.ble?"on":"off"} rx ${LK.bleRxMs?Math.round((Date.now()-LK.bleRxMs)/1000)+"s":"never"} live ${["ble","net","wifi"].map(k=>k+":"+(LK.liveMs[k]?Math.round((Date.now()-LK.liveMs[k])/1000)+"s":"-")).join(" ")} · net ${LK.net?"on":"off"}`;
   return `EyeBox fw ${S.d.fw||"?"} · app ${document.querySelector(".about .num")?.textContent||""} · car ${S.d.ecuLive?"connected":"not connected"}\n${rx}\n--- device ---\n${dev}\n--- phone (Bluetooth drops) ---\n${ph}`;
 }
@@ -4810,7 +4822,10 @@ setTimeout(()=>{ if (!store.get("wizDone")) wizOpen(0); }, 3200);
 /* ===== link: بلوتوث ← وای‌فای ← اینترنت، خودکار و بی‌صدا ===== */
 const BROKER_WSS = "wss://broker.emqx.io:8084/mqtt";
 const LK = { liveMs:{ble:0, net:0, wifi:0}, liveAny:0, ble:false, wifi:false, net:false, mq:null, netSrv:false, teleMs:0, devOnline:null, pair: store.get("pair3"), ip: store.get("devIp") };
-const LKSTAT = { drops: store.get("bleDrops")||[] };                  // ثبت قطعی‌های بلوتوث برای عیب‌یابی (زمان، چند ثانیه وصل بود)
+const LKSTAT = { drops: store.get("bleDrops")||[], fails: store.get("bleFails")||[] };
+// v0.57: قطع شدن زیر ۳ ثانیه بعد از وصل شدن (آیفون جفت‌شدن رمزدار رو رد کرده) — چند بار در ۳ دقیقه‌ی اخیر
+const bleQuickDrops = () => LKSTAT.drops.filter(d=>Date.now()-d[0] < 180000 && d[1] < 3).length + LKSTAT.fails.filter(f=>Date.now()-f[0] < 180000).length;
+function bleHelpCheck(){ if (bleQuickDrops() < 3 || LK.ble || Date.now()-(store.get("bleHelpAt")||0) < 20*60000) return; $("bleHelp").hidden=false; addLog("warn","بلوتوث پشت هم همون لحظه‌ی وصل شدن قطع شد"); }                  // ثبت قطعی‌های بلوتوث برای عیب‌یابی (زمان، چند ثانیه وصل بود)
 const isLive = () => S.mode==="live";
 // v0.47: «obd list» هر ۲ ثانیه فقط وقتی صفحه‌ی همه‌ی اطلاعات بازه (و یه بار ۲۵ ثانیه بعد از وصل شدن، که بدونیم OBD استاندارد هست یا نه)
 setInterval(()=>{ if (!isLive() || document.hidden || !fwAtLeast("34.38")) return;
@@ -4840,11 +4855,13 @@ function updateStatus(){
   const age = LK.liveAny ? Date.now()-LK.liveAny : 1e9;
   if (via && age < 6000){ s.className="pill on"; s.textContent = "وصل · " + via; }
   else if (via){ s.className="pill busy"; s.textContent = `وصل · ${via} · ${LK.liveAny ? "داده "+agoS(LK.liveAny) : "هنوز داده نیومده"}`; }
-  else if (LK.pair || bleDev){ s.className="pill busy"; s.textContent = LK.devOnline===false ? "دستگاه خاموشه" : "در حال اتصال"; }
+  else if (LK.pair || bleDev){ s.className="pill busy"; s.textContent = bleDev && bleQuickDrops()>=2 ? "بلوتوث وصل نمی‌مونه" : bleDev ? "در حال اتصال با بلوتوث" : LK.devOnline===false ? "دستگاه آنلاین نیست" : "در حال اتصال"; }
   else { s.className="pill off"; s.textContent="وصل نیست"; }
   renderLinkCard();
 }
 $("status").onclick=()=>go("settings");
+$("bleHelpX").onclick=()=>{ $("bleHelp").hidden=true; store.set("bleHelpAt", Date.now()); };
+$("bleHelpRetry").onclick=()=>{ $("bleHelp").hidden=true; store.set("bleHelpAt", Date.now()); LKSTAT.drops=LKSTAT.drops.filter(d=>d[1]>=3); LKSTAT.fails=[]; store.set("bleFails", []); bleConnect(); };
 const agoS = t => { const s=Math.round((Date.now()-t)/1000); return s<60 ? fa(s)+" ثانیه پیش" : ago(t); };
 setInterval(()=>{ if (linkName()) updateStatus(); }, 2000);
 
@@ -5091,7 +5108,7 @@ async function bleOpen(){
     bleBuf = parseLines(bleBuf + dec.decode(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset+v.byteLength)),{stream:true})); });
   await tx.startNotifications();
   const quick = LK.bleAt && Date.now()-(LKSTAT.drops[0]?.[0]||0) < 8000;   // همین الان قطع شده بود
-  LK.ble=true; LK.bleAt=Date.now(); LK.bleRxMs=0; LK.bleLiveMs=0; clearTimeout(LK.lostT); goLive();
+  LK.ble=true; LK.bleAt=Date.now(); LK.bleRxMs=0; LK.bleLiveMs=0; clearTimeout(LK.lostT); goLive(); setTimeout(()=>{ if (LK.ble && Date.now()-LK.bleAt > 9000) $("bleHelp").hidden=true; }, 10000);
   const au = await bleAuth();                                  // v34.1: قفل بلوتوث
   if (au==="need"){ bindOpen(); return; }                       // این گوشی هنوز تأیید نشده: کد روی صفحه‌ی دستگاه
   await bleReady(quick);
@@ -5143,9 +5160,10 @@ async function bleLoop(){
   if (bleBusy) return; bleBusy=true;
   for (let i=0; bleWant && !LK.ble; i++){
     if (i===0) await sleep(400);                               // اول بذار اتصال قبلی کامل بسته بشه
-    try{ await bleOpen(); break; }catch(e){ bleRx=null; try{ bleDev.gatt.connected && bleDev.gatt.disconnect(); }catch(_){} }
+    try{ await bleOpen(); break; }catch(e){ bleRx=null; LKSTAT.fails.unshift([Date.now(), String((e&&e.name)||"")+": "+String((e&&e.message)||e).slice(0,80)]); LKSTAT.fails=LKSTAT.fails.slice(0,15); store.set("bleFails", LKSTAT.fails); bleHelpCheck();
+      try{ bleDev.gatt.connected && bleDev.gatt.disconnect(); }catch(_){} }
     if (i===0 && bleDev.watchAdvertisements){ try{ await bleDev.watchAdvertisements(); }catch(e){} }
-    await sleep(Math.min(20000, 2000 + i*2000));
+    await sleep(bleQuickDrops() >= 3 ? 15000 : Math.min(20000, 2000 + i*2000));
   }
   bleBusy=false;
 }
@@ -5165,7 +5183,7 @@ function onBleLostHello(){ setTimeout(netHello, 500); }
 function onBleLost(){
   onBleLostHello();
   bleRx=null; LK.ble=false;
-  LKSTAT.drops.unshift([Date.now(), LK.bleAt ? Math.round((Date.now()-LK.bleAt)/1000) : 0]); LKSTAT.drops=LKSTAT.drops.slice(0,30); store.set("bleDrops", LKSTAT.drops);
+  LKSTAT.drops.unshift([Date.now(), LK.bleAt ? Math.round((Date.now()-LK.bleAt)/1000) : 0, LK.bleRxMs > (LK.bleAt||0) ? 1 : 0, AUTH.last||""]); setTimeout(bleHelpCheck, 0); LKSTAT.drops=LKSTAT.drops.slice(0,30); store.set("bleDrops", LKSTAT.drops);
   if (LKSTAT.drops.filter(d=>Date.now()-d[0]<60000).length>=3 && !(LK.calmUntil>Date.now())){ LK.calmUntil=Date.now()+90000; addLog("warn","بلوتوث پشت هم قطع شد؛ ۹۰ ثانیه کار سنگین (گرفتن تاریخچه) فرستاده نمی‌شه"); }
   clearTimeout(LK.lostT);
   if (bleWant){ LK.lostT=setTimeout(()=>{ if (!LK.ble) linkLost(); }, 6000); bleLoop(); }   // تا ۶ ثانیه صبر: اگه برگشت، کسی نمی‌فهمه
