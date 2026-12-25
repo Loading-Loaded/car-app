@@ -727,6 +727,8 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 .stpbar{height:4px;border-radius:2px;background:var(--panel2);margin:8px 0 12px;overflow:hidden} .stpbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
 .stpmsg{margin:0 0 10px;font-size:14px} .stpq{display:block;margin-bottom:8px}
 .stpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .stpgrid .btn{min-height:46px;padding:6px}
+.fwup{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--panel2)} .fwup summary{cursor:pointer;font-weight:700}
+.fwsteps{margin:10px 0 6px;padding-inline-start:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.8} .fwsteps .btn{margin-top:6px;display:inline-flex;text-decoration:none}
 /* آزمایش دستگاه */
 .stlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .strow{display:grid;grid-template-columns:12px 108px 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2);font-size:13.5px}
@@ -1549,6 +1551,16 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
       <div class="set"><div class="t">ارتباط با ماشین<small id="obdTxt">—</small></div><div class="row"><button class="btn" data-cmd="reconnect">دوباره</button><button class="btn" data-cmd="elmforget">جفت شدن از نو</button></div></div>
       <div class="set"><div class="t">قطعه‌ها<small id="hwTxt">—</small></div></div>
       <div class="set"><div class="t">نرم‌افزار دستگاه<small>نسخه‌ی فعلی: <span class="num" id="fwTxt">—</span></small></div><button class="btn" data-cmd="update">بررسی</button></div>
+      <details class="fwup" id="fwUp"><summary>نصب نسخه‌ی تازه از فایل (.bin)</summary>
+        <ol class="fwsteps">
+          <li><b>فایل رو بساز:</b> توی Arduino IDE از منوی Sketch گزینه‌ی «Export Compiled Binary» رو بزن. فایل <span class="num">car_display_v35_xx.ino.bin</span> کنار برنامه ساخته می‌شه (نه فایل‌های «merged» یا «bootloader»). بفرستش روی گوشی (مثلاً تلگرام ← ذخیره توی Files).</li>
+          <li><b>وای‌فای دستگاه رو باز کن:</b> <button class="btn" id="fwPortal">باز کردن وای‌فای دستگاه</button><br><span class="note">اسم شبکه (EyeBox-…) و رمزش روی صفحه‌ی دستگاه میاد. بلوتوث تا آخر کار قطع می‌شه.</span></li>
+          <li><b>به اون وای‌فای وصل شو:</b> تنظیمات گوشی ← Wi-Fi ← <span class="num">EyeBox-…</span> با همون رمز. اگه گوشی گفت «اینترنت نداره»، بگو «وصل بمون».</li>
+          <li><b>صفحه‌ی دستگاه رو باز کن:</b> <a class="btn primary" href="http://192.168.4.1/" target="_blank" rel="noopener">باز کردن 192.168.4.1</a><br><span class="note">پایین صفحه، بخش «آپدیت نرم‌افزار از فایل»: فایل .bin رو انتخاب کن و «نصب» رو بزن. حدود یه دقیقه صبر کن تا «نصب شد» بیاد؛ دستگاه خودش دوباره روشن می‌شه.</span></li>
+          <li><b>تموم:</b> گوشی رو به وای‌فای یا اینترنت خودت برگردون و اپ رو باز کن؛ نسخه‌ی تازه بالای همین بخش دیده می‌شه.</li>
+        </ol>
+        <p class="note">وسط نصب برق دستگاه رو قطع نکن. اگه «خطا در نصب» اومد، فایل اشتباهه یا ناقص فرستاده شده؛ دوباره فایل «.ino.bin» رو بفرست.</p>
+      </details>
       <div class="set" data-need="blelock"><div class="t">قفل بلوتوث<small>گوشی تازه باید یه بار کد روی صفحه‌ی دستگاه رو بزنه</small></div><input type="checkbox" class="switch" data-flag="blelock" aria-label="قفل بلوتوث"></div>
       <div class="set" data-need="blelock"><div class="t">گوشی‌های تأییدشده<small>پاک کردن همه: هر گوشی (حتی این یکی، دفعه‌ی بعد) باید دوباره کد بزنه</small></div><button class="btn danger" data-c="blereset" data-ask>پاک کن</button></div>
       <div class="set" data-need="iph"><div class="t">اعلان و موزیک آیفون<small>اعلان‌های آیفون و کنترل موزیک روی دستگاه</small></div><input type="checkbox" class="switch" data-flag="iph" aria-label="اعلان و موزیک آیفون"></div>
@@ -1573,7 +1585,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.64</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.65</span></div></div>
     </div>
   </section>
 </main>
@@ -5260,6 +5272,9 @@ function updateStatus(){
   renderLinkCard();
 }
 $("status").onclick=()=>go("settings");
+$("fwPortal").onclick=async()=>{ if (!isLive()){ toast("اول به دستگاه وصل شو (بلوتوث یا اینترنت)","hot"); return; }
+  if (!confirm("دستگاه وای‌فای خودش رو باز می‌کنه و بلوتوث قطع می‌شه. ادامه بدم؟")) return;
+  const ok=await send("portal"); if (ok) toast("وای‌فای دستگاه باز شد؛ اسم و رمزش روی صفحه‌ی دستگاهه", "ok", 4000); };
 $("bleHelpX").onclick=()=>{ $("bleHelp").hidden=true; store.set("bleHelpAt", Date.now()); };
 $("bleHelpRetry").onclick=()=>{ $("bleHelp").hidden=true; store.set("bleHelpAt", Date.now()); LKSTAT.drops=LKSTAT.drops.filter(d=>d[1]>=3); LKSTAT.fails=[]; store.set("bleFails", []); bleConnect(); };
 const agoS = t => { const s=Math.round((Date.now()-t)/1000); return s<60 ? fa(s)+" ثانیه پیش" : ago(t); };
