@@ -692,6 +692,30 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 .ltempty{text-align:center;padding:26px 16px;border:1.5px dashed var(--line2);border-radius:var(--r-lg)} .ltempty b{display:block;margin-bottom:4px}
 .ltadd{width:100%;min-height:48px;border:1.5px dashed var(--line2);background:transparent;box-shadow:none}
 .ltst{margin:0 0 10px;font-size:13.5px;color:var(--dim);min-height:1.2em} .ltst.ok{color:var(--ok)} .ltst.warn{color:var(--warn)}
+/* تایم‌لاین نور */
+.tlbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 6px} .tlbar #ltDur{flex:1 1 140px} .tlbar .iconbtn{width:36px;height:36px;font-size:20px;font-weight:700}
+#v-lights,#v-lights>.card{min-width:0;max-width:100%} .tlwrap{direction:ltr;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:16px;background:#05080d;box-shadow:inset 0 0 0 1px var(--line);-webkit-overflow-scrolling:touch}
+.tl{--tll:74px;position:relative;width:calc(var(--tll) + var(--tlw) + 16px);padding:6px 0 8px;touch-action:pan-x}
+.tlrow{display:grid;grid-template-columns:var(--tll) var(--tlw);align-items:center;min-height:38px}
+.tlrow>b{position:sticky;left:0;z-index:2;height:100%;display:flex;align-items:center;padding:0 8px;font-size:11.5px;font-weight:600;background:#05080d;color:#a9b6c6;direction:rtl}
+.tlrow .tltrack{position:relative;height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,#0f1620 0 1px,transparent 1px 100%);background-size:calc(var(--tlw)/60) 100%}
+.tlrow[data-fn] .tltrack{background-color:#0b1118;cursor:copy} .tlrow.hover .tltrack{background-color:#152031}
+.tlruler{min-height:18px} .tlruler .tltrack{height:16px;background:none} .tlruler span{position:absolute;top:0;font-size:10px;color:#5d6b7c;transform:translateX(-50%)} .tlruler span:first-child{transform:none}
+.tlblk{position:absolute;top:3px;bottom:3px;border-radius:7px;background:rgba(255,244,214,.2);box-shadow:inset 0 0 0 1.5px rgba(255,244,214,.55);cursor:grab;touch-action:none;overflow:hidden}
+.tlblk em{position:absolute;top:3px;bottom:3px;border-radius:4px;background:#fff4d6}
+.tlblk.sel{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--accent)} .tlblk.drag{cursor:grabbing;opacity:.85;z-index:3}
+.tlblk.kL,.tlblk.kR,.tlblk.kLR{background:rgba(255,171,31,.2);box-shadow:inset 0 0 0 1.5px rgba(255,171,31,.6)} .tlblk.kL em,.tlblk.kR em,.tlblk.kLR em{background:#ffab1f}
+.tlblk.kHI{background:rgba(159,216,255,.2);box-shadow:inset 0 0 0 1.5px rgba(159,216,255,.6)} .tlblk.kHI em{background:#9fd8ff}
+.tlblk.kB,.tlblk.kF{background:rgba(255,60,80,.2);box-shadow:inset 0 0 0 1.5px rgba(255,80,100,.6)} .tlblk.kB em,.tlblk.kF em{background:#ff3c50}
+.tlblk.kH{background:rgba(255,107,134,.2)} .tlblk.kH em{background:#ff6b86}
+.tlblk.sel.kL,.tlblk.sel.kR,.tlblk.sel.kHI,.tlblk.sel.kB,.tlblk.sel.kF{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--accent)}
+.tlrow>b.kL,.tlrow>b.kR{color:#ffc15a} .tlrow>b.kB,.tlrow>b.kF{color:#ff8a96} .tlrow>b.kHI{color:#9fd8ff}
+.tlhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff;display:none;pointer-events:none;z-index:4}
+.tlsel{margin-top:12px;padding:12px;border-radius:16px;background:var(--panel2)} .tlselt{display:flex;align-items:center;gap:8px}
+.ltlamp.kL,.ltlamp.kR,.ltlamp.kLR{background:#ffab1f} .ltlamp.kB,.ltlamp.kF{background:#ff3c50} .ltlamp.kHI{background:#9fd8ff}
+.ltlamps i[data-k="B"].on,.ltlamps i[data-k="F"].on{background:#ff3c50;color:#fff;box-shadow:0 0 18px rgba(255,60,80,.7)}
+.tlgen{margin-top:12px} .tlgen summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
+.tlgenf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0} .tlgenf label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--dim)} .tlgenf input{text-align:center}
 /* تست بدنه: فهرست کامل و تست مرحله‌ای */
 .acodes{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .acode{display:grid;grid-template-columns:34px 1fr minmax(0,140px) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--panel2)}
@@ -948,6 +972,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
       <div class="ltquick"><button class="ltq" data-ltrun="welcome"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h12l2 5v4H4z"/><path d="M7 17v2M17 17v2"/><path d="M2 9l2 1M22 9l-2 1M12 3v2"/></svg><b>خوش‌آمد</b></button>
         <button class="ltq" data-ltrun="goodbye"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h12l2 5v4H4z"/><path d="M7 17v2M17 17v2"/><path d="M9 13h6"/></svg><b>خداحافظ</b></button>
         <button class="ltq stop" data-ltrun="stop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><b>توقف</b></button></div>
+      <div class="row" style="margin-top:8px;gap:6px"><span class="note">رقص نور:</span><button class="btn" data-ltrun="dance1">۱</button><button class="btn" data-ltrun="dance2">۲</button><button class="btn" data-ltrun="dance3">۳</button></div>
       <div class="row between" style="margin-top:14px"><h3 style="margin:0">چراغ پارک</h3><span class="note pkst"></span></div>
       <div class="seg pkseg"><button data-park="left">چپ</button><button data-park="right">راست</button><button data-park="haz">هر دو</button><button data-park="off">خاموش</button></div>
     </div>
@@ -975,19 +1000,27 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
   <section id="v-lights">
     <div class="card">
       <div class="seg ltname" id="ltName"><button data-n="welcome">خوش‌آمد</button><button data-n="goodbye">خداحافظ</button></div>
-      <p class="note" style="margin-top:10px">هر قدم یه شروع و یه پایان داره (ثانیه از اولِ نمایش). شروع رو خالی بذاری، بعد از قدم قبلی شروع می‌شه. قدم‌ها می‌تونن هم‌زمان باشن؛ مثلاً راهنماها چشمک بزنن و هم‌زمان چراغ کوچیک روشن بمونه.</p>
-      <div class="ltprev">
-        <div class="ltlamps" id="ltLamps"><i data-k="L">◀</i><i data-k="S">کوچیک</i><i data-k="LO">پایین</i><i data-k="HI">بالا</i><i data-k="M">اصلی</i><i data-k="H">بوق</i><i data-k="R">▶</i></div>
-        <div class="ltbarw"><div class="ltgantt" id="ltBar"></div><span class="lthead2" id="ltHead"></span></div>
-        <div class="row between"><span class="note num" id="ltDur"></span><button class="btn" id="ltPlay">▶ پیش‌نمایش روی گوشی</button></div>
-      </div>
+      <p class="note" style="margin-top:10px">هر چراغ یه ردیف داره. روی ردیف بزن تا یه بلوک اضافه بشه؛ بلوک رو روی محور زمان بکش. بلوک‌ها می‌تونن هم‌زمان باشن؛ مثلاً چپ، راست، چپ، راست و وسطش نور پایین.</p>
+      <div class="ltlamps" id="ltLamps"><i data-k="L">◀ چپ</i><i data-k="S">کوچیک</i><i data-k="LO">پایین</i><i data-k="HI">بالا</i><i data-k="B">ترمز</i><i data-k="F">مه‌شکن</i><i data-k="R">راست ▶</i></div>
+      <div class="tlbar"><span class="note num" id="ltDur"></span><div class="row"><button class="iconbtn" data-tlz="-1" aria-label="کوچیک‌تر">−</button><button class="iconbtn" data-tlz="1" aria-label="بزرگ‌تر">+</button><button class="btn" id="ltPlay">▶ پیش‌نمایش</button></div></div>
+      <div class="tlwrap"><div class="tl" id="tl" dir="ltr"></div></div>
+      <div class="tlsel" id="tlSel"></div>
+      <details class="tlgen"><summary>ساختِ سریع: دو چراغ یکی‌درمیون</summary>
+        <div class="tlgenf"><label>چراغ اول<select class="btn" id="tlGenA"><option value="6">راهنمای چپ</option><option value="7">راهنمای راست</option><option value="10">نور پایین</option><option value="11">نور بالا</option><option value="9">چراغ کوچیک</option><option value="19">مه‌شکن عقب</option><option value="5">ترمز</option></select></label>
+          <label>چراغ دوم<select class="btn" id="tlGenB"><option value="7">راهنمای راست</option><option value="6">راهنمای چپ</option><option value="10">نور پایین</option><option value="11">نور بالا</option><option value="9">چراغ کوچیک</option><option value="19">مه‌شکن عقب</option><option value="5">ترمز</option></select></label>
+          <label>چند دور<input class="btn num" id="tlGenN" value="4" inputmode="numeric"></label><label>هر کدوم (ثانیه)<input class="btn num" id="tlGenD" value="1" inputmode="decimal"></label></div>
+        <p class="note">بعد از آخرین بلوک اضافه می‌شن: اول، دوم، اول، دوم… بعدش می‌تونی هر چیزی رو روشون بکشی (مثلاً نور بالا وسطش).</p>
+        <button class="btn" id="tlGen">بساز</button></details>
     </div>
-    <div id="ltSteps" class="ltsteps"></div>
-    <button class="btn ltadd" id="ltAdd">+ افزودن قدم</button>
     <div class="card ltact">
       <p class="ltst" id="ltSt" role="status"></p>
       <div class="row"><button class="btn primary" id="ltSave">ذخیره روی دستگاه</button><button class="btn" data-ltrun="cur" id="ltRunNow">اجرا</button><button class="btn danger" data-ltrun="stop">توقف</button></div>
-      <div class="row" style="margin-top:8px"><button class="btn" id="ltGet">از دستگاه بخون</button><button class="btn" id="ltReset">حالت کارخانه</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="ltGet">از دستگاه بخون</button><button class="btn" id="ltReset">حالت کارخانه</button><button class="btn" id="ltClear">پاک کردن همه</button></div>
+    </div>
+    <div class="card">
+      <h3>رقص نور</h3><p class="note">سه نمایشِ آماده‌ی خود دستگاه. هر کدوم رو می‌تونی توی ادیتور بیاری و از روش مال خودت رو بسازی.</p>
+      <div class="ltquick"><button class="ltq" data-ltrun="dance1"><b>رقص ۱</b></button><button class="ltq" data-ltrun="dance2"><b>رقص ۲</b></button><button class="ltq" data-ltrun="dance3"><b>رقص ۳</b></button></div>
+      <div class="row" style="margin-top:10px"><button class="btn danger" data-ltrun="stop">توقف</button><select class="btn" id="ltCopyFrom" aria-label="کدوم رقص"><option value="dance1">رقص ۱</option><option value="dance2">رقص ۲</option><option value="dance3">رقص ۳</option></select><button class="btn" id="ltCopy">کپی به ادیتور</button></div>
     </div>
     <div class="card">
       <div class="row between"><h3 style="margin:0">چراغ پارک</h3><span class="note pkst"></span></div>
@@ -1540,7 +1573,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.62</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.63</span></div></div>
     </div>
   </section>
 </main>
@@ -4329,22 +4362,26 @@ function renderBody(el, wrap){ const b=S.d.body; if (!el) return; (wrap||el).hid
 /* ===== v0.58: نور خوش‌آمد / خداحافظ (ویرایشگر قدم‌به‌قدم) و چراغ پارک — فرم‌ور v35.52 =====
    show set welcome fn:count:on_ms:off_ms,…  (حداکثر ۱۲ قدم) · show get|reset welcome · show welcome|goodbye|stop
    park on left|right|haz · park off · park hours N · park auto 0|1 · park get */
-const LT_FN = { 6:["راهنمای چپ","L"], 7:["راهنمای راست","R"], 8:["فلاشر","LR"], 9:["چراغ کوچیک","S"], 10:["نور پایین","LO"], 11:["نور بالا","HI"], 12:["چراغ اصلی","M"], 15:["بوق","H"] };
-const LT = { name:"welcome", steps:{ welcome: store.get("ltWelcome") || [], goodbye: store.get("ltGoodbye") || [] }, dev:{}, wait:null, unsup:false, park:{}, playT:0 };
+const LT_FN = { 6:["راهنمای چپ","L"], 7:["راهنمای راست","R"], 9:["چراغ کوچیک","S"], 10:["نور پایین","LO"], 11:["نور بالا","HI"], 5:["ترمز","B"], 19:["مه‌شکن عقب","F"],
+  8:["فلاشر","LR"], 12:["چراغ اصلی","M"], 15:["بوق","H"] };          // ۸، ۱۲، ۱۵: فقط اگه از دستگاه اومده باشه نشون داده می‌شه
+const LT_LANES = [6, 7, 9, 10, 11, 5, 19], LT_MAX = 20, LT_TMAX = 60000;   // فرم‌ور v35.61
+const LT_RUN = { welcome:"خوش‌آمد", goodbye:"خداحافظ", dance1:"رقص نور ۱", dance2:"رقص نور ۲", dance3:"رقص نور ۳", stop:"توقف" };
+const LT = { name:"welcome", steps:{ welcome: store.get("ltWelcome") || [], goodbye: store.get("ltGoodbye") || [] }, dev:{}, wait:null, unsup:false, park:{}, playT:0, zoom: store.get("ltZoom") || 60, sel:null };
 const LT_NAME = { welcome:"خوش‌آمد", goodbye:"خداحافظ" };
 const ltSave = () => { store.set("ltWelcome", LT.steps.welcome); store.set("ltGoodbye", LT.steps.goodbye); };
 const ltClamp = s => { const horn = s.fn===15, c=(v,a,b)=>Math.max(a, Math.min(b, Math.round(+v||0)));
-  const st = s.start==null || s.start==="" || isNaN(+s.start) ? null : c(s.start, 0, 60000);
-  return { fn:s.fn, count:c(s.count, 1, horn?2:10), on:c(s.on, 100, horn?300:10000), off:c(s.off, 0, 10000), start:st }; };
-// v35.57: fn:count:on:off[:start]  — شروع از اولِ نمایش (میلی‌ثانیه)؛ نباشه = بعد از قدم قبلی
-const ltStr = L => L.map(s=>{ s=ltClamp(s); return `${s.fn}:${s.count}:${s.on}:${s.off}` + (s.start!=null ? ":"+s.start : ""); }).join(",");
-function ltParse(t){ return String(t||"").trim().split(/[,\s]+/).map(x=>x.split(":").map(Number)).filter(a=>a.length>=4 && LT_FN[a[0]]).slice(0,12)
-  .map(([fn,count,on,off,start])=>ltClamp({fn,count,on,off,start: start==null||isNaN(start) ? null : start})); }
-// زمان‌بندی: شروع و پایانِ هر قدم (پایان = آخرین خاموش شدن)
+  const st = s.start==null || s.start==="" || isNaN(+s.start) ? null : c(s.start, 0, LT_TMAX);
+  return { fn:+s.fn, count:c(s.count, 1, horn?2:10), on:c(s.on, 100, horn?300:10000), off:c(s.off, 0, 10000), start:st }; };
 function ltSched(L){ let next=0; return L.map(s0=>{ const s=ltClamp(s0), t0 = s.start!=null ? s.start : next, len=s.count*(s.on+s.off), end=t0+len-s.off;
   next=t0+len; return {s, t0, end, len}; }); }
-const ltDur = L => ltSched(L).reduce((m,x)=>Math.max(m, x.t0+x.len), 0);
+function ltParse(t){ const L=String(t||"").trim().split(/[,\s]+/).map(x=>x.split(":").map(Number)).filter(a=>a.length>=4 && LT_FN[a[0]]).slice(0,LT_MAX)
+    .map(([fn,count,on,off,start])=>ltClamp({fn,count,on,off,start: start==null||isNaN(start) ? null : start}));
+  return ltSched(L).map(x=>Object.assign(x.s, {start:x.t0})); }         // فیلد پنجم (شروع) نگه داشته می‌شه؛ نبود = بعد از قبلی
+// v35.61: همیشه با فیلد پنجم (شروع، میلی‌ثانیه): fn:count:on:off:start
+const ltStr = L => ltSched(L).map(({s,t0})=>`${s.fn}:${s.count}:${s.on}:${s.off}:${t0}`).join(",");
+const ltDur = L => ltSched(L).reduce((m,x)=>Math.max(m, x.end), 0);
 const ltSec = ms => fa((ms/1000).toFixed(ms%1000 ? (ms%100 ? 2 : 1) : 0));
+for (const k of ["welcome","goodbye"]) LT.steps[k] = ltSched(LT.steps[k]||[]).map(x=>Object.assign(x.s, {start:x.t0}));   // پیش‌نویس‌های قبلی: شروعِ صریح
 const ltOk = r => !!r && (/^ok/.test(r) || r==="json");   // v35.53: set/reset با {"show":…} یا {"park":…} جواب می‌ده
 
 // --- فرستادن و صبر برای جواب؛ «err unknown command» یا بی‌جوابی = این نسخه پشتیبانی نمی‌کنه ---
@@ -4375,83 +4412,113 @@ function ltJson(m){
   if (m.park && typeof m.park==="object"){ ltParkGot(m.park); LT.wait?.done("json"); return true; }
   return false;
 }
-function ltGot(name, txt){ if (!LT_NAME[name]) return; const L=ltParse(txt); LT.dev[name]=ltStr(L); LT.steps[name]=L; ltSave(); if (S.view==="lights") ltRender(); ltMsg(`«${LT_NAME[name]}» از دستگاه خونده شد (${fa(L.length)} قدم).`, "ok"); }
+function ltGot(name, txt){
+  if (/^dance\d/.test(name) && LT.copyTo){ const to=LT.copyTo; LT.copyTo=null; const L=ltParse(txt); if (!L.length){ ltMsg(`«${LT_RUN[name]||name}» روی دستگاه خالیه.`, "warn"); return; }
+    LT.name=to; LT.steps[to]=L; LT.sel=null; ltSave(); if (S.view==="lights") ltRender(); ltMsg(`«${LT_RUN[name]||name}» توی ادیتورِ «${LT_NAME[to]}» اومد (${fa(L.length)} قدم). هنوز ذخیره نشده؛ عوضش کن و «ذخیره» بزن.`, "ok"); return; }
+  if (!LT_NAME[name]) return; const L=ltParse(txt); LT.dev[name]=ltStr(L); LT.steps[name]=L; ltSave(); if (S.view==="lights") ltRender(); ltMsg(`«${LT_NAME[name]}» از دستگاه خونده شد (${fa(L.length)} قدم).`, "ok"); }
 function ltMsg(t, cls){ const e=$("ltSt"); if (e){ e.textContent=t; e.className="ltst "+(cls||""); } if (S.view!=="lights" && cls==="warn") toast(t, "hot", 3500); }
 
 // --- ویرایشگر ---
+// ---------- v0.63: ویرایشگر «تایم‌لاین» (فرم‌ور v35.61): هر چراغ یه ردیف، بلوک‌ها روی محور زمان، هم‌زمان ----------
 function ltRender(){
-  const L=LT.steps[LT.name], same = LT.dev[LT.name]!=null && LT.dev[LT.name]===ltStr(L);
+  const L=ltSorted(), same = LT.dev[LT.name]!=null && LT.dev[LT.name]===ltStr(L);
   document.querySelectorAll("#ltName button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.n===LT.name));
-  const fnOpts = s => Object.entries(LT_FN).map(([k,[n]])=>`<option value="${k}"${+k===s.fn?" selected":""}>${n}</option>`).join("");
-  const SC=ltSched(L);
-  $("ltSteps").innerHTML = L.length ? L.map((s,i)=>{ const horn=s.fn===15, x=SC[i], auto=s.start==null;
-    return `<div class="ltstep${horn?" horn":""}" data-i="${i}">
-      <div class="lthead"><span class="ltn num">${fa(i+1)}</span><span class="ltlamp f${s.fn}"></span><select class="btn" data-lf="fn" aria-label="چی روشن بشه">${fnOpts(s)}</select>
-        <div class="ltmv"><button class="iconbtn" data-lm="-1" aria-label="بالا"${i?"":" disabled"}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="iconbtn" data-lm="1" aria-label="پایین"${i<L.length-1?"":" disabled"}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="iconbtn" data-ld aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg></button></div></div>
-      <div class="lttime">
-        <label><span>شروع (ثانیه)</span><input class="btn num" data-lt="start" inputmode="decimal" placeholder="${auto ? "بعد از قبلی" : ""}" value="${auto ? "" : (s.start/1000)}" aria-label="شروع از ثانیه‌ی"><small>${auto ? "خودکار: "+ltSec(x.t0) : "از اولِ نمایش"}</small></label>
-        <span class="ltarrow">←</span>
-        <label><span>پایان (ثانیه)</span><input class="btn num" data-lt="end" inputmode="decimal" value="${x.end/1000}" aria-label="پایان در ثانیه‌ی"><small>${s.count>1 ? fa(s.count)+" بار چشمک" : "یه بار روشن"}</small></label>
-      </div>
-      <div class="ltgrid">
-        <label><span>چند بار</span><div class="ltstepper"><button data-lc="-1" aria-label="کمتر"${s.count<=1?" disabled":""}>−</button><b class="num">${fa(s.count)}</b><button data-lc="1" aria-label="بیشتر"${s.count>=(horn?2:10)?" disabled":""}>+</button></div></label>
-        <label><span>هر بار روشن <b class="num">${ltSec(s.on)}</b> ثانیه</span><input type="range" data-lf="on" min="100" max="${horn?300:10000}" step="${horn?20:100}" value="${s.on}"></label>
-        <label><span>بینِ دو بار خاموش <b class="num">${ltSec(s.off)}</b> ثانیه</span><input type="range" data-lf="off" min="0" max="10000" step="100" value="${s.off}"${s.count<2?" disabled":""}></label>
-      </div></div>`; }).join("")
-    : `<div class="ltempty"><b>هنوز قدمی نیست</b><p class="note">«افزودن قدم» رو بزن، یا «از دستگاه بخون» تا همونی که روی دستگاهه بیاد.</p></div>`;
-  $("ltAdd").disabled = L.length>=12; $("ltAdd").textContent = L.length>=12 ? "حداکثر ۱۲ قدم" : "+ افزودن قدم";
-  const d=ltDur(L); $("ltDur").textContent = L.length ? `${fa(L.length)} قدم · کل نمایش ${ltSec(d)} ثانیه` : "";
-  // خط زمان: هر قدم یه ردیف، از شروع تا پایانش (قدم‌ها می‌تونن روی هم باشن)
-  $("ltBar").innerHTML = d ? `<div class="ltticks">${Array.from({length:Math.floor(d/1000)+1},(_,k)=>`<span style="inset-inline-start:${k*1000/d*100}%">${fa(k)}</span>`).join("")}</div>` +
-    SC.map((x,i)=>`<div class="ltlane"><span class="num">${fa(i+1)}</span><div><i class="f${x.s.fn}" style="inset-inline-start:${x.t0/d*100}%;width:${Math.max(.8,(x.end-x.t0)/d*100)}%">${Array.from({length:x.s.count},(_,k)=>`<em style="inset-inline-start:${k*(x.s.on+x.s.off)/(x.end-x.t0||1)*100}%;width:${x.s.on/(x.end-x.t0||1)*100}%"></em>`).join("")}</i></div></div>`).join("") : "";
+  const end=ltDur(L), T=Math.min(LT_TMAX, Math.max(8000, Math.ceil((end+2000)/1000)*1000)), px=LT.zoom, W=T/1000*px;
+  const lanes=[...LT_LANES, ...[...new Set(L.map(s=>s.fn))].filter(f=>!LT_LANES.includes(f))];
+  let ruler=""; for (let s=0; s<=T/1000; s++) ruler+=`<span style="left:${s*px}px">${s}</span>`;
+  $("tl").style.setProperty("--tlw", W+"px");
+  $("tl").innerHTML = `<div class="tlrow tlruler"><b></b><div class="tltrack">${ruler}</div></div>` + lanes.map(fn=>{ const [n,k]=LT_FN[fn]||["?"];
+    const blocks=L.map((s,i)=>[s,i]).filter(([s])=>s.fn===fn).map(([s,i])=>{ const len=ltEnd(s)-s.start, w=Math.max(12, len/1000*px);
+      return `<div class="tlblk k${k}${LT.sel===s?" sel":""}" data-i="${i}" style="left:${s.start/1000*px}px;width:${w}px" title="${n}">${Array.from({length:s.count},(_,j)=>`<em style="left:${j*(s.on+s.off)/(len||1)*100}%;width:${s.on/(len||1)*100}%"></em>`).join("")}</div>`; }).join("");
+    return `<div class="tlrow" data-fn="${fn}"><b class="k${k}">${n}</b><div class="tltrack">${blocks}</div></div>`; }).join("") + `<i class="tlhead" id="ltHead"></i>`;
+  $("ltDur").textContent = L.length ? `${fa(L.length)} از ${fa(LT_MAX)} قدم · ${ltSec(end)} ثانیه` : "روی هر ردیف بزن تا یه بلوک اضافه بشه";
   $("ltSave").textContent = same ? "روی دستگاه ذخیره‌ست ✓" : "ذخیره روی دستگاه"; $("ltSave").disabled = !L.length || same;
   $("ltRunNow").textContent = `اجرای «${LT_NAME[LT.name]}»`;
+  ltSelRender();
 }
-function ltEdit(i, f){ const L=LT.steps[LT.name]; L[i]=ltClamp(Object.assign({}, L[i], f)); ltSave(); ltRender(); }
+const ltSorted = () => { const L=LT.steps[LT.name]; L.forEach((s,i)=>{ L[i]=Object.assign(s, ltClamp(s)); }); L.sort((a,b)=>a.start-b.start || a.fn-b.fn); return L; };
+const ltEnd = s => s.start + s.count*(s.on+s.off) - s.off;
+function ltSelRender(){ const box=$("tlSel"), s=LT.sel; if (!box) return;
+  if (!s || !LT.steps[LT.name].includes(s)){ LT.sel=null; box.innerHTML=`<p class="note">روی یه بلوک بزن تا جزئیاتش رو عوض کنی. بلوک رو بکشی، جابه‌جا می‌شه؛ بالا و پایین بکشی، چراغش عوض می‌شه.</p>`; return; }
+  const horn=s.fn===15;
+  box.innerHTML = `<div class="row between"><b class="tlselt"><i class="ltlamp k${(LT_FN[s.fn]||[])[1]}"></i>${(LT_FN[s.fn]||["?"])[0]}</b><div class="row"><button class="btn" data-tl="dup">کپی بعدش</button><button class="btn danger" data-tl="del">حذف</button></div></div>
+    <div class="lttime">
+      <label><span>شروع (ثانیه)</span><input class="btn num" data-tlv="start" inputmode="decimal" value="${s.start/1000}"></label><span class="ltarrow">→</span>
+      <label><span>پایان (ثانیه)</span><input class="btn num" data-tlv="end" inputmode="decimal" value="${ltEnd(s)/1000}"></label></div>
+    <div class="ltgrid">
+      <label><span>چراغ</span><select class="btn" data-tlv="fn">${LT_LANES.concat(LT_LANES.includes(s.fn)?[]:[s.fn]).map(f=>`<option value="${f}"${f===s.fn?" selected":""}>${LT_FN[f][0]}</option>`).join("")}</select></label>
+      <label><span>چند بار چشمک</span><div class="ltstepper"><button data-tl="c-" ${s.count<=1?"disabled":""}>−</button><b class="num">${fa(s.count)}</b><button data-tl="c+" ${s.count>=(horn?2:10)?"disabled":""}>+</button></div></label>
+      <label><span>هر بار روشن <b class="num">${ltSec(s.on)}</b> ثانیه</span><input type="range" data-tlv="on" min="100" max="${horn?300:10000}" step="100" value="${s.on}"></label>
+      <label><span>خاموشِ بین‌شون <b class="num">${ltSec(s.off)}</b> ثانیه</span><input type="range" data-tlv="off" min="0" max="10000" step="100" value="${s.off}"${s.count<2?" disabled":""}></label>
+    </div>`; }
+function ltAddAt(fn, start, o){ const L=LT.steps[LT.name]; if (L.length>=LT_MAX){ toast(`حداکثر ${fa(LT_MAX)} قدم`,"hot"); return null; }
+  const s=ltClamp(Object.assign({fn, count:1, on:1000, off:0, start}, o||{})); if (ltEnd(s) > LT_TMAX) s.start=Math.max(0, LT_TMAX-(ltEnd(s)-s.start));
+  L.push(s); LT.sel=s; ltSave(); ltRender(); return s; }
+// کشیدن بلوک (چپ و راست = زمان، بالا و پایین = چراغ)؛ زدن روی جای خالی = بلوک تازه
+(()=>{ let drag=null;
+  document.addEventListener("pointerdown", e=>{ const b=e.target.closest("#tl .tlblk"); if (!b) return;
+    const s=ltSorted()[+b.dataset.i]; drag={s, b, x:e.clientX, y:e.clientY, st:s.start, moved:false}; b.setPointerCapture(e.pointerId); e.preventDefault(); });
+  document.addEventListener("pointermove", e=>{ if (!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if (!drag.moved && Math.hypot(dx,dy)<6) return; drag.moved=true;
+    const len=ltEnd(drag.s)-drag.s.start; drag.s.start=Math.max(0, Math.min(LT_TMAX-len, Math.round((drag.st + dx/LT.zoom*1000)/100)*100));
+    drag.b.style.left=(drag.s.start/1000*LT.zoom)+"px"; drag.b.classList.add("drag");
+    const row=document.elementFromPoint(e.clientX, e.clientY)?.closest("#tl .tlrow[data-fn]"); document.querySelectorAll("#tl .tlrow.hover").forEach(r=>r.classList.toggle("hover", r===row)); row?.classList.add("hover"); drag.row=row; });
+  const up=e=>{ if (!drag) return; const d=drag; drag=null; LT.dragEnd=Date.now();
+    if (d.moved){ if (d.row && +d.row.dataset.fn!==d.s.fn){ d.s.fn=+d.row.dataset.fn; Object.assign(d.s, ltClamp(d.s)); } LT.sel=d.s; ltSave(); ltRender(); }
+    else { LT.sel = LT.sel===d.s ? null : d.s; ltRender(); } };
+  document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  document.addEventListener("click", e=>{ const tr=e.target.closest("#tl .tlrow[data-fn] .tltrack"); if (!tr || e.target.closest(".tlblk") || Date.now()-(LT.dragEnd||0) < 400) return;
+    const x=e.clientX - tr.getBoundingClientRect().left, t=Math.max(0, Math.round(x/LT.zoom*10)*100); ltAddAt(+tr.parentElement.dataset.fn, t); });
+})();
+function ltSelEdit(f){ const s=LT.sel; if (!s) return; Object.assign(s, ltClamp(Object.assign({}, s, f))); if (ltEnd(s) > LT_TMAX){ s.start=Math.max(0, LT_TMAX-(ltEnd(s)-s.start)); toast("کل نمایش تا ۶۰ ثانیه‌ست","hot"); } ltSave(); ltRender(); }
 document.addEventListener("click", e=>{
-  const nb=e.target.closest("#ltName [data-n]"); if (nb){ LT.name=nb.dataset.n; ltStop(); ltRender(); if (isLive() && LT.dev[LT.name]==null && !LT.unsup) ltSend("show get "+LT.name); return; }
-  const st=e.target.closest(".ltstep"); if (st){ const i=+st.dataset.i, L=LT.steps[LT.name];
-    const c=e.target.closest("[data-lc]"); if (c){ ltEdit(i, {count:L[i].count + +c.dataset.lc}); return; }
-    const m=e.target.closest("[data-lm]"); if (m){ const j=i+ +m.dataset.lm; if (j<0||j>=L.length) return; [L[i],L[j]]=[L[j],L[i]]; ltSave(); ltRender(); return; }
-    if (e.target.closest("[data-ld]")){ L.splice(i,1); ltSave(); ltRender(); return; } }
-  if (e.target.closest("#ltAdd")){ const L=LT.steps[LT.name]; if (L.length>=12) return; const p=L[L.length-1]; L.push(ltClamp(p ? {...p, start:null} : {fn:8, count:2, on:400, off:300, start:null})); ltSave(); ltRender(); return; }
+  const nb=e.target.closest("#ltName [data-n]"); if (nb){ LT.name=nb.dataset.n; LT.sel=null; ltStop(); ltRender(); if (isLive() && LT.dev[LT.name]==null && !LT.unsup) ltSend("show get "+LT.name); return; }
+  const z=e.target.closest("[data-tlz]"); if (z){ LT.zoom=Math.max(20, Math.min(160, LT.zoom*(+z.dataset.tlz>0?1.5:1/1.5))); store.set("ltZoom", LT.zoom); ltRender(); return; }
+  const a=e.target.closest("[data-tl]"); if (a && LT.sel){ const s=LT.sel, k=a.dataset.tl;
+    if (k==="c-") ltSelEdit({count:s.count-1}); else if (k==="c+") ltSelEdit({count:s.count+1});
+    else if (k==="del"){ LT.steps[LT.name].splice(LT.steps[LT.name].indexOf(s),1); LT.sel=null; ltSave(); ltRender(); }
+    else if (k==="dup") ltAddAt(s.fn, ltEnd(s)+Math.max(s.off,0), {count:s.count, on:s.on, off:s.off});
+    return; }
+  if (e.target.closest("#ltClear")){ if (!LT.steps[LT.name].length || !confirm("همه‌ی بلوک‌های این نمایش پاک بشه؟ (روی دستگاه تا «ذخیره» نزنی عوض نمی‌شه)")) return; LT.steps[LT.name].length=0; LT.sel=null; ltSave(); ltRender(); return; }
+  if (e.target.closest("#tlGen")){ const n=Math.max(1, Math.min(10, +$("tlGenN").value||4)), d=Math.round(Math.max(0.1, Math.min(10, +String($("tlGenD").value).replace(/[٫,]/g,".")||1))*1000), A=+$("tlGenA").value, B=+$("tlGenB").value;
+    const L=LT.steps[LT.name]; if (L.length + 2*n > LT_MAX){ toast(`جا نیست: حداکثر ${fa(LT_MAX)} قدم (الان ${fa(L.length)})`,"hot"); return; }
+    let t=ltDur(L); if (t + 2*n*d > LT_TMAX){ toast("از ۶۰ ثانیه بیشتر می‌شه؛ تعداد یا مدت رو کم کن","hot"); return; }
+    for (let k=0;k<n;k++){ L.push(ltClamp({fn:A, count:1, on:d, off:0, start:t})); t+=d; L.push(ltClamp({fn:B, count:1, on:d, off:0, start:t})); t+=d; }
+    LT.sel=null; ltSave(); ltRender(); toast(`${fa(2*n)} بلوک اضافه شد`, "ok"); return; }
   if (e.target.closest("#ltPlay")){ LT.playT ? ltStop() : ltPlay(); return; }
-  if (e.target.closest("#ltSave")){ const L=LT.steps[LT.name]; if (!L.length) return; const s=ltStr(L);
-    ltMsg("در حال ذخیره…"); ltSend(`show set ${LT.name} ${s}`).then(r=>{ if (ltOk(r)){ LT.dev[LT.name]=s; ltRender(); ltMsg(`«${LT_NAME[LT.name]}» روی دستگاه ذخیره شد.`, "ok"); } }); return; }
+  if (e.target.closest("#ltSave")){ const L=ltSorted(); if (!L.length) return;
+    if (L.length>LT_MAX){ ltMsg(`حداکثر ${fa(LT_MAX)} قدم؛ الان ${fa(L.length)} تاست.`, "warn"); return; } if (ltDur(L)>LT_TMAX){ ltMsg("کل نمایش باید تا ۶۰ ثانیه باشه.", "warn"); return; }
+    const s=ltStr(L); ltMsg("در حال ذخیره…"); ltSend(`show set ${LT.name} ${s}`).then(r=>{ if (ltOk(r)){ LT.dev[LT.name]=s; ltRender(); ltMsg(`«${LT_NAME[LT.name]}» روی دستگاه ذخیره شد.`, "ok"); } }); return; }
   if (e.target.closest("#ltGet")){ ltMsg("در حال خوندن از دستگاه…"); ltSend("show get "+LT.name); return; }
+  if (e.target.closest("#ltCopy")){ const d=$("ltCopyFrom").value; LT.copyTo=LT.name; ltMsg(`در حال گرفتنِ «${LT_RUN[d]}» از دستگاه…`); ltSend("show get "+d); return; }
   if (e.target.closest("#ltReset")){ if (!confirm(`«${LT_NAME[LT.name]}» به حالت کارخانه برگرده؟ قدم‌های خودت روی دستگاه پاک می‌شه.`)) return;
-    ltSend("show reset "+LT.name).then(r=>{ if (ltOk(r)){ LT.dev[LT.name]=null; ltMsg("به حالت کارخانه برگشت؛ برای دیدنش «از دستگاه بخون» رو بزن.", "ok"); ltSend("show get "+LT.name); } }); return; }
+    ltSend("show reset "+LT.name).then(r=>{ if (ltOk(r)){ LT.dev[LT.name]=null; ltMsg("به حالت کارخانه برگشت.", "ok"); ltSend("show get "+LT.name); } }); return; }
   const run=e.target.closest("[data-ltrun]"); if (run){ const w=run.dataset.ltrun==="cur" ? LT.name : run.dataset.ltrun;
     if (w!=="stop" && ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     SHOW.at=Date.now(); SHOW.what=w; ACT.opAt=Date.now(); if (w!=="stop") SHOW.on=true;
-    ltSend("show "+w).then(r=>{ if (r && /^err/.test(r)) toast("دستگاه: "+r, "hot", 5000); if (ltOk(r)){ toast(w==="stop" ? "متوقف شد" : `«${LT_NAME[w]}» در حال اجرا…`, "ok"); if (w==="stop") SHOW.on=false; } else SHOW.on=false; }); return; }
-  // چراغ پارک
+    ltSend("show "+w).then(r=>{ if (r && /^err/.test(r)) toast("دستگاه: "+r, "hot", 5000); if (ltOk(r)){ toast(w==="stop" ? "متوقف شد" : `«${LT_RUN[w]||w}» در حال اجرا…`, "ok"); if (w==="stop") SHOW.on=false; } else SHOW.on=false; }); return; }
   const pk=e.target.closest("[data-park]"); if (pk){ const v=pk.dataset.park; if (v!=="off" && ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     ltSend(v==="off" ? "park off" : "park on "+v).then(r=>{ if (ltOk(r)){ LT.park.on = v!=="off"; LT.park.side = v==="off" ? LT.park.side : v; ltParkRender(); toast(v==="off" ? "چراغ پارک خاموش شد" : "چراغ پارک روشن شد", "ok"); } }); return; }
   if (e.target.closest("#pkHoursSave")){ const n=Math.max(0, Math.round(+$("pkHours").value||0)); ltSend("park hours "+n).then(r=>{ if (ltOk(r)){ LT.park.hours=n; ltParkRender(); toast(n ? `حداکثر ${fa(n)} ساعت` : "بدون محدودیت زمانی", "ok"); } }); return; }
 });
-document.addEventListener("input", e=>{ const f=e.target.closest(".ltstep [data-lf]"); if (!f || f.tagName!=="INPUT") return; const st=f.closest(".ltstep"), lab=f.closest("label")?.querySelector("b");
-  if (lab) lab.textContent=fa(f.value); const s=LT.steps[LT.name][+st.dataset.i]; s[f.dataset.lf]=+f.value; ltSave(); });
+document.addEventListener("input", e=>{ const f=e.target.closest("#tlSel input[type=range][data-tlv]"); if (!f || !LT.sel) return; const lab=f.closest("label")?.querySelector("b"); if (lab) lab.textContent=ltSec(+f.value); });
 document.addEventListener("change", e=>{
-  const f=e.target.closest(".ltstep [data-lf]"); if (f){ ltEdit(+f.closest(".ltstep").dataset.i, {[f.dataset.lf]: +f.value}); return; }
-  const tt=e.target.closest(".ltstep [data-lt]"); if (tt){ const i=+tt.closest(".ltstep").dataset.i, L=LT.steps[LT.name], v=String(tt.value).replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٫,]/g,".").trim();
-    if (tt.dataset.lt==="start"){ ltEdit(i, {start: v==="" ? null : Math.round(+v*1000)}); return; }
-    const x=ltSched(L)[i], end=Math.round(+v*1000); if (!(end > x.t0)){ toast("پایان باید بعد از شروع باشه","hot"); ltRender(); return; }
-    const s=x.s, on=Math.round((end - x.t0 - (s.count-1)*s.off)/s.count);
-    if (on < 100){ toast("با این تعداد چشمک، این‌قدر زود تموم نمی‌شه؛ تعداد یا خاموشیِ بین‌شون رو کم کن","hot"); ltRender(); return; }
-    ltEdit(i, {on}); return; }
+  const f=e.target.closest("#tlSel [data-tlv]"); if (f && LT.sel){ const k=f.dataset.tlv, s=LT.sel, v=String(f.value).replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٫,]/g,".").trim();
+    if (k==="start") ltSelEdit({start:Math.round(+v*1000)});
+    else if (k==="end"){ const end=Math.round(+v*1000), on=Math.round((end - s.start - (s.count-1)*s.off)/s.count); if (!(end>s.start) || on<100){ toast("این پایان با این تعداد چشمک جور نیست","hot"); ltRender(); return; } ltSelEdit({on}); }
+    else ltSelEdit({[k]: +v});
+    return; }
   if (e.target.id==="pkAuto"){ const v=e.target.checked?1:0; ltSend("park auto "+v).then(r=>{ if (!(ltOk(r))) e.target.checked=!v; else LT.park.auto=v; }); }
 });
 // پیش‌نمایش روی گوشی (فقط نشون می‌ده؛ چیزی به ماشین نمی‌ره)
-function ltStop(){ clearTimeout(LT.playT); LT.playT=0; document.querySelectorAll("#ltLamps i").forEach(x=>x.classList.remove("on")); $("ltPlay") && ($("ltPlay").textContent="▶ پیش‌نمایش روی گوشی"); $("ltHead") && ($("ltHead").style.insetInlineStart="0%"); }
-function ltPlay(){ const L=LT.steps[LT.name]; if (!L.length) return; const SC=ltSched(L), total=ltDur(L); $("ltPlay").textContent="■ توقف پیش‌نمایش";
-  const ev=[]; for (const {s,t0} of SC) for (let k=0;k<s.count;k++){ const a=t0+k*(s.on+s.off); ev.push([a, s.fn, 1]); ev.push([a+s.on, s.fn, -1]); }
+function ltStop(){ clearTimeout(LT.playT); LT.playT=0; document.querySelectorAll("#ltLamps i").forEach(x=>x.classList.remove("on")); $("ltPlay") && ($("ltPlay").textContent="▶ پیش‌نمایش"); $("ltHead") && ($("ltHead").style.display="none"); }
+function ltPlay(){ const L=ltSorted(); if (!L.length) return; const total=ltDur(L); $("ltPlay").textContent="■ توقف";
+  const ev=[]; for (const s of L) for (let k=0;k<s.count;k++){ const a=s.start+k*(s.on+s.off); ev.push([a, s.fn, 1]); ev.push([a+s.on, s.fn, -1]); }
   ev.sort((a,b)=>a[0]-b[0] || a[2]-b[2]);
-  const t0=performance.now(), cnt={}; let i=0;
-  const lamps = fn => ({6:["L"],7:["R"],8:["L","R"],9:["S"],10:["LO"],11:["HI"],12:["M"],15:["H"]})[fn]||[];
+  const t0=performance.now(), cnt={}; let i=0; const hd=$("ltHead"); hd.style.display="block";
+  const keys = fn => fn===8 ? ["L","R"] : [(LT_FN[fn]||[])[1]];
   const tick=()=>{ const now=performance.now()-t0; while (i<ev.length && ev[i][0]<=now){ const [,fn,d]=ev[i++];
-      lamps(fn).forEach(k=>{ cnt[k]=Math.max(0,(cnt[k]||0)+d); document.querySelector(`#ltLamps [data-k="${k}"]`)?.classList.toggle("on", cnt[k]>0); }); if (d>0 && fn===15) vib(60); }
-    { const q=Math.min(100, now/total*100); $("ltHead").style.insetInlineStart = `calc(${q}% - ${q*0.22}px)`; }
+      keys(fn).forEach(k=>{ cnt[k]=Math.max(0,(cnt[k]||0)+d); document.querySelector(`#ltLamps [data-k="${k}"]`)?.classList.toggle("on", cnt[k]>0); }); if (d>0 && fn===15) vib(60); }
+    hd.style.left = `calc(var(--tll) + ${now/1000*LT.zoom}px)`;
     if (now>=total){ ltStop(); return; } LT.playT=setTimeout(tick, 16); };
   tick(); }
 // --- چراغ پارک ---
