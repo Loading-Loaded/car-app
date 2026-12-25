@@ -1573,7 +1573,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.63</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.64</span></div></div>
     </div>
   </section>
 </main>
@@ -5380,11 +5380,23 @@ const REPLY_FA = { "err unknown page":"این صفحه روی دستگاه پی�
   "ok music next":"آهنگ بعدی", "ok music prev":"آهنگ قبلی", "ok music play":"پخش / مکث", "err iphone music not connected":"موزیک آیفون به دستگاه وصل نیست",
   "err no such gate (learn it on the device)":"این در هنوز روی دستگاه یاد گرفته نشده", "err unknown page":"این صفحه روی این نسخه‌ی دستگاه نیست",
   "err navlink: device has no internet":"دستگاه اینترنت نداره؛ لینک رو خود گوشی باز می‌کنه" };
+// v35.62: show / park / act اول ماشین رو بیدار می‌کنن؛ نشد ← «err car asleep» (چند ثانیه بعد از ok میاد)
+function carAsleep(r){
+  const last=[...SENT].reverse().find(x=>/^(show|park|act)(\s|$)/.test(x.c) && Date.now()-x.t < 20000), p = last ? last.c.split(" ") : [], what = !last ? "فرمان" : p[0]==="show" ? (LT_RUN[p[1]]||"نمایش نور") : p[0]==="park" ? "چراغ پارک" : "تست "+String(p[1]||"").toUpperCase()+" "+(p[2]||"");
+  const msg = `ماشین بیدار نشد، پس «${what}» انجام نشد. سوئیچ رو باز کن یا یه در رو باز و بسته کن و دوباره بزن.`;
+  toast(msg, "hot", 6000); addLog("warn", `${what} ← ${r}`);
+  if (typeof SHOW!=="undefined"){ SHOW.on=false; typeof showSt==="function" && showSt("ماشین بیدار نشد", "warnbox"); }
+  if ($("ltSt") && S.view==="lights"){ $("ltSt").textContent=msg; $("ltSt").className="ltst warn"; }
+  if (typeof STP!=="undefined" && STP.wait){ const w=STP.wait; STP.wait=null; clearTimeout(w.t); w.res({err:"ماشین بیدار نشد"}); }
+  if (last && /^act /.test(last.c)){ const [,nd,id]=last.c.split(" "); if (nd && id){ ACT.res[actKey(nd,id)]=["ماشین بیدار نشد","bad"]; typeof allRender==="function" && allRender(); }
+    $("actSt") && ($("actSt").textContent=`${what}: ماشین بیدار نشد`); }
+}
 function replyMsg(r){
   r=String(r).trim();
   if (r==="pong" || r==="ok pong"){ hsWake("pong", 1); return; }
   { const m=r.match(/^(?:ok|err) (\S+)/); if (m) hsWake("r:"+m[1], r); }
   if (authReply(r)) return;
+  if (/^err car asleep/.test(r)){ carAsleep(r); return; }
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
   if (r.startsWith("ok hist ")){ histReply(r); return; }
   if (/^(ok runs|ok pwrlog|err no data)/.test(r)){ hsWake("heavy", r); if (r==="err no data") return; }   // نمودار قدرت هنوز داده نداره: خطا نیست
