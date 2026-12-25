@@ -4193,10 +4193,12 @@ document.addEventListener("click", e=>{
 });
 
 
-const BODY_I = [["low","نور پایین"],["high","نور بالا"],["side","چراغ کوچک"],["turnL","◀ راهنما"],["turnR","راهنما ▶"],["hazard","فلاشر"],["brake","ترمز"],["hbrake","ترمز دستی"],
-  ["doorD","در راننده"],["doorP","در شاگرد"],["lock","قفل"],["rev","دنده عقب"],["ac","کولر"]];
+// v0.57: دستگاه برای «نمی‌دونم» ‎-1 می‌فرسته؛ اون نباید «روشن» حساب بشه
+function bodyNorm(b){ if (!b || typeof b!=="object") return null; const o={}; for (const [k,v] of Object.entries(b)) if (v!=null && v!==-1 && v!=="-1") o[k]=+v||0; return Object.keys(o).length ? o : null; }
+const BODY_I = [["low","نور پایین"],["high","نور بالا"],["side","چراغ کوچک"],["fog","مه‌شکن"],["turnL","◀ راهنما"],["turnR","راهنما ▶"],["hazard","فلاشر"],["brake","ترمز"],["hbrake","ترمز دستی"],
+  ["doorD","در راننده"],["doorP","در شاگرد"],["doorRL","در عقب چپ"],["doorRR","در عقب راست"],["trunk","صندوق"],["lock","قفل"],["rev","دنده عقب"],["ac","کولر"]];
 function renderBody(el, wrap){ const b=S.d.body; if (!el) return; (wrap||el).hidden = !b;
-  if (!b) return; el.innerHTML = BODY_I.filter(([k])=>b[k]!=null).map(([k,n])=>`<span class="bpill${b[k]?" on":""}${b[k] && /^turn|hazard/.test(k)?" blink":""}${b[k] && /door|hbrake/.test(k)?" warn":""}">${n}</span>`).join(""); }
+  if (!b) return; el.innerHTML = BODY_I.filter(([k])=>b[k]!=null).map(([k,n])=>`<span class="bpill${b[k]?" on":""}${b[k] && /^turn|hazard/.test(k)?" blink":""}${b[k] && /door|hbrake|trunk/.test(k)?" warn":""}">${n}</span>`).join(""); }
 /* ===== بدنه‌ی ماشین، دوبعدی از بالا (v0.57): چراغ‌ها، راهنما، ترمز، دنده عقب، درها، قفل، ترمز دستی، کولر از داده‌ی «body» دستگاه ===== */
 const C3 = { raf:0, prev:null, prevOn:false,
   colors:[["#e9edf1","سفید"],["#a9b1ba","نقره‌ای"],["#1a1d22","مشکی"],["#b3121f","قرمز"],["#1d56c9","آبی"],["#24654a","سبز"],["#c9a36a","طلایی"]],
@@ -4230,6 +4232,8 @@ function c3Svg(){
   <!-- جای باز شدن درها (زیر در) -->
   <g id="c2openD" class="c2l"><rect x="52" y="200" width="16" height="96" rx="5" fill="#05070a"/><rect x="60" y="214" width="16" height="56" rx="6" fill="#2a2f36"/></g>
   <g id="c2openP" class="c2l"><rect x="192" y="200" width="16" height="96" rx="5" fill="#05070a"/><rect x="184" y="214" width="16" height="56" rx="6" fill="#2a2f36"/></g>
+  <g id="c2openRL" class="c2l"><rect x="52" y="300" width="16" height="72" rx="5" fill="#05070a"/><rect x="60" y="310" width="16" height="44" rx="6" fill="#2a2f36"/></g>
+  <g id="c2openRR" class="c2l"><rect x="192" y="300" width="16" height="72" rx="5" fill="#05070a"/><rect x="184" y="310" width="16" height="44" rx="6" fill="#2a2f36"/></g>
   <!-- بدنه -->
   <g id="c2body">
     <path d="M130 62 C176 62 200 74 203 104 L208 200 L208 400 C208 440 196 462 166 468 L94 468 C64 462 52 440 52 400 L52 200 L57 104 C60 74 84 62 130 62 Z" fill="url(#c2paint)"/>
@@ -4254,6 +4258,14 @@ function c3Svg(){
   <!-- درهای جلو (لولا سمت جلو، به بیرون باز می‌شن) -->
   <g id="c2doorD" class="c2door" style="transform-origin:58px 201px"><path d="M52 201 L66 201 L66 295 L52 295 C50 260 50 236 52 201 Z" style="fill:var(--c2)"/><path d="M52 201 L66 201 L66 295 L52 295 C50 260 50 236 52 201 Z" fill="url(#c2shade)" opacity=".7"/><rect x="56" y="262" width="7" height="3" rx="1.5" fill="#000" opacity=".35"/></g>
   <g id="c2doorP" class="c2door" style="transform-origin:202px 201px"><path d="M208 201 L194 201 L194 295 L208 295 C210 260 210 236 208 201 Z" style="fill:var(--c2)"/><path d="M208 201 L194 201 L194 295 L208 295 C210 260 210 236 208 201 Z" fill="url(#c2shade)" opacity=".7"/><rect x="197" y="262" width="7" height="3" rx="1.5" fill="#000" opacity=".35"/></g>
+  <g id="c2doorRL" class="c2door" style="transform-origin:58px 301px"><path d="M52 301 L66 301 L66 371 L53 371 C51 345 51 325 52 301 Z" style="fill:var(--c2)"/><path d="M52 301 L66 301 L66 371 L53 371 C51 345 51 325 52 301 Z" fill="url(#c2shade)" opacity=".7"/><rect x="56" y="340" width="7" height="3" rx="1.5" fill="#000" opacity=".35"/></g>
+  <g id="c2doorRR" class="c2door" style="transform-origin:202px 301px"><path d="M208 301 L194 301 L194 371 L207 371 C209 345 209 325 208 301 Z" style="fill:var(--c2)"/><path d="M208 301 L194 301 L194 371 L207 371 C209 345 209 325 208 301 Z" fill="url(#c2shade)" opacity=".7"/><rect x="197" y="340" width="7" height="3" rx="1.5" fill="#000" opacity=".35"/></g>
+  <!-- در صندوق: باز = عقب‌تر و یه شکاف تیره -->
+  <g id="c2trunkGap" class="c2l"><path d="M72 398 C110 410 150 410 188 398 L190 410 C150 422 110 422 70 410 Z" fill="#05070a"/></g>
+  <g id="c2trunk" class="c2door" style="transform-origin:130px 400px"><path d="M74 398 C110 410 150 410 186 398 L196 424 C192 446 182 460 166 468 L94 468 C78 460 68 446 64 424 Z" style="fill:var(--c2)" opacity="0"/></g>
+  <!-- مه‌شکن جلو -->
+  <rect x="74" y="64" width="12" height="4" rx="2" fill="#1c232c"/><rect x="174" y="64" width="12" height="4" rx="2" fill="#1c232c"/>
+  <g class="c2l" id="c2fog" filter="url(#c2glow)"><rect x="74" y="64" width="12" height="4" rx="2" fill="#fff2b8"/><rect x="174" y="64" width="12" height="4" rx="2" fill="#fff2b8"/></g>
   <!-- آینه‌ها و راهنمای روی آینه -->
   <path d="M60 182 L40 176 C36 175 35 182 38 184 L60 192 Z" style="fill:var(--c2)"/><path d="M200 182 L220 176 C224 175 225 182 222 184 L200 192 Z" style="fill:var(--c2)"/>
   <g class="c2l" id="c2mirL" filter="url(#c2glow)"><path d="M40 177 L50 180 L49 183 L39 181 Z" fill="#ffb12e"/></g>
@@ -4292,7 +4304,9 @@ function c2Draw(b, blink){
   on("c2head", head); on("c2drl", side); on("c2tail", side && !b.brake); on("c2brake", b.brake); on("c2gBrake", b.brake); on("c2rev", b.rev); on("c2gRev", b.rev); on("c2ac", b.ac);
   on("c2indFL", tL); on("c2indRL", tL); on("c2mirL", tL); on("c2gL", tL); on("c2indFR", tR); on("c2indRR", tR); on("c2mirR", tR); on("c2gR", tR);
   const bm=$("c2beams"); if (bm){ bm.classList.toggle("on", !!head); bm.style.transform = b.high ? "scale(1.18,1.45)" : "scale(1,1)"; }
-  for (const [k,v,sd] of [["D",b.doorD,1],["P",b.doorP,-1]]){ C3.doorA[k]+= ((v?1:0)-C3.doorA[k])*.18; const e=$("c2door"+k); if (e) e.style.transform=`rotate(${sd*58*C3.doorA[k]}deg)`; on("c2open"+k, C3.doorA[k]>.05); }
+  on("c2fog", b.fog); on("c2trunkGap", b.trunk);
+  { const tr=$("c2trunk"); if (tr){ tr.style.transform = b.trunk ? "translateY(16px)" : ""; tr.firstElementChild.setAttribute("opacity", b.trunk ? ".96" : "0"); } }
+  for (const [k,v,sd] of [["D",b.doorD,1],["P",b.doorP,-1],["RL",b.doorRL,1],["RR",b.doorRR,-1]]){ C3.doorA[k] ??= 0; C3.doorA[k]+= ((v?1:0)-C3.doorA[k])*.18; const e=$("c2door"+k); if (e) e.style.transform=`rotate(${sd*58*C3.doorA[k]}deg)`; on("c2open"+k, C3.doorA[k]>.05); }
   const bd=$("c2badge"); if (bd){ const key=[b.lock, b.hbrake].join(); if (bd.dataset.k!==key){ bd.dataset.k=key; const g=[];
       if (b.lock!=null) g.push(`<g class="c2ico ${b.lock?"lk":"ul"}" transform="translate(${b.hbrake?-16:0} 0)"><circle r="15"/><g>${C2_ICON[b.lock?"lock":"unlock"]}</g></g>`);
       if (b.hbrake) g.push(`<g class="c2ico pk" transform="translate(${b.lock!=null?16:0} 0)"><circle r="15"/><g>${C2_ICON.park}</g></g>`);
@@ -4300,10 +4314,11 @@ function c2Draw(b, blink){
 }
 // وضعیت‌ها زیر ماشین: هر کدوم یه کاشی کوچیک
 const C2_ST = [
-  ["lights","چراغ‌ها", b=>b.high?"نور بالا":b.low?"نور پایین":b.side?"چراغ کوچیک":"خاموش", b=>b.low||b.high||b.side, "", b=>b.low!=null||b.high!=null||b.side!=null],
+  ["lights","چراغ‌ها", b=>(b.high?"نور بالا":b.low?"نور پایین":b.side?"چراغ کوچیک":"خاموش")+(b.fog?" + مه‌شکن":""), b=>b.low||b.high||b.side||b.fog, "", b=>b.low!=null||b.high!=null||b.side!=null||b.fog!=null],
   ["turn","راهنما", b=>b.hazard?"فلاشر":b.turnL?"چپ":b.turnR?"راست":"خاموش", b=>b.hazard||b.turnL||b.turnR, "amb", b=>b.turnL!=null||b.turnR!=null||b.hazard!=null],
   ["brake","ترمز", b=>b.brake?"گرفته":"آزاد", b=>b.brake, "red", b=>b.brake!=null],
-  ["doors","درها", b=>b.doorD&&b.doorP?"هر دو بازه":b.doorD?"راننده بازه":b.doorP?"شاگرد بازه":"بسته", b=>b.doorD||b.doorP, "amb", b=>b.doorD!=null||b.doorP!=null],
+  ["doors","درها", b=>{ const o=[["doorD","راننده"],["doorP","شاگرد"],["doorRL","عقب چپ"],["doorRR","عقب راست"],["trunk","صندوق"]].filter(([k])=>b[k]).map(x=>x[1]); return o.length ? o.join("، ")+" بازه" : "همه بسته"; },
+    b=>b.doorD||b.doorP||b.doorRL||b.doorRR||b.trunk, "amb", b=>["doorD","doorP","doorRL","doorRR","trunk"].some(k=>b[k]!=null)],
   ["lock","قفل", b=>b.lock?"قفله":"بازه", b=>b.lock, "grn", b=>b.lock!=null],
   ["park","ترمز دستی", b=>b.hbrake?"کشیده":"خوابیده", b=>b.hbrake, "red", b=>b.hbrake!=null],
   ["rev","دنده عقب", b=>b.rev?"توی دنده‌ست":"نه", b=>b.rev, "", b=>b.rev!=null],
@@ -4876,7 +4891,7 @@ function onLive(m, src){
   if (src) LK.liveMs[src]=now; LK.liveAny=now;
   if (m.prof) pfLive(m.prof);                                          // v0.56
   const keep={trips:S.d.trips, tripNow:S.d.tripNow, records:S.d.records, ecu:S.d.ecu, avg:S.d.avg};
-  S.d = Object.assign({}, S.d, mapLive(m)); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix();
+  S.d = Object.assign({}, S.d, mapLive(m)); if (S.d.body) S.d.body = bodyNorm(S.d.body); Object.assign(S.d, Object.fromEntries(Object.entries(keep).filter(([,v])=>v!=null))); onCarFix();
   { const d=S.d, avg=a=>{ const x=(a||[]).filter(v=>v!=null); return x.length ? x.reduce((s,v)=>s+v,0)/x.length : null; };
     d.trim = d.stft!=null || d.ltft!=null ? (d.stft||0)+(d.ltft||0) : null;
     d.inj = avg(d.injC); if (d.advC) d.ign = avg(d.advC);
