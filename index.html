@@ -1284,12 +1284,13 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
   <section id="v-act">
     <div class="card warnbox">ماشین ایستاده باشه. هر دکمه یه فرمان به ماژول بدنه (CBM) یا جلو (FCM) می‌فرسته؛ دستگاه بیدارش می‌کنه، کار رو انجام می‌ده و کنترل رو برمی‌گردونه.</div>
     <div class="card"><h3>دکمه‌ها</h3><p class="note" id="actMove" hidden>موقع حرکت غیرفعاله.</p><div class="dser" id="actBtns"></div><p class="note" id="actSt" role="status"></p></div>
-    <div class="card"><h3>یه کد دلخواه</h3><p class="note">ماژول و کد رو انتخاب کن، «امتحان» بزن ببین چی کار می‌کنه، بعد بگو چیه و «ذخیره» بزن. روی دستگاه ذخیره می‌شه.</p>
+    <div class="card"><h3>یه کد دلخواه</h3><p class="note">ماژول و کد رو انتخاب کن، «امتحان» بزن ببین چی کار می‌کنه، بعد از فهرست بگو چیه و «ذخیره» بزن. اگه توی فهرست نبود، «اسم دلخواه» رو انتخاب کن و خودت اسم بذار.</p>
       <div class="actform">
         <div class="seg" id="actNode"><button data-n="cbm" aria-pressed="true">CBM بدنه</button><button data-n="fcm" aria-pressed="false">FCM جلو</button></div>
         <input class="btn num" id="actId" maxlength="2" placeholder="0E" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="کد (هگز)">
         <select class="btn" id="actFn" aria-label="کارکرد"></select>
       </div>
+      <div class="row" id="actNameRow" hidden style="margin-top:8px"><input class="btn" id="actName" maxlength="24" placeholder="اسم دلخواه، مثلاً «چراغ مطالعه»" autocomplete="off" style="flex:1;min-width:0" aria-label="اسم دلخواه"></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="actTry">امتحان</button><button class="btn primary" id="actSave">ذخیره</button></div>
       <div id="actSaved" style="margin-top:10px"></div></div>
     <div class="card"><div class="row between"><h3 style="margin:0">اسکن خودکار</h3><div class="row"><button class="btn primary" id="actScan">اسکن</button><button class="btn" id="actStop">توقف</button><button class="btn" id="actGet">گرفتن نتیجه</button></div></div>
@@ -1506,7 +1507,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.59</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.60</span></div></div>
     </div>
   </section>
 </main>
@@ -4649,19 +4650,27 @@ async function renderDtcFull(){
 }
 
 /* ===== تست عملگر بدنه (v0.55، فنی): act / actscan / actmap ===== */
-const ACT_FN = ["در راننده","در شاگرد","صندوق","دنده‌عقب","ترمز","راهنمای چپ","راهنمای راست","فلاشر","چراغ کوچیک","نور پایین","نور بالا","چراغ اصلی","قفل","بازکردن قفل","بوق","چراغ عقب چپ","چراغ عقب راست"];   // ۱۵ بوق، ۱۶ و ۱۷ چراغ‌های عقب (فرم‌ور v35.53)   // شماره‌ی کارکرد = جای توی لیست + ۱
-const ACT = { rows: [], map: store.get("actMap") || {}, busy:false, last:{} };
+const ACT_FN = ["در راننده","در شاگرد","صندوق","دنده‌عقب","ترمز","راهنمای چپ","راهنمای راست","فلاشر","چراغ کوچیک","نور پایین","نور بالا","چراغ اصلی","قفل","بازکردن قفل","بوق","چراغ عقب چپ","چراغ عقب راست",
+  // v0.60: ۱۸ به بعد (فرم‌ور باید این شماره‌ها رو هم قبول کنه)
+  "مه‌شکن جلو","مه‌شکن عقب","برف‌پاک‌کن جلو (کند)","برف‌پاک‌کن جلو (تند)","برف‌پاک‌کن عقب","شیشه‌شور جلو","شیشه‌شور عقب","گرمکن شیشه‌ی عقب",
+  "چراغ سقف","چراغ پلاک","چراغ ترمز سوم","نور پشت‌آمپر","گرمکن آینه","آژیر دزدگیر","زنگ هشدار داخل","شیشه‌بالابر راننده","شیشه‌بالابر شاگرد"];
+const ACT_CUSTOM = 99;   // اسم دلخواه: «actmap set <node> <id> 99» + «actmap name <node> <id> <اسم>»
+const ACT_GROUPS = [["چراغ‌ها",[9,10,11,12,18,19,6,7,8,16,17,5,28,4,27,26,29]],["درها و قفل",[1,2,3,13,14]],["شیشه، برف‌پاک‌کن و آینه",[20,21,22,23,24,25,30,33,34]],["صدا و هشدار",[15,31,32]]];
+function actFnOpts(sel){ return '<option value="">چیه؟</option>' + ACT_GROUPS.map(([g,L])=>`<optgroup label="${g}">${L.map(n=>`<option value="${n}"${n===sel?" selected":""}>${ACT_FN[n-1]}</option>`).join("")}</optgroup>`).join("")
+  + `<optgroup label="چیز دیگه"><option value="${ACT_CUSTOM}"${sel===ACT_CUSTOM?" selected":""}>＋ اسم دلخواه…</option></optgroup>`; }
+const actFnName = (fn, key) => fn===ACT_CUSTOM ? (ACT.names[key] || "دلخواه") : (ACT_FN[fn-1] || ("کارکرد "+fn));
+const ACT = { rows: [], map: store.get("actMap") || {}, names: store.get("actNames") || {}, local: store.get("actLocal") || {}, busy:false, last:{} };
 const ACT_PRESET = [["راهنما","cbm","0E"],["بازکردن قفل","cbm","10"],["قفل","cbm","11"]];
 const actKey = (n,id) => n.toLowerCase()+" "+String(id).toUpperCase();
 function actRender(){
   const mv = ptMoving();
-  const mapped = Object.entries(ACT.map).map(([k,fn])=>{ const [n,id]=k.split(" "); return [ACT_FN[fn-1]||("کارکرد "+fn), n, id]; });
+  const mapped = Object.entries(ACT.map).map(([k,fn])=>{ const [n,id]=k.split(" "); return [actFnName(fn, k), n, id]; });
   const btns = [...ACT_PRESET, ...mapped.filter(m=>!ACT_PRESET.some(p=>p[1]===m[1] && p[2]===m[2]))];
   $("actBtns").innerHTML = btns.map(([t,n,id])=>`<button class="btn" data-act="${n} ${id}"${mv?" disabled":""}>${esc(t)} <small class="num" style="opacity:.6">${n.toUpperCase()} ${id}</small></button>`).join("");
   $("actMove").hidden=!mv;
   $("actRows").innerHTML = ACT.rows.length ? ACT.rows.map((r,i)=>{ const k=actKey(r.node,r.id), fn=ACT.map[k], need = !fn && (!r.name || r.name==="?" || /accepted/.test(r.res));
-    return `<tr><td class="num">${esc(r.node.toUpperCase())} ${esc(r.id)}</td><td style="white-space:normal">${esc(r.res)}</td><td style="white-space:normal">${fn ? "✓ "+esc(ACT_FN[fn-1]||fn) : r.name && r.name!=="?" ? esc(r.name) : ""}
-      ${need || ACT.edit===i ? `<div class="row" style="margin-top:4px"><select class="btn" data-actsel="${i}"><option value="">چیه؟</option>${ACT_FN.map((f,j)=>`<option value="${j+1}">${f}</option>`).join("")}</select><button class="btn" data-actskip="${i}">رد</button><button class="btn" data-acttry="${i}">امتحان</button></div>` : `<button class="link" data-actedit="${i}">تغییر</button>`}</td></tr>`; }).join("")
+    return `<tr><td class="num">${esc(r.node.toUpperCase())} ${esc(r.id)}</td><td style="white-space:normal">${esc(r.res)}</td><td style="white-space:normal">${fn ? "✓ "+esc(actFnName(fn, k)) : r.name && r.name!=="?" ? esc(r.name) : ""}
+      ${need || ACT.edit===i ? `<div class="row" style="margin-top:4px"><select class="btn" data-actsel="${i}">${actFnOpts()}</select><button class="btn" data-actskip="${i}">رد</button><button class="btn" data-acttry="${i}">امتحان</button></div>` : `<button class="link" data-actedit="${i}">تغییر</button>`}</td></tr>`; }).join("")
     : `<tr><td colspan="3" class="note" style="white-space:normal">هنوز اسکن نشده. «اسکن» رو بزن؛ تموم که شد، نتیجه خودش میاد.</td></tr>`;
 }
 function actParse(txt){
@@ -4688,18 +4697,23 @@ function actRes(r){ if (!r) return; const id=String(r.id||"").toUpperCase().padS
 const actNodeSel = () => document.querySelector("#actNode [aria-pressed=true]")?.dataset.n || "cbm";
 const actIdVal = () => { const v=($("actId").value||"").trim().toUpperCase().replace(/^0X/,""); return /^[0-9A-F]{1,2}$/.test(v) && parseInt(v,16)>0 ? v.padStart(2,"0") : null; };
 function actSavedRender(){ const L=Object.entries(ACT.map).filter(([,f])=>f>0);
-  $("actSaved").innerHTML = L.length ? L.map(([k,f])=>{ const [n,id]=k.split(" "); return `<div class="strow ok"><i></i><b class="num">${n.toUpperCase()} ${id}</b><span>${esc(ACT_FN[f-1]||("کارکرد "+f))} <button class="link" data-actdel="${k}">پاک کن</button></span></div>`; }).join("") : '<p class="note">هنوز کدی ذخیره نشده.</p>'; }
+  $("actSaved").innerHTML = L.length ? L.map(([k,f])=>{ const [n,id]=k.split(" "); return `<div class="strow ok"><i></i><b class="num">${n.toUpperCase()} ${id}</b><span>${esc(actFnName(f, k))}${ACT.local?.[k] ? ' <small class="note">(فقط روی گوشی)</small>' : ""} <button class="link" data-actdel="${k}">پاک کن</button></span></div>`; }).join("") : '<p class="note">هنوز کدی ذخیره نشده.</p>'; }
 document.addEventListener("click", e=>{
   const n=e.target.closest("#actNode [data-n]"); if (n){ document.querySelectorAll("#actNode button").forEach(b=>b.setAttribute("aria-pressed", b===n)); return; }
   if (e.target.closest("#actTry")){ const id=actIdVal(); if (!id){ toast("کد رو درست بنویس (مثلاً 0E)","hot"); return; } if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     ACT.opAt=Date.now(); send(`act ${actNodeSel()} ${id}`); $("actSt").textContent=`امتحان ${actNodeSel().toUpperCase()} ${id}: ببین چی روشن یا باز می‌شه…`; return; }
   if (e.target.closest("#actSave")){ const id=actIdVal(), fn=+$("actFn").value; if (!id){ toast("کد رو درست بنویس (مثلاً 0E)","hot"); return; } if (!fn){ toast("بگو این کد چی کار می‌کنه","hot"); return; } if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
-    const nd=actNodeSel(); send(`actmap set ${nd} ${id} ${fn}`); ACT.map[actKey(nd,id)]=fn; store.set("actMap", ACT.map); actRender(); actSavedRender(); toast(`${nd.toUpperCase()} ${id} = ${ACT_FN[fn-1]} ذخیره شد`, "ok"); $("actId").value=""; return; }
+    const nd=actNodeSel(); let name="";
+    if (fn===ACT_CUSTOM){ name=($("actName").value||"").trim().replace(/\s+/g," ").slice(0,24); if (!name){ toast("یه اسم بنویس (مثلاً «چراغ مطالعه»)","hot"); $("actName").focus(); return; } }
+    actMapSave(nd, id, fn, name); $("actId").value=""; $("actName").value=""; return; }
   const d=e.target.closest("[data-actdel]"); if (d){ const [nd,id]=d.dataset.actdel.split(" "); if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
     send(`actmap set ${nd} ${id} 0`); delete ACT.map[d.dataset.actdel]; store.set("actMap", ACT.map); actRender(); actSavedRender(); return; }
 });
-function actOpen(){ $("actFn").innerHTML = '<option value="">چیه؟</option>'+ACT_FN.map((f,j)=>`<option value="${j+1}">${f}</option>`).join(""); actRender(); actSavedRender(); if (isLive()) send("actmap", true); }
-function actMapGot(list){ ACT.map={}; (list||[]).forEach(x=>{ if (x && x.node && x.id) ACT.map[actKey(x.node,x.id)]=+x.fn||+x.f||0; }); store.set("actMap", ACT.map); actRender(); $("actSaved") && actSavedRender(); }
+function actOpen(){ $("actFn").innerHTML = actFnOpts(); $("actNameRow").hidden=true; actRender(); actSavedRender(); if (isLive()) send("actmap", true); }
+function actMapGot(list){ const loc=Object.keys(ACT.local||{}); const keep=Object.fromEntries(loc.map(k=>[k, ACT.map[k]]));
+  ACT.map={}; (list||[]).forEach(x=>{ if (x && x.node && x.id){ const k=actKey(x.node,x.id); ACT.map[k]=+x.fn||+x.f||0; if (x.name) ACT.names[k]=String(x.name); } });
+  for (const k of loc) if (ACT.map[k]==null && keep[k]) ACT.map[k]=keep[k];          // چیزهایی که دستگاه قبول نکرد، روی گوشی بمونن
+  store.set("actNames", ACT.names); store.set("actMap", ACT.map); actRender(); $("actSaved") && actSavedRender(); }
 document.addEventListener("click", e=>{
   const b=e.target.closest("[data-act]"); if (b){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     const k=b.dataset.act; ACT.last[k]=Date.now(); ACT.opAt=Date.now(); send("act "+k); $("actSt").textContent=`فرمان ${k.toUpperCase()} فرستاده شد…`; return; }
@@ -4710,9 +4724,25 @@ document.addEventListener("click", e=>{
   if (e.target.closest("#actStop")){ send("actscan stop"); ACT.busy=false; $("actSt").textContent="اسکن متوقف شد"; return; }
   if (e.target.closest("#actGet")){ actFetch(); return; }
 });
-document.addEventListener("change", e=>{ const s=e.target.closest("[data-actsel]"); if (!s || !s.value) return; const r=ACT.rows[+s.dataset.actsel]; if (!r) return;
-  const fn=+s.value; send(`actmap set ${r.node} ${r.id} ${fn}`); ACT.map[actKey(r.node,r.id)]=fn; store.set("actMap", ACT.map); ACT.edit=null; actRender(); toast(`${r.node.toUpperCase()} ${r.id} = ${ACT_FN[fn-1]}`, "ok"); });
-function actReply(r){ if (/^ok act \S+ \S+$/.test(r)){ $("actSt") && ($("actSt").textContent=r.slice(7).toUpperCase()+": فرستاده شد، منتظر جواب ماژول…"); return true; }
+document.addEventListener("change", e=>{
+  if (e.target.id==="actFn"){ const c = +e.target.value===ACT_CUSTOM; $("actNameRow").hidden=!c; if (c) setTimeout(()=>$("actName").focus(), 50); return; }
+  const s=e.target.closest("[data-actsel]"); if (!s || !s.value) return; const r=ACT.rows[+s.dataset.actsel]; if (!r) return;
+  const fn=+s.value; let name="";
+  if (fn===ACT_CUSTOM){ name=(prompt("اسمش چیه؟ (مثلاً «چراغ مطالعه»)")||"").trim().replace(/\s+/g," ").slice(0,24); if (!name){ s.value=""; return; } }
+  ACT.edit=null; actMapSave(r.node, r.id, fn, name); });
+// ذخیره روی دستگاه؛ اگه دستگاه این شماره یا اسم رو قبول نکرد، روی گوشی می‌مونه و می‌گه
+function actMapSave(nd, id, fn, name){
+  const k=actKey(nd,id); id=String(id).toUpperCase();
+  ACT.map[k]=fn; if (name) ACT.names[k]=name; else delete ACT.names[k]; store.set("actMap", ACT.map); store.set("actNames", ACT.names);
+  ACT.setWait={k, t:Date.now(), name:!!name}; send(`actmap set ${nd} ${id} ${fn}`, true); if (name) setTimeout(()=>send(`actmap name ${nd} ${id} ${name}`, true), 250);
+  actRender(); $("actSaved") && actSavedRender(); toast(`${nd.toUpperCase()} ${id} = ${actFnName(fn, k)} ذخیره شد`, "ok"); }
+function actReply(r){
+  if (ACT.setWait && Date.now()-ACT.setWait.t < 6000){ const w=ACT.setWait;
+    if (/^ok actmap name/.test(r)){ ACT.setWait=null; return true; }
+    if (/^ok actmap/.test(r)){ if (!w.name) ACT.setWait=null; (ACT.local ||= {}); delete ACT.local[w.k]; store.set("actLocal", ACT.local); return true; }
+    if (/^err/.test(r) && !/busy/.test(r)){ ACT.setWait=null; (ACT.local ||= {})[w.k]=1; store.set("actLocal", ACT.local); actSavedRender();
+      toast(/unknown/.test(r) || w.name ? "این نسخه‌ی دستگاه هنوز اسم دلخواه رو نگه نمی‌داره؛ فقط روی همین گوشی ذخیره شد" : "دستگاه این شماره رو هنوز نمی‌شناسه ("+r+")؛ فقط روی همین گوشی ذخیره شد", "hot", 4000);
+      addLog("warn", "actmap ← "+r); return true; } } if (/^ok act \S+ \S+$/.test(r)){ $("actSt") && ($("actSt").textContent=r.slice(7).toUpperCase()+": فرستاده شد، منتظر جواب ماژول…"); return true; }
   if (/^err (busy|act busy|actscan running)$/.test(r)){ toast("دستگاه هنوز سرِ کار قبلیه؛ چند ثانیه بعد دوباره بزن","hot"); return true; }
   const m=r.match(/^ok act (\S+) (\S+) (\S+)/); if (!m) return false;
   const res = m[3]==="70" ? "قبول کرد ✓" : m[3]==="7F" ? "رد کرد ✗" : m[3]==="noresp" ? "جواب نداد" : m[3];
