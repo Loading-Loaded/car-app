@@ -692,6 +692,17 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 .ltempty{text-align:center;padding:26px 16px;border:1.5px dashed var(--line2);border-radius:var(--r-lg)} .ltempty b{display:block;margin-bottom:4px}
 .ltadd{width:100%;min-height:48px;border:1.5px dashed var(--line2);background:transparent;box-shadow:none}
 .ltst{margin:0 0 10px;font-size:13.5px;color:var(--dim);min-height:1.2em} .ltst.ok{color:var(--ok)} .ltst.warn{color:var(--warn)}
+/* تست بدنه: فهرست کامل و تست مرحله‌ای */
+.acodes{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.acode{display:grid;grid-template-columns:34px 1fr minmax(0,140px) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--panel2)}
+.acode>b{font-size:15px;text-align:center} .acode.set{background:color-mix(in srgb,var(--ok) 7%,var(--panel2))}
+.acinfo{display:flex;flex-direction:column;min-width:0;font-size:13.5px} .acinfo small{font-size:11.5px;color:var(--dim)} .acinfo small.ok{color:var(--ok)} .acinfo small.bad{color:var(--hot)}
+.acode select{min-width:0;font-size:13px;padding:6px 8px;min-height:36px} .acode .btn{min-height:36px;padding:6px 12px}
+@media (max-width:420px){ .acode{grid-template-columns:34px 1fr auto;grid-template-areas:'c i t' '. s s'} .acode>b{grid-area:c} .acode .acinfo{grid-area:i} .acode select{grid-area:s} .acode .btn[data-actry2]{grid-area:t} }
+.stp{margin-top:10px} .stphead{display:flex;align-items:baseline;gap:10px;justify-content:space-between} .stpcode{font:700 22px var(--f-num)}
+.stpbar{height:4px;border-radius:2px;background:var(--panel2);margin:8px 0 12px;overflow:hidden} .stpbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.stpmsg{margin:0 0 10px;font-size:14px} .stpq{display:block;margin-bottom:8px}
+.stpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .stpgrid .btn{min-height:46px;padding:6px}
 /* آزمایش دستگاه */
 .stlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .strow{display:grid;grid-template-columns:12px 108px 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2);font-size:13.5px}
@@ -1306,6 +1317,15 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
       <div class="row" id="actNameRow" hidden style="margin-top:8px"><input class="btn" id="actName" maxlength="24" placeholder="اسم دلخواه، مثلاً «چراغ مطالعه»" autocomplete="off" style="flex:1;min-width:0" aria-label="اسم دلخواه"></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="actTry">امتحان</button><button class="btn primary" id="actSave">ذخیره</button></div>
       <div id="actSaved" style="margin-top:10px"></div></div>
+    <div class="card" id="stpCard">
+      <div class="row between"><h3 style="margin:0">تست مرحله‌ای</h3><div class="seg" id="stpNode"><button data-n="cbm" aria-pressed="true">CBM</button><button data-n="fcm" aria-pressed="false">FCM</button></div></div>
+      <p class="note">کدها رو یکی‌یکی امتحان می‌کنه. هر کد فقط وقتی تو بزنی فرستاده می‌شه؛ بعد بگو چی روشن شد تا ذخیره بشه و بره سراغ کد بعدی.</p>
+      <div class="stp" id="stpBox"></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">همه‌ی کدها</h3><div class="seg" id="allNode"><button data-n="cbm" aria-pressed="true">CBM ۲۰</button><button data-n="fcm" aria-pressed="false">FCM ۱۵</button></div></div>
+      <div class="acodes" id="allCodes"></div>
+    </div>
     <div class="card"><div class="row between"><h3 style="margin:0">اسکن خودکار</h3><div class="row"><button class="btn primary" id="actScan">اسکن</button><button class="btn" id="actStop">توقف</button><button class="btn" id="actGet">گرفتن نتیجه</button></div></div>
       <p class="note">بعد از اسکن، برای هر کدی که اسم نداره بگو چیه (یا «رد»)؛ روی دستگاه ذخیره می‌شه و دکمه‌ش بالا میاد.</p>
       <div class="tbl"><table class="kv"><thead><tr><th>کد</th><th>جواب</th><th>کارکرد</th></tr></thead><tbody id="actRows"></tbody></table></div></div>
@@ -1520,7 +1540,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.61</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.62</span></div></div>
     </div>
   </section>
 </main>
@@ -4727,7 +4747,63 @@ async function actFetch(){
   if (parts.length){ actParse(parts.join("")); $("actSt").textContent=`${fa(ACT.rows.length)} کد پیدا شد`; }
 }
 // v0.57: نتیجه‌ی هر فرمان از دستگاه: {"actres":{"node","id","msg"}}
+/* v0.62 (فرم‌ور v35.58): فهرست کامل کدها (CBM 01..14، FCM 01..0F) و تست مرحله‌ای */
+const ACT_IDS = { cbm: Array.from({length:0x14},(_,i)=>(i+1).toString(16).toUpperCase().padStart(2,"0")), fcm: Array.from({length:0x0F},(_,i)=>(i+1).toString(16).toUpperCase().padStart(2,"0")) };
+ACT.res ||= {};
+const actResFa = msg => /accepted \(70\)|ON - ECU accepted/.test(msg) ? ["قبول کرد","ok"] : /refused|7F/.test(msg) ? ["رد کرد ("+msg.replace(/^refused:\s*/,"")+")","bad"] : /no ACK|no resp|timeout/i.test(msg) ? ["جواب نداد","bad"] : /TX FAIL|driver/i.test(msg) ? ["مشکل سیم‌کشی CAN: "+msg,"bad"] : [msg,""];
+function allNodeSel(){ return document.querySelector("#allNode [aria-pressed=true]")?.dataset.n || "cbm"; }
+function allRender(){ const nd=allNodeSel(), el=$("allCodes"); if (!el) return;
+  el.innerHTML = ACT_IDS[nd].map(id=>{ const k=actKey(nd,id), fn=ACT.map[k]||0, r=ACT.res[k];
+    return `<div class="acode${fn?" set":""}"><b class="num">${id}</b><div class="acinfo"><span>${fn ? esc(actFnName(fn,k)) : '<span class="note">نامعلوم</span>'}</span>${r ? `<small class="${r[1]}">${esc(r[0])}</small>` : ""}</div>
+      <select class="btn" data-acfn="${nd} ${id}" aria-label="کارکرد ${id}">${actFnOpts(fn||undefined)}</select><button class="btn" data-actry2="${nd} ${id}">تست</button></div>`; }).join(""); }
+// تست مرحله‌ای
+const STP = { node:"cbm", i:0, phase:"idle", wait:null, res:"" };
+const STP_QUICK = [[6,"راهنمای چپ"],[7,"راهنمای راست"],[8,"فلاشر"],[9,"نور کوچیک"],[10,"نور پایین"],[11,"نور بالا"]];
+function stpRender(){ const box=$("stpBox"); if (!box) return; const L=ACT_IDS[STP.node], id=L[STP.i], k=actKey(STP.node,id), fn=ACT.map[k];
+  document.querySelectorAll("#stpNode button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.n===STP.node));
+  const head = `<div class="stphead"><span class="num stpcode">${STP.node.toUpperCase()} ${id}</span><span class="note">${fa(STP.i+1)} از ${fa(L.length)}${fn ? " · الان: "+esc(actFnName(fn,k)) : ""}</span></div>
+    <div class="stpbar"><i style="width:${(STP.i)/L.length*100}%"></i></div>`;
+  if (STP.phase==="sending") box.innerHTML = head + `<p class="stpmsg">فرستاده شد؛ منتظر جواب ماژول… <span class="note">(تا ۱۶ ثانیه)</span></p><div class="row"><button class="btn danger" data-stp="stop">توقف</button></div>`;
+  else if (STP.phase==="ask") box.innerHTML = head + `<p class="stpmsg">${esc(STP.res)}</p><b class="stpq">چی روشن شد؟</b>
+    <div class="stpgrid">${STP_QUICK.map(([n,t])=>`<button class="btn" data-stpfn="${n}">${t}</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><select class="btn" id="stpOther" style="flex:1;min-width:0" aria-label="بقیه از لیست">${actFnOpts().replace('<option value="">چیه؟</option>','<option value="">بقیه از لیست…</option>')}</select></div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-stp="none">هیچی</button><button class="btn" data-stp="again">دوباره</button><button class="btn danger" data-stp="stop">توقف</button></div>`;
+  else box.innerHTML = head + `<div class="row"><button class="btn primary" data-stp="fire">${STP.phase==="idle" && STP.i===0 ? "شروع: امتحان کد "+id : "امتحان کد "+id}</button>${STP.i ? `<button class="btn" data-stp="back">قبلی</button>` : ""}${STP.i<L.length-1 ? `<button class="btn" data-stp="skip">رد شو</button>` : ""}</div>`;
+}
+async function stpFire(){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
+  const nd=STP.node, id=ACT_IDS[nd][STP.i]; STP.phase="sending"; stpRender(); ACT.opAt=Date.now();
+  const r = await new Promise(res=>{ STP.wait={nd, id, res, t:setTimeout(()=>{ STP.wait=null; res(null); }, 16000)}; send(`act ${nd} ${id}`, true); });
+  if (STP.phase!=="sending") return;                                    // توقف زده شد
+  STP.res = r==null ? "ماژول تا ۱۶ ثانیه جواب نداد. ببین چیزی روشن شد یا نه." : r.err ? "دستگاه: "+r.err : "ماژول: "+actResFa(String(r.msg||""))[0];
+  STP.phase="ask"; stpRender(); }
+function stpAnswer(fn, name){ const nd=STP.node, id=ACT_IDS[nd][STP.i];
+  if (fn>0) actMapSave(nd, id, fn, name||""); else { send(`actmap set ${nd} ${id} 0`, true); delete ACT.map[actKey(nd,id)]; store.set("actMap", ACT.map); actRender(); }
+  if (STP.i < ACT_IDS[nd].length-1){ STP.i++; STP.phase="next"; } else { STP.phase="idle"; STP.i=0; toast(`همه‌ی کدهای ${nd.toUpperCase()} امتحان شد`, "ok"); }
+  store.set("stpPos", {node:STP.node, i:STP.i}); stpRender(); allRender(); }
+document.addEventListener("click", e=>{
+  const an=e.target.closest("#allNode [data-n]"); if (an){ document.querySelectorAll("#allNode button").forEach(b=>b.setAttribute("aria-pressed", b===an)); allRender(); return; }
+  const t2=e.target.closest("[data-actry2]"); if (t2){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
+    const [nd,id]=t2.dataset.actry2.split(" "); ACT.opAt=Date.now(); ACT.res[actKey(nd,id)]=["فرستاده شد…",""]; allRender(); send(`act ${nd} ${id}`); return; }
+  const sn=e.target.closest("#stpNode [data-n]"); if (sn){ if (STP.phase==="sending") return; STP.node=sn.dataset.n; STP.i=0; STP.phase="idle"; stpRender(); return; }
+  const sb=e.target.closest("[data-stp]"); if (sb){ const a=sb.dataset.stp, L=ACT_IDS[STP.node];
+    if (a==="fire" || a==="again"){ stpFire(); return; }
+    if (a==="stop"){ if (STP.wait){ clearTimeout(STP.wait.t); STP.wait=null; } STP.phase="next"; stpRender(); return; }
+    if (a==="none"){ stpAnswer(0); return; }
+    if (a==="skip"){ STP.i=Math.min(L.length-1, STP.i+1); STP.phase="next"; stpRender(); return; }
+    if (a==="back"){ STP.i=Math.max(0, STP.i-1); STP.phase="next"; stpRender(); return; } }
+  const sf=e.target.closest("[data-stpfn]"); if (sf){ stpAnswer(+sf.dataset.stpfn); return; }
+});
+document.addEventListener("change", e=>{
+  if (e.target.id==="stpOther" && e.target.value){ const fn=+e.target.value; let name="";
+    if (fn===ACT_CUSTOM){ name=(prompt("اسمش چیه؟")||"").trim().replace(/\s+/g," ").slice(0,24); if (!name){ e.target.value=""; return; } } stpAnswer(fn, name); return; }
+  const s=e.target.closest("[data-acfn]"); if (s){ const [nd,id]=s.dataset.acfn.split(" "), fn=+s.value; let name="";
+    if (!s.value){ send(`actmap set ${nd} ${id} 0`, true); delete ACT.map[actKey(nd,id)]; store.set("actMap", ACT.map); actRender(); allRender(); return; }
+    if (fn===ACT_CUSTOM){ name=(prompt("اسمش چیه؟ (مثلاً «چراغ مطالعه»)")||"").trim().replace(/\s+/g," ").slice(0,24); if (!name){ allRender(); return; } }
+    actMapSave(nd, id, fn, name); allRender(); }
+});
 function actRes(r){ if (!r) return; const id=String(r.id||"").toUpperCase().padStart(2,"0"), msg=String(r.msg||"");
+  { const nd=String(r.node||"").toLowerCase(), k=actKey(nd,id); ACT.res[k]=actResFa(msg); allRender();
+    if (STP.wait && STP.wait.nd===nd && STP.wait.id===id){ const w=STP.wait; STP.wait=null; clearTimeout(w.t); w.res(r); } }
   const fa = /accepted \(70\)|ON - ECU accepted/.test(msg) ? "قبول کرد ✓" : /refused|7F/.test(msg) ? "رد کرد ✗ ("+msg.replace(/^refused:\s*/,"")+")" : /no ACK|no resp|timeout/i.test(msg) ? "ماژول جواب نداد" : /TX FAIL|driver/i.test(msg) ? "مشکل سیم‌کشی CAN دستگاه: "+msg : msg;
   $("actSt") && ($("actSt").textContent=`${String(r.node||"").toUpperCase()} ${id}: ${fa}`); ACT.opAt=Date.now(); }
 const actNodeSel = () => document.querySelector("#actNode [aria-pressed=true]")?.dataset.n || "cbm";
@@ -4745,11 +4821,12 @@ document.addEventListener("click", e=>{
   const d=e.target.closest("[data-actdel]"); if (d){ const [nd,id]=d.dataset.actdel.split(" "); if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
     send(`actmap set ${nd} ${id} 0`); delete ACT.map[d.dataset.actdel]; store.set("actMap", ACT.map); actRender(); actSavedRender(); return; }
 });
-function actOpen(){ $("actFn").innerHTML = actFnOpts(); $("actNameRow").hidden=true; actRender(); actSavedRender(); if (isLive()) send("actmap", true); }
+function actOpen(){ { const p=store.get("stpPos"); if (p && ACT_IDS[p.node] && STP.phase!=="sending"){ STP.node=p.node; STP.i=Math.min(p.i, ACT_IDS[p.node].length-1); if (STP.phase==="idle" && p.i) STP.phase="next"; } } stpRender(); allRender();
+  $("actFn").innerHTML = actFnOpts(); $("actNameRow").hidden=true; actRender(); actSavedRender(); if (isLive()) send("actmap", true); }
 function actMapGot(list){ const loc=Object.keys(ACT.local||{}); const keep=Object.fromEntries(loc.map(k=>[k, ACT.map[k]]));
   ACT.map={}; (list||[]).forEach(x=>{ if (x && x.node && x.id){ const k=actKey(x.node,x.id); ACT.map[k]=+x.fn||+x.f||0; if (x.name) ACT.names[k]=String(x.name); } });
   for (const k of loc) if (ACT.map[k]==null && keep[k]) ACT.map[k]=keep[k];          // چیزهایی که دستگاه قبول نکرد، روی گوشی بمونن
-  store.set("actNames", ACT.names); store.set("actMap", ACT.map); actRender(); $("actSaved") && actSavedRender(); }
+  store.set("actNames", ACT.names); setTimeout(()=>{ allRender(); stpRender(); }, 0); store.set("actMap", ACT.map); actRender(); $("actSaved") && actSavedRender(); }
 document.addEventListener("click", e=>{
   const b=e.target.closest("[data-act]"); if (b){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     const k=b.dataset.act; ACT.last[k]=Date.now(); ACT.opAt=Date.now(); send("act "+k); $("actSt").textContent=`فرمان ${k.toUpperCase()} فرستاده شد…`; return; }
@@ -4779,6 +4856,8 @@ function actReply(r){
     if (/^err/.test(r) && !/busy/.test(r)){ ACT.setWait=null; (ACT.local ||= {})[w.k]=1; store.set("actLocal", ACT.local); actSavedRender();
       toast(/unknown/.test(r) || w.name ? "این نسخه‌ی دستگاه هنوز اسم دلخواه رو نگه نمی‌داره؛ فقط روی همین گوشی ذخیره شد" : "دستگاه این شماره رو هنوز نمی‌شناسه ("+r+")؛ فقط روی همین گوشی ذخیره شد", "hot", 4000);
       addLog("warn", "actmap ← "+r); return true; } } if (/^ok act \S+ \S+$/.test(r)){ $("actSt") && ($("actSt").textContent=r.slice(7).toUpperCase()+": فرستاده شد، منتظر جواب ماژول…"); return true; }
+  if (STP.wait && /^err/.test(r) && SENT.slice(-2).some(x=>/^act /.test(x.c))){ const w=STP.wait; STP.wait=null; clearTimeout(w.t); w.res({err:r}); return true; }
+  if (/^err id not safe/.test(r)){ toast("دستگاه این کد رو برای ماژول جلو امن نمی‌دونه و نفرستاد","hot",4000); return true; }
   if (/^err (busy|act busy|actscan running)$/.test(r)){ toast("دستگاه هنوز سرِ کار قبلیه؛ چند ثانیه بعد دوباره بزن","hot"); return true; }
   const m=r.match(/^ok act (\S+) (\S+) (\S+)/); if (!m) return false;
   const res = m[3]==="70" ? "قبول کرد ✓" : m[3]==="7F" ? "رد کرد ✗" : m[3]==="noresp" ? "جواب نداد" : m[3];
