@@ -662,9 +662,22 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 .ltlamps i.on{background:#fff4d6;color:#3a2a00;box-shadow:0 0 18px rgba(255,236,170,.65)}
 .ltlamps i[data-k="L"].on,.ltlamps i[data-k="R"].on{background:#ffab1f;color:#3a2000;box-shadow:0 0 18px rgba(255,171,31,.7)}
 .ltlamps i[data-k="H"].on{background:#ff6b86;color:#fff;box-shadow:0 0 18px rgba(255,107,134,.6)}
-.ltbarw{position:relative;margin-bottom:10px} .ltbar{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;background:#121922}
+.ltbarw{position:relative;margin-bottom:10px}
+.ltgantt{display:flex;flex-direction:column;gap:4px;padding-top:16px;position:relative}
+.ltticks{position:absolute;top:0;inset-inline:22px 0;height:14px} .ltticks span{position:absolute;font-size:10px;color:#5d6b7c;transform:translateX(50%)}
+.ltlane{display:grid;grid-template-columns:18px 1fr;gap:4px;align-items:center} .ltlane>span{font-size:10px;color:#5d6b7c;text-align:center}
+.ltlane>div{position:relative;height:12px;border-radius:6px;background:#121922}
+.ltlane i{position:absolute;top:0;bottom:0;border-radius:6px;background:rgba(255,244,214,.18);overflow:hidden}
+.ltlane em{position:absolute;top:0;bottom:0;background:#fff4d6;border-radius:3px}
+.ltlane i.f6 em,.ltlane i.f7 em,.ltlane i.f8 em{background:#ffab1f} .ltlane i.f6,.ltlane i.f7,.ltlane i.f8{background:rgba(255,171,31,.18)}
+.ltlane i.f15 em{background:#ff6b86} .ltlane i.f15{background:rgba(255,107,134,.2)} .ltlane i.f11 em{background:#9fd8ff} .ltlane i.f11{background:rgba(159,216,255,.18)}
+.lttime{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-top:12px} .lttime label{min-width:0} .lttime input{width:100%;box-sizing:border-box}
+.lttime label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--dim)} .lttime input{text-align:center;font-size:16px;min-width:0}
+.lttime small{font-size:11px;color:var(--dim)} .ltarrow{color:var(--dim);padding-bottom:26px}
+.ltstepper{display:flex;align-items:center;gap:10px} .ltstepper button{width:40px;height:36px;border:0;border-radius:11px;background:var(--panel2);font-size:18px;font-weight:700}
+.ltstepper button:disabled{opacity:.3} .ltstepper b{min-width:28px;text-align:center;font-size:17px;color:var(--fg)}
 .ltbar i,.ltlamp{background:#fff4d6} .ltbar i.f6,.ltbar i.f7,.ltbar i.f8,.ltlamp.f6,.ltlamp.f7,.ltlamp.f8{background:#ffab1f} .ltbar i.f15,.ltlamp.f15{background:#ff6b86} .ltbar i.f11,.ltlamp.f11{background:#9fd8ff}
-.lthead2{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:var(--fg);inset-inline-start:0;transition:none}
+.lthead2{position:absolute;top:12px;bottom:0;margin-inline-start:22px;width:2px;border-radius:2px;background:var(--fg);inset-inline-start:0;transition:none}
 .ltsteps{display:flex;flex-direction:column;gap:10px}
 .ltstep{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;box-shadow:var(--hi)}
 .lthead{display:flex;align-items:center;gap:10px} .lthead select{flex:1;min-width:0}
@@ -951,10 +964,10 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
   <section id="v-lights">
     <div class="card">
       <div class="seg ltname" id="ltName"><button data-n="welcome">خوش‌آمد</button><button data-n="goodbye">خداحافظ</button></div>
-      <p class="note" style="margin-top:10px">قدم‌ها به ترتیب اجرا می‌شن. هر قدم: چی روشن بشه، چند بار چشمک بزنه، و هر بار چقدر روشن و خاموش بمونه.</p>
+      <p class="note" style="margin-top:10px">هر قدم یه شروع و یه پایان داره (ثانیه از اولِ نمایش). شروع رو خالی بذاری، بعد از قدم قبلی شروع می‌شه. قدم‌ها می‌تونن هم‌زمان باشن؛ مثلاً راهنماها چشمک بزنن و هم‌زمان چراغ کوچیک روشن بمونه.</p>
       <div class="ltprev">
         <div class="ltlamps" id="ltLamps"><i data-k="L">◀</i><i data-k="S">کوچیک</i><i data-k="LO">پایین</i><i data-k="HI">بالا</i><i data-k="M">اصلی</i><i data-k="H">بوق</i><i data-k="R">▶</i></div>
-        <div class="ltbarw"><div class="ltbar" id="ltBar"></div><span class="lthead2" id="ltHead"></span></div>
+        <div class="ltbarw"><div class="ltgantt" id="ltBar"></div><span class="lthead2" id="ltHead"></span></div>
         <div class="row between"><span class="note num" id="ltDur"></span><button class="btn" id="ltPlay">▶ پیش‌نمایش روی گوشی</button></div>
       </div>
     </div>
@@ -1507,7 +1520,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.60</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.61</span></div></div>
     </div>
   </section>
 </main>
@@ -4301,11 +4314,18 @@ const LT = { name:"welcome", steps:{ welcome: store.get("ltWelcome") || [], good
 const LT_NAME = { welcome:"خوش‌آمد", goodbye:"خداحافظ" };
 const ltSave = () => { store.set("ltWelcome", LT.steps.welcome); store.set("ltGoodbye", LT.steps.goodbye); };
 const ltClamp = s => { const horn = s.fn===15, c=(v,a,b)=>Math.max(a, Math.min(b, Math.round(+v||0)));
-  return { fn:s.fn, count:c(s.count, 1, horn?2:5), on:c(s.on, 100, horn?300:3000), off:c(s.off, 0, 3000) }; };
-const ltStr = L => L.map(s=>{ s=ltClamp(s); return `${s.fn}:${s.count}:${s.on}:${s.off}`; }).join(",");
-function ltParse(t){ return String(t||"").trim().split(/[,\s]+/).map(x=>x.split(":").map(Number)).filter(a=>a.length>=4 && LT_FN[a[0]]).slice(0,12).map(([fn,count,on,off])=>ltClamp({fn,count,on,off})); }
+  const st = s.start==null || s.start==="" || isNaN(+s.start) ? null : c(s.start, 0, 60000);
+  return { fn:s.fn, count:c(s.count, 1, horn?2:10), on:c(s.on, 100, horn?300:10000), off:c(s.off, 0, 10000), start:st }; };
+// v35.57: fn:count:on:off[:start]  — شروع از اولِ نمایش (میلی‌ثانیه)؛ نباشه = بعد از قدم قبلی
+const ltStr = L => L.map(s=>{ s=ltClamp(s); return `${s.fn}:${s.count}:${s.on}:${s.off}` + (s.start!=null ? ":"+s.start : ""); }).join(",");
+function ltParse(t){ return String(t||"").trim().split(/[,\s]+/).map(x=>x.split(":").map(Number)).filter(a=>a.length>=4 && LT_FN[a[0]]).slice(0,12)
+  .map(([fn,count,on,off,start])=>ltClamp({fn,count,on,off,start: start==null||isNaN(start) ? null : start})); }
+// زمان‌بندی: شروع و پایانِ هر قدم (پایان = آخرین خاموش شدن)
+function ltSched(L){ let next=0; return L.map(s0=>{ const s=ltClamp(s0), t0 = s.start!=null ? s.start : next, len=s.count*(s.on+s.off), end=t0+len-s.off;
+  next=t0+len; return {s, t0, end, len}; }); }
+const ltDur = L => ltSched(L).reduce((m,x)=>Math.max(m, x.t0+x.len), 0);
+const ltSec = ms => fa((ms/1000).toFixed(ms%1000 ? (ms%100 ? 2 : 1) : 0));
 const ltOk = r => !!r && (/^ok/.test(r) || r==="json");   // v35.53: set/reset با {"show":…} یا {"park":…} جواب می‌ده
-const ltDur = L => L.reduce((t,s)=>t+s.count*(s.on+s.off), 0);
 
 // --- فرستادن و صبر برای جواب؛ «err unknown command» یا بی‌جوابی = این نسخه پشتیبانی نمی‌کنه ---
 function ltSend(c, ms=6000){
@@ -4343,19 +4363,27 @@ function ltRender(){
   const L=LT.steps[LT.name], same = LT.dev[LT.name]!=null && LT.dev[LT.name]===ltStr(L);
   document.querySelectorAll("#ltName button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.n===LT.name));
   const fnOpts = s => Object.entries(LT_FN).map(([k,[n]])=>`<option value="${k}"${+k===s.fn?" selected":""}>${n}</option>`).join("");
-  $("ltSteps").innerHTML = L.length ? L.map((s,i)=>{ const horn=s.fn===15;
+  const SC=ltSched(L);
+  $("ltSteps").innerHTML = L.length ? L.map((s,i)=>{ const horn=s.fn===15, x=SC[i], auto=s.start==null;
     return `<div class="ltstep${horn?" horn":""}" data-i="${i}">
       <div class="lthead"><span class="ltn num">${fa(i+1)}</span><span class="ltlamp f${s.fn}"></span><select class="btn" data-lf="fn" aria-label="چی روشن بشه">${fnOpts(s)}</select>
         <div class="ltmv"><button class="iconbtn" data-lm="-1" aria-label="بالا"${i?"":" disabled"}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="iconbtn" data-lm="1" aria-label="پایین"${i<L.length-1?"":" disabled"}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="iconbtn" data-ld aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg></button></div></div>
+      <div class="lttime">
+        <label><span>شروع (ثانیه)</span><input class="btn num" data-lt="start" inputmode="decimal" placeholder="${auto ? "بعد از قبلی" : ""}" value="${auto ? "" : (s.start/1000)}" aria-label="شروع از ثانیه‌ی"><small>${auto ? "خودکار: "+ltSec(x.t0) : "از اولِ نمایش"}</small></label>
+        <span class="ltarrow">←</span>
+        <label><span>پایان (ثانیه)</span><input class="btn num" data-lt="end" inputmode="decimal" value="${x.end/1000}" aria-label="پایان در ثانیه‌ی"><small>${s.count>1 ? fa(s.count)+" بار چشمک" : "یه بار روشن"}</small></label>
+      </div>
       <div class="ltgrid">
-        <label><span>چند بار</span><div class="ltcnt">${[1,2,3,4,5].map(n=>`<button data-lc="${n}" aria-pressed="${n===s.count}"${horn&&n>2?" disabled":""}>${fa(n)}</button>`).join("")}</div></label>
-        <label><span>روشن <b class="num">${fa(s.on)}</b> میلی‌ثانیه</span><input type="range" data-lf="on" min="100" max="${horn?300:3000}" step="50" value="${s.on}"></label>
-        <label><span>خاموش <b class="num">${fa(s.off)}</b> میلی‌ثانیه</span><input type="range" data-lf="off" min="0" max="3000" step="50" value="${s.off}"></label>
+        <label><span>چند بار</span><div class="ltstepper"><button data-lc="-1" aria-label="کمتر"${s.count<=1?" disabled":""}>−</button><b class="num">${fa(s.count)}</b><button data-lc="1" aria-label="بیشتر"${s.count>=(horn?2:10)?" disabled":""}>+</button></div></label>
+        <label><span>هر بار روشن <b class="num">${ltSec(s.on)}</b> ثانیه</span><input type="range" data-lf="on" min="100" max="${horn?300:10000}" step="${horn?20:100}" value="${s.on}"></label>
+        <label><span>بینِ دو بار خاموش <b class="num">${ltSec(s.off)}</b> ثانیه</span><input type="range" data-lf="off" min="0" max="10000" step="100" value="${s.off}"${s.count<2?" disabled":""}></label>
       </div></div>`; }).join("")
     : `<div class="ltempty"><b>هنوز قدمی نیست</b><p class="note">«افزودن قدم» رو بزن، یا «از دستگاه بخون» تا همونی که روی دستگاهه بیاد.</p></div>`;
   $("ltAdd").disabled = L.length>=12; $("ltAdd").textContent = L.length>=12 ? "حداکثر ۱۲ قدم" : "+ افزودن قدم";
-  const d=ltDur(L); $("ltDur").textContent = L.length ? `${fa(L.length)} قدم · ${fa((d/1000).toFixed(1))} ثانیه` : "";
-  $("ltBar").innerHTML = d ? L.map(s=>`<i class="f${s.fn}" style="flex:${s.count*(s.on+s.off)}"></i>`).join("") : "";
+  const d=ltDur(L); $("ltDur").textContent = L.length ? `${fa(L.length)} قدم · کل نمایش ${ltSec(d)} ثانیه` : "";
+  // خط زمان: هر قدم یه ردیف، از شروع تا پایانش (قدم‌ها می‌تونن روی هم باشن)
+  $("ltBar").innerHTML = d ? `<div class="ltticks">${Array.from({length:Math.floor(d/1000)+1},(_,k)=>`<span style="inset-inline-start:${k*1000/d*100}%">${fa(k)}</span>`).join("")}</div>` +
+    SC.map((x,i)=>`<div class="ltlane"><span class="num">${fa(i+1)}</span><div><i class="f${x.s.fn}" style="inset-inline-start:${x.t0/d*100}%;width:${Math.max(.8,(x.end-x.t0)/d*100)}%">${Array.from({length:x.s.count},(_,k)=>`<em style="inset-inline-start:${k*(x.s.on+x.s.off)/(x.end-x.t0||1)*100}%;width:${x.s.on/(x.end-x.t0||1)*100}%"></em>`).join("")}</i></div></div>`).join("") : "";
   $("ltSave").textContent = same ? "روی دستگاه ذخیره‌ست ✓" : "ذخیره روی دستگاه"; $("ltSave").disabled = !L.length || same;
   $("ltRunNow").textContent = `اجرای «${LT_NAME[LT.name]}»`;
 }
@@ -4363,10 +4391,10 @@ function ltEdit(i, f){ const L=LT.steps[LT.name]; L[i]=ltClamp(Object.assign({},
 document.addEventListener("click", e=>{
   const nb=e.target.closest("#ltName [data-n]"); if (nb){ LT.name=nb.dataset.n; ltStop(); ltRender(); if (isLive() && LT.dev[LT.name]==null && !LT.unsup) ltSend("show get "+LT.name); return; }
   const st=e.target.closest(".ltstep"); if (st){ const i=+st.dataset.i, L=LT.steps[LT.name];
-    const c=e.target.closest("[data-lc]"); if (c){ ltEdit(i, {count:+c.dataset.lc}); return; }
+    const c=e.target.closest("[data-lc]"); if (c){ ltEdit(i, {count:L[i].count + +c.dataset.lc}); return; }
     const m=e.target.closest("[data-lm]"); if (m){ const j=i+ +m.dataset.lm; if (j<0||j>=L.length) return; [L[i],L[j]]=[L[j],L[i]]; ltSave(); ltRender(); return; }
     if (e.target.closest("[data-ld]")){ L.splice(i,1); ltSave(); ltRender(); return; } }
-  if (e.target.closest("#ltAdd")){ const L=LT.steps[LT.name]; if (L.length>=12) return; const p=L[L.length-1]; L.push(ltClamp(p ? {...p} : {fn:8, count:2, on:400, off:300})); ltSave(); ltRender(); return; }
+  if (e.target.closest("#ltAdd")){ const L=LT.steps[LT.name]; if (L.length>=12) return; const p=L[L.length-1]; L.push(ltClamp(p ? {...p, start:null} : {fn:8, count:2, on:400, off:300, start:null})); ltSave(); ltRender(); return; }
   if (e.target.closest("#ltPlay")){ LT.playT ? ltStop() : ltPlay(); return; }
   if (e.target.closest("#ltSave")){ const L=LT.steps[LT.name]; if (!L.length) return; const s=ltStr(L);
     ltMsg("در حال ذخیره…"); ltSend(`show set ${LT.name} ${s}`).then(r=>{ if (ltOk(r)){ LT.dev[LT.name]=s; ltRender(); ltMsg(`«${LT_NAME[LT.name]}» روی دستگاه ذخیره شد.`, "ok"); } }); return; }
@@ -4376,7 +4404,7 @@ document.addEventListener("click", e=>{
   const run=e.target.closest("[data-ltrun]"); if (run){ const w=run.dataset.ltrun==="cur" ? LT.name : run.dataset.ltrun;
     if (w!=="stop" && ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     SHOW.at=Date.now(); SHOW.what=w; ACT.opAt=Date.now(); if (w!=="stop") SHOW.on=true;
-    ltSend("show "+w).then(r=>{ if (ltOk(r)){ toast(w==="stop" ? "متوقف شد" : `«${LT_NAME[w]}» در حال اجرا…`, "ok"); if (w==="stop") SHOW.on=false; } else SHOW.on=false; }); return; }
+    ltSend("show "+w).then(r=>{ if (r && /^err/.test(r)) toast("دستگاه: "+r, "hot", 5000); if (ltOk(r)){ toast(w==="stop" ? "متوقف شد" : `«${LT_NAME[w]}» در حال اجرا…`, "ok"); if (w==="stop") SHOW.on=false; } else SHOW.on=false; }); return; }
   // چراغ پارک
   const pk=e.target.closest("[data-park]"); if (pk){ const v=pk.dataset.park; if (v!=="off" && ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
     ltSend(v==="off" ? "park off" : "park on "+v).then(r=>{ if (ltOk(r)){ LT.park.on = v!=="off"; LT.park.side = v==="off" ? LT.park.side : v; ltParkRender(); toast(v==="off" ? "چراغ پارک خاموش شد" : "چراغ پارک روشن شد", "ok"); } }); return; }
@@ -4386,16 +4414,24 @@ document.addEventListener("input", e=>{ const f=e.target.closest(".ltstep [data-
   if (lab) lab.textContent=fa(f.value); const s=LT.steps[LT.name][+st.dataset.i]; s[f.dataset.lf]=+f.value; ltSave(); });
 document.addEventListener("change", e=>{
   const f=e.target.closest(".ltstep [data-lf]"); if (f){ ltEdit(+f.closest(".ltstep").dataset.i, {[f.dataset.lf]: +f.value}); return; }
+  const tt=e.target.closest(".ltstep [data-lt]"); if (tt){ const i=+tt.closest(".ltstep").dataset.i, L=LT.steps[LT.name], v=String(tt.value).replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٫,]/g,".").trim();
+    if (tt.dataset.lt==="start"){ ltEdit(i, {start: v==="" ? null : Math.round(+v*1000)}); return; }
+    const x=ltSched(L)[i], end=Math.round(+v*1000); if (!(end > x.t0)){ toast("پایان باید بعد از شروع باشه","hot"); ltRender(); return; }
+    const s=x.s, on=Math.round((end - x.t0 - (s.count-1)*s.off)/s.count);
+    if (on < 100){ toast("با این تعداد چشمک، این‌قدر زود تموم نمی‌شه؛ تعداد یا خاموشیِ بین‌شون رو کم کن","hot"); ltRender(); return; }
+    ltEdit(i, {on}); return; }
   if (e.target.id==="pkAuto"){ const v=e.target.checked?1:0; ltSend("park auto "+v).then(r=>{ if (!(ltOk(r))) e.target.checked=!v; else LT.park.auto=v; }); }
 });
 // پیش‌نمایش روی گوشی (فقط نشون می‌ده؛ چیزی به ماشین نمی‌ره)
 function ltStop(){ clearTimeout(LT.playT); LT.playT=0; document.querySelectorAll("#ltLamps i").forEach(x=>x.classList.remove("on")); $("ltPlay") && ($("ltPlay").textContent="▶ پیش‌نمایش روی گوشی"); $("ltHead") && ($("ltHead").style.insetInlineStart="0%"); }
-function ltPlay(){ const L=LT.steps[LT.name].map(ltClamp); if (!L.length) return; const total=ltDur(L); $("ltPlay").textContent="■ توقف پیش‌نمایش";
-  const ev=[]; let t=0; for (const s of L) for (let k=0;k<s.count;k++){ ev.push([t, s.fn, 1]); t+=s.on; ev.push([t, s.fn, 0]); t+=s.off; }
-  const t0=performance.now(); let i=0;
+function ltPlay(){ const L=LT.steps[LT.name]; if (!L.length) return; const SC=ltSched(L), total=ltDur(L); $("ltPlay").textContent="■ توقف پیش‌نمایش";
+  const ev=[]; for (const {s,t0} of SC) for (let k=0;k<s.count;k++){ const a=t0+k*(s.on+s.off); ev.push([a, s.fn, 1]); ev.push([a+s.on, s.fn, -1]); }
+  ev.sort((a,b)=>a[0]-b[0] || a[2]-b[2]);
+  const t0=performance.now(), cnt={}; let i=0;
   const lamps = fn => ({6:["L"],7:["R"],8:["L","R"],9:["S"],10:["LO"],11:["HI"],12:["M"],15:["H"]})[fn]||[];
-  const tick=()=>{ const now=performance.now()-t0; while (i<ev.length && ev[i][0]<=now){ const [,fn,on]=ev[i++]; lamps(fn).forEach(k=>document.querySelector(`#ltLamps [data-k="${k}"]`)?.classList.toggle("on", !!on)); if (on && fn===15) vib(60); }
-    $("ltHead").style.insetInlineStart = Math.min(100, now/total*100)+"%";
+  const tick=()=>{ const now=performance.now()-t0; while (i<ev.length && ev[i][0]<=now){ const [,fn,d]=ev[i++];
+      lamps(fn).forEach(k=>{ cnt[k]=Math.max(0,(cnt[k]||0)+d); document.querySelector(`#ltLamps [data-k="${k}"]`)?.classList.toggle("on", cnt[k]>0); }); if (d>0 && fn===15) vib(60); }
+    { const q=Math.min(100, now/total*100); $("ltHead").style.insetInlineStart = `calc(${q}% - ${q*0.22}px)`; }
     if (now>=total){ ltStop(); return; } LT.playT=setTimeout(tick, 16); };
   tick(); }
 // --- چراغ پارک ---
