@@ -647,6 +647,8 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 .c3cols{gap:12px} .c3col{width:36px;height:36px;border:0;box-shadow:inset 0 -7px 12px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.35),0 0 0 1px var(--line2)}
 .c3col[aria-pressed="true"]{box-shadow:inset 0 -7px 12px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.35),0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 
+.actform{display:grid;grid-template-columns:auto 72px 1fr;gap:8px;align-items:center;margin-top:10px} .actform #actId{text-align:center;text-transform:uppercase;min-width:0}
+@media (max-width:420px){ .actform{grid-template-columns:1fr 1fr} .actform .seg{grid-column:1/-1;justify-self:start} }
 /* آزمایش دستگاه */
 .stlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .strow{display:grid;grid-template-columns:12px 108px 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2);font-size:13.5px}
@@ -1177,6 +1179,9 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div class="c3box" id="c3box"><div class="c2box" id="c3svgbox"></div></div>
     <div class="c3hud" id="c3hud"></div>
     <p class="note" id="c3st"></p>
+    <div class="card"><h3>نمایش نور</h3><p class="note">چراغ‌های ماشین یه نمایش کوتاه اجرا می‌کنن. فقط وقتی ماشین ایستاده.</p>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-show="welcome">خوش‌آمد</button><button class="btn" data-show="goodbye">خداحافظ</button><button class="btn danger" data-show="stop">توقف</button></div>
+      <p class="note" id="showSt" role="status" style="margin-top:8px"></p></div>
     <div class="card"><h3>رنگ ماشین</h3><div class="c3cols" id="c3cols"></div></div>
     <div class="card" data-tech-only><h3>پیش‌نمایش چراغ‌ها</h3><p class="note">این دکمه‌ها داده‌ی واقعی نیستن؛ فقط نشون می‌دن هر چیز روی شکل ماشین چطوریه.</p><div class="bodyc" id="c3prev"></div></div>
   </section>
@@ -1201,7 +1206,15 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
   <!-- ===== تست عملگر بدنه (v0.55، فنی) ===== -->
   <section id="v-act">
     <div class="card warnbox">ماشین ایستاده باشه. هر دکمه یه فرمان به ماژول بدنه (CBM) یا جلو (FCM) می‌فرسته؛ دستگاه بیدارش می‌کنه، کار رو انجام می‌ده و کنترل رو برمی‌گردونه.</div>
-    <div class="card"><h3>دکمه‌ها</h3><p class="note" id="actMove" hidden>موقع حرکت غیرفعاله.</p><div class="dser" id="actBtns"></div><p class="note" id="actSt"></p></div>
+    <div class="card"><h3>دکمه‌ها</h3><p class="note" id="actMove" hidden>موقع حرکت غیرفعاله.</p><div class="dser" id="actBtns"></div><p class="note" id="actSt" role="status"></p></div>
+    <div class="card"><h3>یه کد دلخواه</h3><p class="note">ماژول و کد رو انتخاب کن، «امتحان» بزن ببین چی کار می‌کنه، بعد بگو چیه و «ذخیره» بزن. روی دستگاه ذخیره می‌شه.</p>
+      <div class="actform">
+        <div class="seg" id="actNode"><button data-n="cbm" aria-pressed="true">CBM بدنه</button><button data-n="fcm" aria-pressed="false">FCM جلو</button></div>
+        <input class="btn num" id="actId" maxlength="2" placeholder="0E" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="کد (هگز)">
+        <select class="btn" id="actFn" aria-label="کارکرد"></select>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="actTry">امتحان</button><button class="btn primary" id="actSave">ذخیره</button></div>
+      <div id="actSaved" style="margin-top:10px"></div></div>
     <div class="card"><div class="row between"><h3 style="margin:0">اسکن خودکار</h3><div class="row"><button class="btn primary" id="actScan">اسکن</button><button class="btn" id="actStop">توقف</button><button class="btn" id="actGet">گرفتن نتیجه</button></div></div>
       <p class="note">بعد از اسکن، برای هر کدی که اسم نداره بگو چیه (یا «رد»)؛ روی دستگاه ذخیره می‌شه و دکمه‌ش بالا میاد.</p>
       <div class="tbl"><table class="kv"><thead><tr><th>کد</th><th>جواب</th><th>کارکرد</th></tr></thead><tbody id="actRows"></tbody></table></div></div>
@@ -4327,7 +4340,7 @@ const C2_ST = [
 function c3State(){ if (C3.prevOn) return C3.prev || {}; return S.d.body || null; }
 function c3Hud(){
   const b=c3State();
-  $("c3hud").innerHTML = b ? C2_ST.filter(s=>s[5](b)).map(([k,n,txt,act,cls])=>`<div class="c2st ${act(b)?"on "+cls:""}"><svg viewBox="0 0 24 24">${IC["b_"+k]||""}</svg><div><small>${n}</small><b>${txt(b)}</b></div></div>`).join("") : "";
+  const hud = b ? C2_ST.filter(s=>s[5](b)).map(([k,n,txt,act,cls])=>`<div class="c2st ${act(b)?"on "+cls:""}"><svg viewBox="0 0 24 24">${IC["b_"+k]||""}</svg><div><small>${n}</small><b>${txt(b)}</b></div></div>`).join("") : ""; if ($("c3hud").innerHTML!==hud) $("c3hud").innerHTML=hud;
   const st=$("c3st");
   if (C3.prevOn){ st.textContent="پیش‌نمایش — داده‌ی واقعی ماشین نیست"; st.className="note warnbox"; }
   else { st.className="note"; st.textContent = S.d.body ? `زنده از ماشین${LK.liveAny ? " · آخرین داده "+agoS(LK.liveAny) : ""}` : isLive() ? "داده‌ی بدنه از ماشین نمیاد. این بخش فعلاً برای پژو ۲۰۶ با شبکه‌ی CAN کار می‌کنه." : "به دستگاه وصل نیستی."; }
@@ -4336,13 +4349,30 @@ function c3Ui(){
   $("c3cols").innerHTML = C3.colors.map(([c,n])=>`<button class="c3col" style="--c:${c}" data-c3c="${c}" aria-label="${n}" aria-pressed="${c===C3.color}"></button>`).join("");
   $("c3prev").innerHTML = BODY_I.map(([k,n])=>`<button class="bpill${C3.prev?.[k]?" on":""}" data-c3p="${k}">${n}</button>`).join("");
 }
+// v0.57: نمایش نور (show welcome | goodbye | stop) → «ok show …» یا «err …»، آخرش {"show":{"done":…}}
+const SHOW = { on:false, at:0, what:"" }, SHOW_FA = {welcome:"خوش‌آمد", goodbye:"خداحافظ", stop:"توقف"};
+function showSt(t, cls){ const e=$("showSt"); if (e){ e.textContent=t; e.className = "note" + (cls ? " "+cls : ""); } }
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-show]"); if (!b) return; const w=b.dataset.show;
+  if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
+  if (w!=="stop" && ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
+  SHOW.at=Date.now(); SHOW.what=w; ACT.opAt=Date.now(); if (w!=="stop") SHOW.on=true;
+  send("show "+w, true); showSt(w==="stop" ? "در حال توقف…" : `«${SHOW_FA[w]}» فرستاده شد…`); });
+function showReply(r){
+  if (!(Date.now()-SHOW.at < 15000)) return false;
+  if (/^ok show/.test(r)){ showSt(SHOW.what==="stop" ? "متوقف شد" : `«${SHOW_FA[SHOW.what]||SHOW.what}» در حال اجرا…`, "ok"); if (SHOW.what==="stop") SHOW.on=false; return true; }
+  if (/^err/.test(r) && SENT.slice(-4).some(x=>/^show/.test(x.c))){ const m=r.replace(/^err\s*/,""); SHOW.on=false; showSt("دستگاه انجام نداد: "+m, "warnbox"); toast("نمایش نور: "+m, "hot", 3500); addLog("warn", `show ${SHOW.what} ← ${r}`); return true; }
+  return false; }
+function showDone(d){ SHOW.on=false; const t = typeof d==="string" ? d : d===1||d===true ? "" : JSON.stringify(d);
+  showSt(`نمایش تموم شد${t && t!=="1" ? " ("+t+")" : ""}`, "ok"); toast("نمایش نور تموم شد", "ok"); }
 function c3Open(){ const s=$("c3svgbox"); if (!s.innerHTML) s.innerHTML=c3Svg(); c3Ui(); c3Hud(); cancelAnimationFrame(C3.raf); C3.raf=requestAnimationFrame(c3Loop); }
 function c3Stop(){ cancelAnimationFrame(C3.raf); C3.raf=0; }
 document.addEventListener("visibilitychange", ()=>{ if (document.hidden) c3Stop(); else if (S.view==="car3d") C3.raf=requestAnimationFrame(c3Loop); });
 function c3Loop(t){
   if (S.view!=="car3d" || document.hidden){ C3.raf=0; return; }
-  c2Draw(c3State()||{}, (t%760)<420);
-  if (C3.hudAt < t-300){ C3.hudAt=t; c3Hud(); }
+  const b=c3State()||{}, blink=(t%760)<420, anim=Object.entries(C3.doorA).some(([k,a])=>Math.abs((b["door"+k]?1:0)-a)>.02);
+  const key=JSON.stringify(b)+(b.turnL||b.turnR||b.hazard ? blink : "")+C3.color;
+  if (key!==C3.key || anim){ C3.key=key; c2Draw(b, blink); }
+  if (C3.hudAt < t-1000){ C3.hudAt=t; c3Hud(); }
   C3.raf=requestAnimationFrame(c3Loop);
 }
 document.addEventListener("click", e=>{
@@ -4446,27 +4476,46 @@ async function actFetch(){
   $("actSt").textContent="در حال گرفتن نتیجه‌ی اسکن…";
   if (LK.wifi && LK.ip && location.protocol==="http:"){ try{ const t=await (await fetch(`http://${LK.ip}/actscan.txt`)).text(); actParse(t); $("actSt").textContent=`${fa(ACT.rows.length)} کد پیدا شد`; return; }catch(e){} }
   let off=0, parts=[], tries=0;
-  while (true){ const w=hsWait("actlog", 10000); send(`actscan read ${off}`, true); const c=await w;
+  while (true){ ACT.opAt=Date.now(); const w=hsWait("actlog", 10000); send(`actscan read ${off}`, true); const c=await w;
     if (!c){ if (++tries>3){ $("actSt").textContent="دستگاه نتیجه‌ی اسکن رو نفرستاد (فرمان «actscan read» رو نداره؟)"; break; } continue; }
     tries=0; if (c.err){ $("actSt").textContent="دستگاه: "+c.err; break; } parts.push(String(c.d||"")); const next=+c.next, size=+c.size;
     $("actSt").textContent=`${fa(Math.round(next/1024*10)/10)} از ${fa(Math.round(size/1024*10)/10)} کیلوبایت`; if (!(next>off) || next>=size) break; off=next; }
   if (parts.length){ actParse(parts.join("")); $("actSt").textContent=`${fa(ACT.rows.length)} کد پیدا شد`; }
 }
-function actOpen(){ actRender(); if (isLive()) send("actmap", true); }
-function actMapGot(list){ ACT.map={}; (list||[]).forEach(x=>{ if (x && x.node && x.id) ACT.map[actKey(x.node,x.id)]=+x.fn||+x.f||0; }); store.set("actMap", ACT.map); actRender(); }
+// v0.57: نتیجه‌ی هر فرمان از دستگاه: {"actres":{"node","id","msg"}}
+function actRes(r){ if (!r) return; const id=String(r.id||"").toUpperCase().padStart(2,"0"), msg=String(r.msg||"");
+  const fa = /accepted \(70\)|ON - ECU accepted/.test(msg) ? "قبول کرد ✓" : /refused|7F/.test(msg) ? "رد کرد ✗ ("+msg.replace(/^refused:\s*/,"")+")" : /no ACK|no resp|timeout/i.test(msg) ? "ماژول جواب نداد" : /TX FAIL|driver/i.test(msg) ? "مشکل سیم‌کشی CAN دستگاه: "+msg : msg;
+  $("actSt") && ($("actSt").textContent=`${String(r.node||"").toUpperCase()} ${id}: ${fa}`); ACT.opAt=Date.now(); }
+const actNodeSel = () => document.querySelector("#actNode [aria-pressed=true]")?.dataset.n || "cbm";
+const actIdVal = () => { const v=($("actId").value||"").trim().toUpperCase().replace(/^0X/,""); return /^[0-9A-F]{1,2}$/.test(v) && parseInt(v,16)>0 ? v.padStart(2,"0") : null; };
+function actSavedRender(){ const L=Object.entries(ACT.map).filter(([,f])=>f>0);
+  $("actSaved").innerHTML = L.length ? L.map(([k,f])=>{ const [n,id]=k.split(" "); return `<div class="strow ok"><i></i><b class="num">${n.toUpperCase()} ${id}</b><span>${esc(ACT_FN[f-1]||("کارکرد "+f))} <button class="link" data-actdel="${k}">پاک کن</button></span></div>`; }).join("") : '<p class="note">هنوز کدی ذخیره نشده.</p>'; }
+document.addEventListener("click", e=>{
+  const n=e.target.closest("#actNode [data-n]"); if (n){ document.querySelectorAll("#actNode button").forEach(b=>b.setAttribute("aria-pressed", b===n)); return; }
+  if (e.target.closest("#actTry")){ const id=actIdVal(); if (!id){ toast("کد رو درست بنویس (مثلاً 0E)","hot"); return; } if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
+    ACT.opAt=Date.now(); send(`act ${actNodeSel()} ${id}`); $("actSt").textContent=`امتحان ${actNodeSel().toUpperCase()} ${id}: ببین چی روشن یا باز می‌شه…`; return; }
+  if (e.target.closest("#actSave")){ const id=actIdVal(), fn=+$("actFn").value; if (!id){ toast("کد رو درست بنویس (مثلاً 0E)","hot"); return; } if (!fn){ toast("بگو این کد چی کار می‌کنه","hot"); return; } if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
+    const nd=actNodeSel(); send(`actmap set ${nd} ${id} ${fn}`); ACT.map[actKey(nd,id)]=fn; store.set("actMap", ACT.map); actRender(); actSavedRender(); toast(`${nd.toUpperCase()} ${id} = ${ACT_FN[fn-1]} ذخیره شد`, "ok"); $("actId").value=""; return; }
+  const d=e.target.closest("[data-actdel]"); if (d){ const [nd,id]=d.dataset.actdel.split(" "); if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; }
+    send(`actmap set ${nd} ${id} 0`); delete ACT.map[d.dataset.actdel]; store.set("actMap", ACT.map); actRender(); actSavedRender(); return; }
+});
+function actOpen(){ $("actFn").innerHTML = '<option value="">چیه؟</option>'+ACT_FN.map((f,j)=>`<option value="${j+1}">${f}</option>`).join(""); actRender(); actSavedRender(); if (isLive()) send("actmap", true); }
+function actMapGot(list){ ACT.map={}; (list||[]).forEach(x=>{ if (x && x.node && x.id) ACT.map[actKey(x.node,x.id)]=+x.fn||+x.f||0; }); store.set("actMap", ACT.map); actRender(); $("actSaved") && actSavedRender(); }
 document.addEventListener("click", e=>{
   const b=e.target.closest("[data-act]"); if (b){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; }
-    const k=b.dataset.act; ACT.last[k]=Date.now(); send("act "+k); $("actSt").textContent=`فرمان ${k.toUpperCase()} فرستاده شد…`; return; }
+    const k=b.dataset.act; ACT.last[k]=Date.now(); ACT.opAt=Date.now(); send("act "+k); $("actSt").textContent=`فرمان ${k.toUpperCase()} فرستاده شد…`; return; }
   const sk=e.target.closest("[data-actskip]"); if (sk){ ACT.edit=null; const r=ACT.rows[+sk.dataset.actskip]; if (r) r.skipped=1; actRender(); return; }
   const tr=e.target.closest("[data-acttry]"); if (tr){ const r=ACT.rows[+tr.dataset.acttry]; if (r && isLive()){ send(`act ${r.node} ${r.id}`); $("actSt").textContent=`امتحان ${r.node.toUpperCase()} ${r.id}: ببین چی روشن یا باز می‌شه`; } return; }
   const ed=e.target.closest("[data-actedit]"); if (ed){ ACT.edit=+ed.dataset.actedit; actRender(); return; }
-  if (e.target.closest("#actScan")){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; } send("actscan"); ACT.busy=true; $("actSt").textContent="اسکن شروع شد؛ چند دقیقه طول می‌کشه. تموم که شد «گرفتن نتیجه» رو بزن (یا خودش میاد)."; return; }
+  if (e.target.closest("#actScan")){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; } send("actscan"); ACT.busy=true; ACT.opAt=Date.now(); $("actSt").textContent="اسکن شروع شد؛ چند دقیقه طول می‌کشه. تموم که شد «گرفتن نتیجه» رو بزن (یا خودش میاد)."; return; }
   if (e.target.closest("#actStop")){ send("actscan stop"); ACT.busy=false; $("actSt").textContent="اسکن متوقف شد"; return; }
   if (e.target.closest("#actGet")){ actFetch(); return; }
 });
 document.addEventListener("change", e=>{ const s=e.target.closest("[data-actsel]"); if (!s || !s.value) return; const r=ACT.rows[+s.dataset.actsel]; if (!r) return;
   const fn=+s.value; send(`actmap set ${r.node} ${r.id} ${fn}`); ACT.map[actKey(r.node,r.id)]=fn; store.set("actMap", ACT.map); ACT.edit=null; actRender(); toast(`${r.node.toUpperCase()} ${r.id} = ${ACT_FN[fn-1]}`, "ok"); });
-function actReply(r){ const m=r.match(/^ok act (\S+) (\S+) (\S+)/); if (!m) return false;
+function actReply(r){ if (/^ok act \S+ \S+$/.test(r)){ $("actSt") && ($("actSt").textContent=r.slice(7).toUpperCase()+": فرستاده شد، منتظر جواب ماژول…"); return true; }
+  if (/^err (busy|act busy|actscan running)$/.test(r)){ toast("دستگاه هنوز سرِ کار قبلیه؛ چند ثانیه بعد دوباره بزن","hot"); return true; }
+  const m=r.match(/^ok act (\S+) (\S+) (\S+)/); if (!m) return false;
   const res = m[3]==="70" ? "قبول کرد ✓" : m[3]==="7F" ? "رد کرد ✗" : m[3]==="noresp" ? "جواب نداد" : m[3];
   $("actSt") && ($("actSt").textContent=`${m[1].toUpperCase()} ${m[2]}: ${res}`); return true; }
 
@@ -4869,6 +4918,8 @@ function handleMsg(m, src){
   if (m.iolist){ ptIoGot(m.iolist); return; }
   if (m.can){ canGot(m.can); return; }
   if (m.prof){ pfGot(m.prof); return; }
+  if (m.show && typeof m.show==="object" && "done" in m.show){ showDone(m.show.done); return; }
+  if (m.actres){ actRes(m.actres); return; }
   if (m.actmap){ actMapGot(m.actmap); return; }
   if (m.actlog){ hsWake("actlog", m.actlog); return; }
   if (m.actscan && m.actscan.done){ ACT.busy=false; actFetch(); return; }
@@ -4931,6 +4982,7 @@ function replyMsg(r){
   if (r.startsWith("ok up to date")){ toast("نسخه‌ی "+r.split(" ").pop()+" آخرین نسخه‌ست"); return; }
   if (r.startsWith("ok new version")){ toast("نسخه‌ی جدید "+r.split(" ").pop()+" آماده‌ست", "ok"); return; }
   if (r.startsWith("ok perf")){ toast("آماده‌ی اندازه‌گیری؛ ماشین رو نگه دار"); return; }
+  if (showReply(r)) return;
   if (actReply(r)) return;
   if (/^ok actmap|^ok actscan/.test(r)) return;
   if (r.startsWith("ok mark")){ toast("علامت ثبت شد "+fa(r.split(" ")[2]||""), "ok"); return; }
@@ -5105,7 +5157,8 @@ setInterval(()=>{
   if (q > 6000 && !HS.busy && !AUTH.gate && Date.now()-(LK.getAt||0) > 10000){ LK.getAt=Date.now(); bleQueue("get").catch(()=>{}); netHello(); }
   else if (!bleFresh() && Date.now()-(LK.bleAt||0) > 6000 && Date.now()-(LK.helloAt||0) > 25000) netHello();   // بسته میاد ولی خرابه: اینترنت هم بگه «یکی نگاه می‌کنه»
   const silent = Date.now() - Math.max(LK.bleRxMs||0, LK.bleAt||0);      // v0.42: هیچ بسته‌ای (نه فقط داده‌ی زنده)
-  if (silent > 30000 && Date.now()-(LK.bleAt||0) > 40000 && !HS.busy && !LK.bleKick){ LK.bleKick=true; addLog("warn","بلوتوث وصل بود ولی داده نمی‌داد؛ از نو وصل می‌شه");
+  const bodyWork = ACT.busy || Date.now()-(ACT.opAt||0) < 120000 || SHOW.on;   // v0.57: دستگاه سرِ تست بدنه/اسکن/نمایش نور کنده؛ خودمون قطعش نکنیم
+  if (silent > (bodyWork ? 120000 : 30000) && Date.now()-(LK.bleAt||0) > 40000 && !HS.busy && !LK.bleKick){ LK.bleKick=true; addLog("warn","بلوتوث وصل بود ولی داده نمی‌داد؛ از نو وصل می‌شه");
     try{ bleDev.gatt.disconnect(); }catch(e){} setTimeout(()=>LK.bleKick=false, 20000); }
 }, 2000);
 function onBleLostHello(){ setTimeout(netHello, 500); }
