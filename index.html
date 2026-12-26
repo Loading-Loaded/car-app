@@ -730,6 +730,33 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 .fwup{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--panel2)} .fwup summary{cursor:pointer;font-weight:700}
 .fwsteps{margin:10px 0 6px;padding-inline-start:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.8} .fwsteps .btn{margin-top:6px;display:inline-flex;text-decoration:none}
 .codeset{display:flex;flex-direction:column;gap:10px;padding:12px;margin:4px 0 10px;border-radius:16px;background:var(--panel2)} .codeset .pcin{width:100%;font-size:22px;letter-spacing:.3em}
+/* v0.68: نوار پایین چسبیده به پایین گوشی */
+nav.tabs{left:0!important;right:0!important;bottom:0!important;max-width:none!important;margin:0!important;height:calc(var(--tabh) + env(safe-area-inset-bottom,0px))!important;
+  padding:6px max(10px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px))!important;border-radius:22px 22px 0 0!important;border-bottom:0!important;border-left:0!important;border-right:0!important}
+main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 20px)}
+.toast,html.ios .toast,.inst{bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 14px)}
+.ondev{width:42px;height:42px;border:0;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(0,0,0,.35),var(--hi)}
+/* سربرگ: وضعیت اتصال فقط آیکون */
+.pill.lnk{width:40px;height:40px;padding:0;justify-content:center;border-radius:13px;position:relative} .pill.lnk::before{position:absolute;top:7px;inset-inline-end:7px;width:7px;height:7px;box-shadow:0 0 0 2px var(--panel2)}
+.pill.lnk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill.lnk.on{color:var(--ok)} .pill.lnk.busy{color:var(--warn)} .pill.lnk.off{color:var(--dim)} .pill.lnk.off::before{background:var(--hot)}
+/* کنترل: شورتکات نور */
+.ltmini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px} .ltmini button{border:0;border-radius:14px;min-height:46px;background:var(--panel2);box-shadow:var(--hi);font-weight:600;font-size:14px}
+.ltmini button:active{transform:scale(.96)} .ltmini .stop{color:var(--hot)}
+/* کنترل: کاشی‌های آیکون‌دار */
+.tiles6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .guard2{display:grid;grid-template-columns:1fr 1fr;gap:10px} .gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.itile,.gtile,.gtile2{align-items:center!important;text-align:center!important;justify-content:center;gap:6px!important;padding:14px 6px 12px!important;border:0!important;border-radius:16px!important;box-shadow:var(--hi);min-height:92px}
+.itile svg,.gtile svg,.gtile2 svg{width:28px;height:28px;fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.itile b,.gtile b,.gtile2 b{font-size:13px;line-height:1.3} .itile span,.gtile span,.gtile2 span{display:none;font-size:11px} .cmd.armed span{display:block}
+.itile.warn svg{stroke:var(--hot)}
+.gtile{min-height:104px} .gtile.on{background:linear-gradient(160deg,color-mix(in srgb,var(--hot) 16%,var(--panel2)),var(--panel2))!important}
+.gtile.on svg{stroke:var(--hot);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--hot) 60%,transparent))} .gtile.off svg{stroke:var(--dim)} .gtile span{display:block;color:var(--dim)}
+.gtile2 i{font-style:normal;font:700 20px var(--f-num);color:var(--accent2)} .gtile2.edit{outline:1.5px dashed var(--line2)} .gtile2.edit span{display:block}
+/* یادگیری ریموت */
+.rlbox{display:flex;align-items:center;gap:14px;margin:12px 0;padding:18px;border-radius:20px;background:var(--panel2);min-height:110px}
+.rln{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.rlmsg{margin:0;font-size:20px;font-weight:700;line-height:1.6} .rlbox.ok .rln{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)} .rlbox.bad .rlmsg{color:var(--warn);font-size:16px}
+.rlres{margin-top:12px;padding:12px;border-radius:14px;background:var(--panel2)} .kvl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
 /* آزمایش دستگاه */
 .stlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .strow{display:grid;grid-template-columns:12px 108px 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2);font-size:13.5px}
@@ -971,30 +998,28 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div class="krow"><button class="k home" data-key="back">برگشت</button><button class="k home" data-key="home">منوی اصلی</button></div>
     <p class="note" style="text-align:center">◀ ▶ توی منوی دستگاه جابه‌جا می‌کنن (نگه داری پشت سر هم می‌رن)؛ OK = ورود.</p>
     <div class="card ltcard">
-      <div class="row between"><h3 style="margin:0">نور خوش‌آمد و خداحافظ</h3><button class="btn" data-go="lights">تنظیم دقیق</button></div>
-      <div class="ltquick"><button class="ltq" data-ltrun="welcome"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h12l2 5v4H4z"/><path d="M7 17v2M17 17v2"/><path d="M2 9l2 1M22 9l-2 1M12 3v2"/></svg><b>خوش‌آمد</b></button>
-        <button class="ltq" data-ltrun="goodbye"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h12l2 5v4H4z"/><path d="M7 17v2M17 17v2"/><path d="M9 13h6"/></svg><b>خداحافظ</b></button>
-        <button class="ltq stop" data-ltrun="stop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><b>توقف</b></button></div>
-      <div class="row" style="margin-top:8px;gap:6px"><span class="note">رقص نور:</span><button class="btn" data-ltrun="dance1">۱</button><button class="btn" data-ltrun="dance2">۲</button><button class="btn" data-ltrun="dance3">۳</button></div>
-      <div class="row between" style="margin-top:14px"><h3 style="margin:0">چراغ پارک</h3><span class="note pkst"></span></div>
-      <div class="seg pkseg"><button data-park="left">چپ</button><button data-park="right">راست</button><button data-park="haz">هر دو</button><button data-park="off">خاموش</button></div>
+      <div class="row between"><h3 style="margin:0">نور</h3><button class="link" data-go="lights">تنظیم ←</button></div>
+      <div class="ltmini">
+        <button data-ltrun="welcome">خوش‌آمد</button><button data-ltrun="goodbye">خداحافظ</button>
+        <button data-ltrun="dance1">رقص ۱</button><button data-ltrun="dance2">رقص ۲</button><button data-ltrun="dance3">رقص ۳</button>
+        <button class="stop" data-ltrun="stop" aria-label="توقف">■ توقف</button></div>
     </div>
-    <div class="card"><h3>دستگاه</h3><div class="cmds" id="ctlCmds">
-      <button class="cmd" data-c="screen on"><b>روشن کردن صفحه</b><span>صفحه‌ی دستگاه روشن می‌شه</span></button>
-      <button class="cmd" data-c="screen off" data-ask><b>خاموش کردن صفحه</b><span>دستگاه کار می‌کنه، فقط صفحه خاموش</span></button>
-      <button class="cmd" data-c="find"><b>پیدا کردن دستگاه</b><span>چشمک می‌زنه و بوق می‌زنه</span></button>
-      <button class="cmd" data-c="listen"><b>دستیار صوتی</b><span>دستگاه گوش می‌ده؛ حرفت رو بزن</span></button>
-      <button class="cmd" data-c="restart" data-ask><b>ری‌استارت دستگاه</b><span>چند ثانیه بعد دوباره میاد</span></button>
-      <button class="cmd" data-c="power off" data-ask><b>خاموش کردن دستگاه</b><span>با دکمه یا روشن شدن ماشین روشن می‌شه</span></button>
+    <div class="card"><h3>دستگاه</h3><div class="tiles6" id="ctlCmds">
+      <button class="cmd itile" data-c="screen on"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="3"/><path d="M8.5 20.5h7M12 17v3.5"/><path d="M12 8v3.5M9.6 9a3.2 3.2 0 1 0 4.8 0"/></svg><b>صفحه روشن</b><span>صفحه‌ی دستگاه روشن می‌شه</span></button>
+      <button class="cmd itile" data-c="screen off" data-ask><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="3"/><path d="M8.5 20.5h7M12 17v3.5"/><path d="M4 4l16 16"/></svg><b>صفحه خاموش</b><span>دستگاه کار می‌کنه، فقط صفحه خاموش</span></button>
+      <button class="cmd itile" data-c="find"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><b>پیدا کردن</b><span>چشمک و بوق</span></button>
+      <button class="cmd itile" data-c="listen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><b>دستیار صوتی</b><span>حرفت رو بزن</span></button>
+      <button class="cmd itile" data-c="restart" data-ask><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg><b>ری‌استارت</b><span>چند ثانیه بعد برمی‌گرده</span></button>
+      <button class="cmd itile warn" data-c="power off" data-ask><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg><b>خاموش</b><span>با دکمه یا روشن شدن ماشین روشن می‌شه</span></button>
     </div></div>
-    <div class="card"><h3>دزدگیر</h3><div class="cmds">
-      <button class="cmd" data-c="guard on"><b>روشن کردن دزدگیر</b><span>ضربه و تکون ماشین پارک‌شده</span></button>
-      <button class="cmd" data-c="guard off" data-ask><b>خاموش کردن دزدگیر</b><span>دیگه هشدار نمی‌ده</span></button>
+    <div class="card"><h3>دزدگیر</h3><div class="guard2">
+      <button class="cmd gtile on" data-c="guard on"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12l2.2 2.2 4.4-4.4"/></svg><b>روشن کن</b><span>ضربه و تکون ماشین پارک‌شده</span></button>
+      <button class="cmd gtile off" data-c="guard off" data-ask><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg><b>خاموش کن</b><span>دیگه هشدار نمی‌ده</span></button>
     </div></div>
-    <div class="card"><h3>در پارکینگ</h3><div class="cmds">
-      <button class="cmd" data-c="gate" data-ask><b>باز کردن در</b><span>نزدیک‌ترین در یادگرفته‌شده</span></button>
-    </div><div class="row" style="margin-top:8px;align-items:center"><span class="note">یا در شماره:</span>
-      <button class="btn" data-c="gate 1" data-ask>۱</button><button class="btn" data-c="gate 2" data-ask>۲</button><button class="btn" data-c="gate 3" data-ask>۳</button><button class="btn" data-c="gate 4" data-ask>۴</button></div></div>
+    <div class="card"><div class="row between"><h3 style="margin:0">در پارکینگ</h3><button class="link" id="gateEdit">اسم‌گذاری</button></div>
+      <div class="gates" id="gateRow"></div>
+      <p class="note" id="gateHint" hidden>روی هر در بزن و اسمش رو بنویس (مثلاً «خونه» یا «اداره»). اسم‌ها روی همین گوشی می‌مونن.</p>
+    </div>
     <div class="card"><h3>موزیک آیفون</h3><div class="row" style="justify-content:center">
       <button class="btn" data-c="music prev" aria-label="قبلی">⏮ قبلی</button><button class="btn primary" data-c="music play" aria-label="پخش یا مکث">⏯ پخش / مکث</button><button class="btn" data-c="music next" aria-label="بعدی">بعدی ⏭</button></div></div>
   </section>
@@ -1032,6 +1057,16 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
       <div class="set" style="margin-top:12px"><div class="t">خاموش شدن خودکار<small>بعد از چند ساعت؛ ۰ یعنی تا خودت خاموشش کنی</small></div>
         <div class="row"><input class="btn num" id="pkHours" type="number" min="0" max="99" inputmode="numeric" style="width:76px;text-align:center" aria-label="ساعت"><button class="btn" id="pkHoursSave">ذخیره</button></div></div>
       <div class="set"><div class="t">روشن شدن خودکار<small>وقتی ماشین رو خاموش کردی و قفل زدی</small></div><input type="checkbox" class="switch" id="pkAuto" aria-label="روشن شدن خودکار"></div>
+    </div>
+  </section>
+
+  <!-- ===== یادگیری ریموت (v0.68) ===== -->
+  <section id="v-rlearn">
+    <div class="card">
+      <p class="note">دستگاه یاد می‌گیره ریموتِ قفلِ ماشین کِی زده می‌شه. «شروع» رو بزن و هر چی اینجا گفت انجام بده.</p>
+      <div class="rlbox" id="rlBox"><span class="rln num" id="rlN">—</span><p class="rlmsg" id="rlMsg">آماده‌ست. «شروع» رو بزن.</p></div>
+      <div class="row"><button class="btn primary" id="rlStart">شروع</button><button class="btn" id="rlSkip" hidden>دکمه‌ی داخل ندارم</button><button class="btn" id="rlGet">نتیجه</button><button class="btn danger" id="rlClear">فراموش کن</button></div>
+      <div class="rlres" id="rlRes" hidden></div>
     </div>
   </section>
 
@@ -1594,7 +1629,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.67</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.68</span></div></div>
     </div>
   </section>
 </main>
@@ -1754,6 +1789,8 @@ const IC = {   // v0.57: یه دست آیکون، خط ۱.۷۵، گوشه‌گر
 /* ===== پوشه‌ها: همون ترتیب و رنگ منوی دستگاه (v32.23) ===== */
 const FOLD = [
   {id:"dash", n:"داشبورد", c:"#4adaff", ic:"gauge", k:"rpm", s:"دور، سرعت، بدنه‌ی ماشین، برد", items:[["دور موتور","rpm"],["بدنه‌ی ماشین","car3d"]]},
+  {id:"body", n:"بدنه و نور", c:"#ffb547", ic:"car", s:"بدنه‌ی ماشین، نور خوش‌آمد، رقص نور، چراغ پارک، ریموت",
+    items:[["بدنه‌ی ماشین","car3d"],["نور خوش‌آمد و پارک","lights"],["یادگیری ریموت","rlearn"],["تست عملگر بدنه","act"]]},
   {id:"perf", n:"پرفورمنس", c:"#ff8eb5", ic:"perf", k:"hp", s:"قدرت، گشتاور، شتاب، رکوردها",
     items:[["خلاصه","car-perf"],["اسب و گشتاور","logs-pwr"],["رکوردها","sum-perf"]]},
   {id:"engine", n:"موتور", c:"#ffb96b", ic:"engine", k:"clt", s:"هوا و سوخت، دماها، ناک",
@@ -1858,7 +1895,7 @@ function dvText(k){
 const VIEWS = { rpm:"داشبورد", menu:"منو", all:"همه‌ی اطلاعات", notifs:"اعلان‌ها", overview:"خلاصه‌ی موتور", control:"کنترل دستگاه", mirror:"آینه‌ی صفحه‌ی دستگاه", fuelset:"تنظیم بنزین باک",
   map:"نقشه و مسیریابی", air:"هوا و سوخت", temps:"دماها", details:"جزئیات موتور", "car-fuel":"خلاصه‌ی سفر و بنزین", "car-trips":"سفرها", "car-elec":"برق", "car-perf":"عملکرد",
   "car-diag":"عیب‌یابی", "car-tilt":"شیب‌سنج", "car-comp":"قطب‌نما", remote:"ماشین از دور", settings:"تنظیمات", paircode:"وصل شدن با کد",
-  carspec:"مشخصات ماشین", lights:"نور خوش‌آمد و پارک", car3d:"ماشین من", knock:"ناک", act:"تست عملگر بدنه", cyl:"سیلندرها و ناک", can:"شنود CAN", charts:"نمودارها", ptest:"تست قطعات (آزمایشی)", emap:"مپ‌های موتور", logs:"فهرست سفرها", "logs-map":"سفرها روی نقشه", "logs-ev":"کدها، ناک و هشدارها", "logs-pwr":"اسب و گشتاور", "logs-trip":"جزئیات سفر" };
+  carspec:"مشخصات ماشین", lights:"نور خوش‌آمد و پارک", rlearn:"یادگیری ریموت", car3d:"ماشین من", knock:"ناک", act:"تست عملگر بدنه", cyl:"سیلندرها و ناک", can:"شنود CAN", charts:"نمودارها", ptest:"تست قطعات (آزمایشی)", emap:"مپ‌های موتور", logs:"فهرست سفرها", "logs-map":"سفرها روی نقشه", "logs-ev":"کدها، ناک و هشدارها", "logs-pwr":"اسب و گشتاور", "logs-trip":"جزئیات سفر" };
 const TABS = ["rpm","overview","control","map"];
 const viewOk = v => !!VIEWS[v] || (v.startsWith("m-") && !!T[v.slice(2)]) || (v.startsWith("sum-") && !!SUMK[v.slice(4)]);
 const viewTitle = v => v.startsWith("m-") ? T[v.slice(2)][0] : v.startsWith("sum-") ? "خلاصه‌ی " + (FOLD.find(f=>f.id===v.slice(4))||{n:""}).n : VIEWS[v];
@@ -1902,6 +1939,7 @@ function go(v, how="push"){
   if (v==="can") canOpen(); else canStop();
   if (v==="act") actOpen();
   if (v==="lights") ltOpen();
+  if (v==="rlearn") rlOpen();
   if (v==="control") ctlLightsOpen();
   if (v==="car3d") setTimeout(c3Open, 30); else c3Stop();
   onDevSync();
@@ -4561,7 +4599,7 @@ function ltParkRender(){ const P=LT.park, side = !P.got ? "" : P.on ? P.side : "
   document.querySelectorAll(".pkst").forEach(e=>e.textContent=t); }
 function ltOpen(){ ltRender(); ltParkRender(); if (!isLive()){ ltMsg("به دستگاه وصل نیستی؛ می‌تونی قدم‌ها رو بچینی، وصل که شدی ذخیره کن."); return; }
   (async()=>{ if (LT.dev[LT.name]==null) await ltSend("show get "+LT.name); if (!LT.unsup) await ltSend("park get"); })(); }
-function ctlLightsOpen(){ ltParkRender(); if (isLive() && !LT.park.got && !LT.unsup) ltSend("park get", 5000); }
+function ctlLightsOpen(){ }   // v0.68: چراغ پارک دیگه توی صفحه‌ی کنترل نیست (صفحه‌ی «نور خوش‌آمد و پارک»)
 
 /* ===== بدنه‌ی ماشین، دوبعدی از بالا (v0.57): چراغ‌ها، راهنما، ترمز، دنده عقب، درها، قفل، ترمز دستی، کولر از داده‌ی «body» دستگاه ===== */
 const C3 = { raf:0, prev:null, prevOn:false,
@@ -5276,18 +5314,55 @@ function linkPillTick(){
   if (on){ if (LP.offShown){ LP.offShown=false; linkPill(true); } }
   else LP.t=setTimeout(()=>{ if (!linkName()){ LP.offShown=true; linkPill(false); } }, 3000);
 }
-function updateStatus(){
+function updateStatus(){ const LINK_IC = { ble:'<path d="M7 7l10 10-5 4.5V2.5L17 7 7 17"/>', wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r="1.1"/>',
+  net:'<path d="M7 18.5h10a4.5 4.5 0 0 0 .6-9 6 6 0 0 0-11.5 1.6A3.7 3.7 0 0 0 7 18.5z"/>', wait:'<circle cx="12" cy="12" r="8" stroke-dasharray="4 3.5"/>', off:'<path d="M9 15l6-6M8.5 6.5 10 5a4.6 4.6 0 0 1 6.5 6.5L15 13M9 11l-1.5 1.5A4.6 4.6 0 0 0 14 19l1.5-1.5"/>' };
   if (typeof wizRefresh==="function") setTimeout(wizRefresh, 0);
   linkPillTick();
   const s=$("status"), via=linkName();
   const age = LK.liveAny ? Date.now()-LK.liveAny : 1e9;
-  if (via && age < 6000){ s.className="pill on"; s.textContent = "وصل · " + via; }
-  else if (via){ s.className="pill busy"; s.textContent = `وصل · ${via} · ${LK.liveAny ? "داده "+agoS(LK.liveAny) : "هنوز داده نیومده"}`; }
-  else if (LK.pair || bleDev){ s.className="pill busy"; s.textContent = bleDev && bleQuickDrops()>=2 ? "بلوتوث وصل نمی‌مونه" : bleDev ? "در حال اتصال با بلوتوث" : LK.devOnline===false ? "دستگاه آنلاین نیست" : "در حال اتصال"; }
-  else { s.className="pill off"; s.textContent="وصل نیست"; }
+  let cls, txt;
+  if (via && age < 6000){ cls="on"; txt="وصل · "+via; }
+  else if (via){ cls="busy"; txt=`وصل · ${via} · ${LK.liveAny ? "داده "+agoS(LK.liveAny) : "هنوز داده نیومده"}`; }
+  else if (LK.pair || bleDev){ cls="busy"; txt = bleDev && bleQuickDrops()>=2 ? "بلوتوث وصل نمی‌مونه" : bleDev ? "در حال اتصال با بلوتوث" : LK.devOnline===false ? "دستگاه آنلاین نیست" : "در حال اتصال"; }
+  else { cls="off"; txt="وصل نیست"; }
+  // v0.68: توی سربرگ فقط یه آیکون (جا برای عنوان صفحه)؛ عوض شدنِ راه اتصال یه بار پیام می‌شه
+  const icon = LK.ble ? LINK_IC.ble : LK.wifi ? LINK_IC.wifi : LK.net ? LINK_IC.net : cls==="busy" ? LINK_IC.wait : LINK_IC.off;
+  s.className="pill lnk "+cls; s.innerHTML=`<svg viewBox="0 0 24 24">${icon}</svg>`; s.setAttribute("aria-label", txt); s.title=txt;
+  const key = cls==="on" ? via : cls==="off" ? "off" : "";
+  if (key && key!==LK.lastPillKey){ if (LK.lastPillKey!=null) toast(key==="off" ? "اتصال به دستگاه قطع شد" : "وصل شد · از راه "+via, key==="off" ? "hot" : "ok"); LK.lastPillKey=key; }
   renderLinkCard();
 }
 $("status").onclick=()=>go("settings");
+/* v0.68: یادگیری ریموت — rlearn start | skip | get | clear ؛ هر مرحله {"rlearn":{"step":n,"msg":"…"}} */
+const RL = { at:0, step:0 };
+const RL_ERR = { "err lock signal unknown": "اول باید سیگنال «قفل» یاد گرفته بشه: روی دستگاه برو CAN LEARN و LOCK رو یاد بده، بعد دوباره «شروع» رو بزن.",
+  "err no body CAN": "دستگاه به شبکه‌ی بدنه‌ی ماشین (CAN) وصل نیست؛ سیم‌کشی CAN رو چک کن." };
+function rlOpen(){ $("rlSkip").hidden = !(RL.step===3 || RL.step===4); }
+function rlSend(c){ if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return; } RL.at=Date.now(); send(c, true); }
+function rlShow(n, msg, cls){ $("rlN").textContent = n ? fa(n) : "—"; $("rlMsg").textContent=msg; $("rlBox").className="rlbox"+(cls?" "+cls:""); rlOpen(); }
+function rlGot(o){ if (!o || typeof o!=="object") return;
+  if (o.step!=null){ RL.step=+o.step||0; rlShow(RL.step, String(o.msg||""), o.done||o.ok ? "ok" : "");
+    if (o.done || /done|finished|تموم|ذخیره شد/i.test(String(o.msg||""))){ RL.step=0; rlOpen(); setTimeout(()=>rlSend("rlearn get"), 600); } return; }
+  $("rlRes").hidden=false; $("rlRes").innerHTML = "<b>چیزی که دستگاه یاد گرفته</b>" + Object.entries(o).map(([k,v])=>`<div class="kvl"><span class="num">${esc(k)}</span><b class="num">${esc(typeof v==="object" ? JSON.stringify(v) : String(v))}</b></div>`).join(""); }
+function rlReply(r){ if (Date.now()-RL.at > 20000) return false;
+  if (/^ok rlearn/.test(r)){ const t=r.replace(/^ok rlearn\s*/,""); if (/^(get)\b/.test(t) || (t && !/^(start|skip|clear)$/.test(t))){ $("rlRes").hidden=false; $("rlRes").innerHTML="<b>نتیجه</b><p class='num' style='direction:ltr;text-align:left'>"+esc(t)+"</p>"; }
+    if (/clear/.test(t)){ rlShow(0, "ریموت فراموش شد. هر وقت خواستی دوباره «شروع» رو بزن."); $("rlRes").hidden=true; } return true; }
+  if (/^err/.test(r) && SENT.slice(-3).some(x=>/^rlearn/.test(x.c))){ const k=Object.keys(RL_ERR).find(k=>r.startsWith(k)); RL.step=0; rlShow(0, k ? RL_ERR[k] : "دستگاه: "+r, "bad"); return true; }
+  return false; }
+$("rlStart").onclick=()=>{ if (ptMoving()){ toast("موقع حرکت نمی‌شه","hot"); return; } $("rlRes").hidden=true; rlShow(0, "شروع شد؛ منتظر دستگاه…"); rlSend("rlearn start"); };
+$("rlSkip").onclick=()=>rlSend("rlearn skip");
+$("rlGet").onclick=()=>rlSend("rlearn get");
+$("rlClear").onclick=()=>{ if (confirm("ریموتِ یادگرفته‌شده از دستگاه پاک بشه؟")) rlSend("rlearn clear"); };
+/* v0.68: در پارکینگ با اسم (اسم‌ها روی همین گوشی) */
+const GATE = { names: store.get("gateNames") || {}, edit:false };
+function gateRender(){ const el=$("gateRow"); if (!el) return;
+  el.innerHTML = `<button class="cmd gtile2" data-c="gate" data-ask><svg viewBox="0 0 24 24"><path d="M3 20.5h18M5 20.5V8l7-4.5L19 8v12.5"/><path d="M8 20.5v-8h8v8M8 15h8M8 17.8h8"/></svg><b>نزدیک‌ترین در</b><span>دری که یاد گرفته و نزدیکه</span></button>` +
+    [1,2,3,4].map(n=>`<button class="cmd gtile2${GATE.edit?" edit":""}" ${GATE.edit ? `data-gname="${n}"` : `data-c="gate ${n}" data-ask`}><i class="num">${fa(n)}</i><b>${esc(GATE.names[n] || "در "+fa(n))}</b><span>${GATE.edit ? "بزن تا اسم بذاری" : "باز کردن"}</span></button>`).join("");
+  $("gateHint").hidden=!GATE.edit; $("gateEdit").textContent = GATE.edit ? "تموم" : "اسم‌گذاری"; }
+$("gateEdit").onclick=()=>{ GATE.edit=!GATE.edit; gateRender(); };
+document.addEventListener("click", e=>{ const g=e.target.closest("[data-gname]"); if (!g) return; const n=g.dataset.gname;
+  const v=prompt(`اسم در ${fa(n)} (خالی = بدون اسم):`, GATE.names[n]||""); if (v==null) return; const t=v.trim().slice(0,16); if (t) GATE.names[n]=t; else delete GATE.names[n]; store.set("gateNames", GATE.names); gateRender(); });
+gateRender();
 // v0.67: رمز ۸ رقمی دستگاه (وای‌فای دستگاه + بار اول بلوتوث) — «code set <8 رقم>»، فقط از بلوتوث
 const CODE = { wait:null };
 const codeDigits = v => String(v||"").replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"");
@@ -5383,6 +5458,7 @@ function handleMsg(m, src){
   if (m.iolist){ ptIoGot(m.iolist); return; }
   if (m.can){ canGot(m.can); return; }
   if (m.prof){ pfGot(m.prof); return; }
+  if (m.rlearn){ rlGot(m.rlearn); return; }
   if (m.show && typeof m.show==="object" && "done" in m.show){ showDone(m.show.done); return; }
   if (ltJson(m)) return;
   if (m.actres){ actRes(m.actres); return; }
@@ -5445,6 +5521,7 @@ function replyMsg(r){
   { const m=r.match(/^(?:ok|err) (\S+)/); if (m) hsWake("r:"+m[1], r); }
   if (authReply(r)) return;
   if (codeReply(r)) return;
+  if (rlReply(r)) return;
   if (/^err car asleep/.test(r)){ carAsleep(r); return; }
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
   if (r.startsWith("ok hist ")){ histReply(r); return; }
@@ -5468,7 +5545,7 @@ function replyMsg(r){
   if (r.startsWith("ok mark")){ toast("علامت ثبت شد "+fa(r.split(" ")[2]||""), "ok"); return; }
   if (/^err/.test(r) && CN?.dl){ hsWake("canlog", {err:r}); return; }
   if (r.startsWith("ok go")){ toast("روی دستگاه باز شد", "ok"); return; }
-  if (r.startsWith("ok gate")){ toast("در "+fa(r.split(" ")[2]||"")+" باز شد", "ok"); return; }
+  if (r.startsWith("ok gate")){ const n=r.split(" ")[2]||""; toast((GATE.names[n] ? "«"+GATE.names[n]+"»" : "در "+fa(n))+" باز شد", "ok"); return; }
   if (r.startsWith("err")){
     // دستوری که خودت زدی (۱۵ ثانیه‌ی اخیر) = پیام؛ کار پس‌زمینه (همگام‌سازی، فهرست‌ها) = فقط توی گزارش
     const now=Date.now(), mine=[...SENT].reverse().find(x=>!x.quiet && now-x.t<15000), bg=SENT.filter(x=>x.quiet && now-x.t<15000).map(x=>x.c);
