@@ -729,6 +729,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 .stpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .stpgrid .btn{min-height:46px;padding:6px}
 .fwup{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--panel2)} .fwup summary{cursor:pointer;font-weight:700}
 .fwsteps{margin:10px 0 6px;padding-inline-start:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.8} .fwsteps .btn{margin-top:6px;display:inline-flex;text-decoration:none}
+.codeset{display:flex;flex-direction:column;gap:10px;padding:12px;margin:4px 0 10px;border-radius:16px;background:var(--panel2)} .codeset .pcin{width:100%;font-size:22px;letter-spacing:.3em}
 /* آزمایش دستگاه */
 .stlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .strow{display:grid;grid-template-columns:12px 108px 1fr;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2);font-size:13.5px}
@@ -1272,9 +1273,9 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div class="card">
       <ol class="steps">
         <li>روی آی‌باکس برو «تنظیمات ← PHONE APP» و دکمه رو یه بار فشار بده.</li>
-        <li>کد ۶ رقمی که روی صفحه‌ش اومده رو اینجا بزن (۲ دقیقه وقت داری).</li>
+        <li>کدی که روی صفحه‌ش اومده رو اینجا بزن (۲ دقیقه وقت داری). اگه برای دستگاه رمز ۸ رقمیِ خودت رو گذاشتی، همون رو بزن.</li>
       </ol>
-      <input id="pcIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" aria-label="کد ۶ رقمی">
+      <input id="pcIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" placeholder="••••••••" aria-label="کد یا رمز دستگاه (۶ یا ۸ رقم)">
       <div class="row" style="justify-content:center"><button class="btn primary" id="pcGo">وصل شو</button></div>
       <p class="note" id="pcState" style="text-align:center;margin-top:10px" role="status"></p>
     </div>
@@ -1451,7 +1452,15 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
       <div class="set"><div class="t">الان<small id="lkNow">—</small></div><button class="btn primary" id="lkBleBtn">وصل شدن با بلوتوث</button></div>
       <div class="set"><div class="t">پایداری بلوتوث<small id="bleDropTxt">—</small></div></div>
       <div class="set"><div class="t">از راه دور (اینترنت)<small id="lkNet">—</small></div><input type="checkbox" class="switch" data-flag="cloud" aria-label="اتصال از راه دور"></div>
-      <div class="set"><div class="t">وصل شدن با کد ۶ رقمی<small>آیفون یا هر گوشی بدون بلوتوث: کد روی صفحه‌ی دستگاه میاد</small></div><button class="btn" data-go="paircode">کد دارم</button></div>
+      <div class="set"><div class="t">وصل شدن با کد<small>آیفون یا هر گوشی بدون بلوتوث: کد روی صفحه‌ی دستگاه، یا رمز ۸ رقمی دستگاه</small></div><button class="btn" data-go="paircode">کد دارم</button></div>
+      <div class="set"><div class="t">رمز دستگاه (۸ رقم)<small>یه رمز برای همه‌چیز: وای‌فای خود دستگاه و بار اولِ وصل شدن هر گوشی با بلوتوث</small></div><button class="btn" id="codeSetBtn">تعیین رمز</button></div>
+      <div class="codeset" id="codeSet" hidden>
+        <input class="pcin" id="codeA" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" placeholder="رمز ۸ رقمی" aria-label="رمز ۸ رقمی تازه">
+        <input class="pcin" id="codeB" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" placeholder="دوباره همون رو بزن" aria-label="تکرار رمز">
+        <p class="note">فقط از راه بلوتوث فرستاده می‌شه. بعدش برای وصل شدن به وای‌فای دستگاه و برای تأیید هر گوشیِ تازه همین رمز رو بزن. یادت بمونه؛ اپ جایی نگهش نمی‌داره.</p>
+        <div class="row"><button class="btn primary" id="codeSave">ذخیره روی دستگاه</button><button class="btn" id="codeCancel">انصراف</button></div>
+        <p class="note" id="codeSt" role="status"></p>
+      </div>
       <details class="adv"><summary>پیشرفته: کد اتصال دستی (EBX1)</summary>
         <div class="set"><div class="t">کد اتصال این گوشی<small>با اولین اتصال بلوتوث خودکار گرفته می‌شه</small></div>
         <div class="row"><b class="num" id="lkCode">—</b><button class="btn" id="lkCopy">کپی</button></div></div>
@@ -1585,7 +1594,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.66</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.67</span></div></div>
     </div>
   </section>
 </main>
@@ -1611,8 +1620,8 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
 <div class="wiz" id="bindDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bindT">
   <div class="wizbox">
     <b id="bindT" style="font-size:18px">تأیید این گوشی</b>
-    <p class="note" style="margin:0;line-height:1.8">برای امنیت، هر گوشی فقط بار اول باید کد ۶ رقمی روی صفحه‌ی آی‌باکس (یا تنظیمات ← PHONE APP ← فشار) رو اینجا بزنه. بعدش خودش وصل می‌شه.</p>
-    <input id="bindIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" aria-label="کد ۶ رقمی">
+    <p class="note" style="margin:0;line-height:1.8">برای امنیت، هر گوشی فقط بار اول باید کد روی صفحه‌ی آی‌باکس، یا رمز ۸ رقمی دستگاه رو اینجا بزنه. بعدش خودش وصل می‌شه.</p>
+    <input id="bindIn" class="pcin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" placeholder="••••••••" aria-label="کد یا رمز دستگاه (۶ یا ۸ رقم)">
     <p class="note" id="bindSt" role="status" style="text-align:center;margin:0"></p>
     <div class="row" style="justify-content:center"><button class="btn primary" id="bindGo">تأیید</button><button class="btn" id="bindNew">کد تازه</button><button class="btn" id="bindX">بعداً</button></div>
   </div>
@@ -5145,8 +5154,8 @@ function dgRender(){ if ($("dgLog")) $("dgLog").textContent = dgText(); }
 $("dgGet").onclick=()=>{ if (!isLive()){ toast("به دستگاه وصل نیستیم"); dgRender(); return; } if (!fwAtLeast("34.0")){ toast("این کار آی‌باکس v34 رو لازم داره"); dgRender(); return; } send("diaglog"); };
 $("dgCopy").onclick=async()=>{ dgRender(); try{ await navigator.clipboard.writeText(dgText()); toast("کپی شد", "ok"); }catch(e){ toast("کپی نشد"); } };
 $("bindGo").onclick=()=>{ const c=$("bindIn").value.replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"");
-  if (c.length!==6){ $("bindSt").textContent="کد ۶ رقمیه"; return; } $("bindSt").textContent="در حال تأیید…"; send(`bind ${c} ${bleTok()}`, true); };
-$("bindIn").addEventListener("input", ()=>{ if ($("bindIn").value.replace(/\D/g,"").length===6 || /^[۰-۹]{6}$/.test($("bindIn").value)) $("bindGo").click(); });
+  if (c.length!==6 && c.length!==8){ $("bindSt").textContent="کد ۶ رقمه، رمز دستگاه ۸ رقم"; return; } $("bindSt").textContent="در حال تأیید…"; send(`bind ${c} ${bleTok()}`, true); };
+$("bindIn").addEventListener("input", ()=>{ const v=$("bindIn").value.replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,""); if (v.length===8) $("bindGo").click(); });   // ۸ رقم = خودکار؛ ۶ رقم = «تأیید»
 $("bindNew").onclick=()=>{ $("bindSt").textContent="کد تازه…"; send("bind", true); };
 $("bindX").onclick=()=>{ bindClose(); toast("تا تأیید نکنی، دستگاه به این گوشی داده نمی‌ده"); };
 $("smsBtn").onclick=()=>{ const v=$("smsIn").value.replace(/[^\d+]/g,""); setCfg("sms", v); toast(v ? "شماره ذخیره شد" : "پیامک خاموش شد"); };
@@ -5166,10 +5175,10 @@ const WZS = [
   { t:"وصل شدن", html:()=>`<h2>به آی‌باکس وصل شو</h2>
       <div class="slide">${WZ_IC.car}<p>دستگاه رو به ماشین وصل کن و سوئیچ رو باز کن.</p></div>
       <div class="slide">${WZ_IC.ble}<p>نزدیک ماشین: «وصل شدن با بلوتوث» رو بزن و آی‌باکس رو از فهرست انتخاب کن.</p></div>
-      <div class="slide">${WZ_IC.code}<p>آیفون: روی دستگاه برو «تنظیمات ← PHONE APP» و کد ۶ رقمی رو اینجا بزن.</p></div>
+      <div class="slide">${WZ_IC.code}<p>آیفون: روی دستگاه برو «تنظیمات ← PHONE APP» و کد رو اینجا بزن (یا رمز ۸ رقمی دستگاه).</p></div>
       <div class="slide">${WZ_IC.net}<p>دور از ماشین هم خودش از راه اینترنت وصل می‌شه.</p></div>
       <p class="note" id="wzLink">${linkName() ? "✓ وصلی · "+linkName() : "هنوز وصل نیستی"}</p>
-      <div class="row"><button class="btn primary" onclick="$('lkBleBtn').click()">وصل شدن با بلوتوث</button><button class="btn" onclick="wizHide();go('paircode')">کد ۶ رقمی دارم</button></div>` },
+      <div class="row"><button class="btn primary" onclick="$('lkBleBtn').click()">وصل شدن با بلوتوث</button><button class="btn" onclick="wizHide();go('paircode')">کد دارم</button></div>` },
   { t:"چک قطعه‌ها", html:()=>`<h2>قطعه‌های دستگاه</h2><div id="wzHw"></div><p class="note">سبز یعنی کار می‌کنه، قرمز یعنی جواب نمی‌ده، خاکستری یعنی روی این دستگاه نصب نیست.</p>`,
     show(){ wzHw(); WZ.timer=setInterval(wzHw, 1000); } },
   { t:"ماشین", html:()=>`<h2>ماشینت</h2>
@@ -5279,6 +5288,23 @@ function updateStatus(){
   renderLinkCard();
 }
 $("status").onclick=()=>go("settings");
+// v0.67: رمز ۸ رقمی دستگاه (وای‌فای دستگاه + بار اول بلوتوث) — «code set <8 رقم>»، فقط از بلوتوث
+const CODE = { wait:null };
+const codeDigits = v => String(v||"").replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"");
+$("codeSetBtn").onclick=()=>{ $("codeSet").hidden=!$("codeSet").hidden; if (!$("codeSet").hidden){ $("codeA").value=$("codeB").value=""; $("codeSt").textContent=""; setTimeout(()=>$("codeA").focus(), 50); } };
+$("codeCancel").onclick=()=>{ $("codeSet").hidden=true; $("codeA").value=$("codeB").value=""; };
+["codeA","codeB"].forEach(id=>$(id).addEventListener("input", e=>{ e.target.value=codeDigits(e.target.value).slice(0,8); }));
+$("codeSave").onclick=()=>{ const a=codeDigits($("codeA").value), b=codeDigits($("codeB").value), st=$("codeSt");
+  if (a.length!==8){ st.textContent="رمز باید دقیقاً ۸ رقم باشه."; return; }
+  if (a!==b){ st.textContent="دو بار یکی نیست؛ دوباره بزن."; $("codeB").value=""; $("codeB").focus(); return; }
+  if (/^(\d)\1{7}$/.test(a) || "0123456789012".includes(a) || "9876543210987".includes(a)){ st.textContent="این رمز خیلی ساده‌ست (مثل ۱۱۱۱۱۱۱۱ یا ۱۲۳۴۵۶۷۸)؛ یه رمز دیگه بذار."; return; }
+  if (!LK.ble){ st.textContent="رمز فقط از راه بلوتوث فرستاده می‌شه؛ نزدیک ماشین با بلوتوث وصل شو."; return; }
+  st.textContent="در حال ذخیره…"; clearTimeout(CODE.wait); CODE.wait=setTimeout(()=>{ CODE.wait=null; st.textContent="دستگاه جواب نداد. اگه نسخه‌ی دستگاه فرمان «code set» رو نداره، اول فرم‌ور رو به‌روز کن."; }, 8000);
+  bleQueue("code set "+a).catch(()=>{ clearTimeout(CODE.wait); CODE.wait=null; st.textContent="فرستاده نشد؛ بلوتوث قطع شد؟"; }); sentNote("code set x", true); };
+function codeReply(r){ if (!CODE.wait || !/^(ok|err) (code|unknown)/.test(r) && !/^err/.test(r)) return false; clearTimeout(CODE.wait); CODE.wait=null; const st=$("codeSt");
+  if (/^ok code/.test(r)){ st.textContent="رمز روی دستگاه ذخیره شد ✓ از این به بعد وای‌فای دستگاه و تأیید گوشیِ تازه با همین رمزه."; $("codeA").value=$("codeB").value=""; toast("رمز دستگاه عوض شد","ok"); setTimeout(()=>{ $("codeSet").hidden=true; }, 4000); }
+  else st.textContent = /unknown/.test(r) ? "این نسخه‌ی دستگاه فرمان «code set» رو نداره؛ اول فرم‌ور رو به‌روز کن." : "دستگاه قبول نکرد: "+r;
+  return true; }
 $("fwPortal").onclick=async()=>{ if (!isLive()){ toast("اول به دستگاه وصل شو (بلوتوث یا اینترنت)","hot"); return; }
   if (!confirm("دستگاه وای‌فای خودش رو باز می‌کنه و بلوتوث قطع می‌شه. ادامه بدم؟")) return;
   const ok=await send("portal"); if (ok) toast("وای‌فای دستگاه باز شد؛ اسم و رمزش روی صفحه‌ی دستگاهه", "ok", 4000); };
@@ -5418,6 +5444,7 @@ function replyMsg(r){
   if (r==="pong" || r==="ok pong"){ hsWake("pong", 1); return; }
   { const m=r.match(/^(?:ok|err) (\S+)/); if (m) hsWake("r:"+m[1], r); }
   if (authReply(r)) return;
+  if (codeReply(r)) return;
   if (/^err car asleep/.test(r)){ carAsleep(r); return; }
   if (r.startsWith("nav ")){ routeReply(r==="nav ok", r.replace(/^nav err ?/,"")); return; }
   if (r.startsWith("ok hist ")){ histReply(r); return; }
@@ -5492,7 +5519,7 @@ function parseLines(buf){
 // فرستادن: بلوتوث ← وای‌فای ← اینترنت
 // v0.43: آخرین دستورها (برای اینکه بدونیم «err» جواب کدوم بوده). رمز وای‌فای ثبت نمی‌شه
 const SENT = [];
-function sentNote(c, quiet){ const s = /^wifi add/.test(c) ? "wifi add" : /^(auth|bind) /.test(c) ? c.split(" ")[0] : String(c).slice(0,40);
+function sentNote(c, quiet){ const s = /^wifi add/.test(c) ? "wifi add" : /^(auth|bind) /.test(c) ? c.split(" ")[0] : /^code set/.test(c) ? "code set" : String(c).slice(0,40);
   SENT.push({c:s, quiet:!!quiet, t:Date.now()}); if (SENT.length>30) SENT.shift(); }
 async function send(c, quiet){
   sentNote(c, quiet);
@@ -5580,7 +5607,7 @@ function authReply(r){
     if (!$("bindDlg").hidden) bindClose(); return true; }                        // پنجره‌ی کد بی‌خودی باز مونده بود: ببند
   if (r==="err auth"){ if (AUTH.wait) AUTH.wait("need"); else AUTH.last="need"; return true; }
   if (r==="err unknown command" && AUTH.wait){ AUTH.wait("old"); return true; }
-  if (r==="ok bind wait"){ $("bindSt").textContent="کد ۶ رقمی روی صفحه‌ی آی‌باکس اومد؛ ۲ دقیقه وقت داری."; return true; }
+  if (r==="ok bind wait"){ $("bindSt").textContent="کد روی صفحه‌ی آی‌باکس اومد؛ ۲ دقیقه وقت داری. اگه رمز ۸ رقمی دستگاه رو داری، همون رو بزن."; return true; }
   if (r==="ok bind"){ AUTH.last="ok"; bindClose(); toast("این گوشی تأیید شد ✓", "ok"); addLog("ok","گوشی روی آی‌باکس تأیید شد"); bleReady(false); return true; }
   if (r==="err bind"){ $("bindSt").textContent="کد اشتباهه؛ دوباره بزن."; $("bindIn").select(); vib([60,40,60]); return true; }
   if (r==="err bind expired"){ $("bindSt").textContent="وقتش تموم شد؛ «کد تازه» رو بزن."; return true; }
@@ -5775,7 +5802,7 @@ function pcState(t){ $("pcState").textContent=t; }
 function pcClose(){ if (PC){ clearTimeout(PC.timer); try{ PC.c && PC.c.end(true); }catch(e){} PC.c=null; } }
 function pcReset(){ pcClose(); PC=null; $("pcIn").value=""; $("pcSasCard").hidden=true; $("pcGo").disabled=false; pcState(""); }
 async function pairWithCode(code){
-  if (!/^\d{5,6}$/.test(code)){ pcState("کد باید ۶ رقم باشه"); return; }
+  if (!/^(\d{5,6}|\d{8})$/.test(code)){ pcState("کد ۶ رقمه، رمز دستگاه ۸ رقم"); return; }
   if (!window.mqtt || !crypto.subtle){ pcState("این مرورگر رمزنگاری لازم رو نداره (آدرس https؟)"); return; }
   pcClose(); $("pcSasCard").hidden=true; $("pcGo").disabled=true; pcState("در حال وصل شدن…");
   try{
@@ -5813,7 +5840,7 @@ async function pairWithCode(code){
   }catch(e){ pcState("وصل نشد؛ دوباره امتحان کن."); $("pcGo").disabled=false; }
 }
 $("pcGo").onclick=()=>pairWithCode($("pcIn").value.trim().replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-$("pcIn").addEventListener("input", e=>{ const v=e.target.value.replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").slice(0,6); e.target.value=v; if (v.length===6 && !$("pcGo").disabled) $("pcGo").click(); });   // ۶ رقم = خودکار؛ ۵ رقم (آی‌باکس قدیمی‌تر) با دکمه
+$("pcIn").addEventListener("input", e=>{ const v=e.target.value.replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").slice(0,8); e.target.value=v; if (v.length===8 && !$("pcGo").disabled) $("pcGo").click(); });   // ۸ رقم = خودکار؛ ۶ رقم = دکمه   // ۶ رقم = خودکار؛ ۵ رقم (آی‌باکس قدیمی‌تر) با دکمه
 $("pcYes").onclick=()=>{
   if (!PC?.result) return;
   LK.pair = PC.result; store.set("pair3", LK.pair); PC=null;
