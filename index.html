@@ -1585,7 +1585,7 @@ input.btn,select.btn{background:var(--panel2);border:1px solid var(--line)}
     <div data-stab="dev" class="card about">
       <img src="logo.svg" alt="لوگوی آی‌باکس">
       <div><b style="font:700 22px var(--f-num)">i<span style="color:var(--accent)">Box</span></b>
-        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.65</span></div></div>
+        <div class="note">نمایشگر هوشمند خودرو · برنامه <span class="num">0.66</span></div></div>
     </div>
   </section>
 </main>
@@ -4397,16 +4397,23 @@ for (const k of ["welcome","goodbye"]) LT.steps[k] = ltSched(LT.steps[k]||[]).ma
 const ltOk = r => !!r && (/^ok/.test(r) || r==="json");   // v35.53: set/reset با {"show":…} یا {"park":…} جواب می‌ده
 
 // --- فرستادن و صبر برای جواب؛ «err unknown command» یا بی‌جوابی = این نسخه پشتیبانی نمی‌کنه ---
-function ltSend(c, ms=6000){
+// v0.66: نسخه‌ی دستگاه رو بدونیم، دیگه «نسخه‌ی قدیمی» نمی‌گیم
+const ltFwOk = () => !!S.d.fw && fwAtLeast("35.52");
+const ltOld = () => S.d.fw ? `نسخه‌ی دستگاه ${S.d.fw}ه؛ این کار فرم‌ور v35.52 به بالا رو لازم داره.` : "اگه نسخه‌ی دستگاه از v35.52 قدیمی‌تره، اول فرم‌ور رو به‌روز کن.";
+function ltSend(c, ms){
+  // show و park اول ماشین رو بیدار می‌کنن (تا ۷ ثانیه)؛ پس بیشتر صبر کن
+  ms = ms || (/^(show|park) (?!get|set|reset)/.test(c) ? 15000 : 8000);
   if (!isLive()){ toast("به دستگاه وصل نیستیم","hot"); return Promise.resolve(null); }
   if (LT.wait) LT.wait.done(null);
   return new Promise(res=>{ const w = { c, done:r=>{ if (LT.wait!==w) return; clearTimeout(w.t); LT.wait=null; res(r); } };
-    w.t=setTimeout(()=>{ w.done(null); ltMsg(`دستگاه به «${c.split(" ").slice(0,2).join(" ")}» جواب نداد؛ احتمالاً این نسخه‌ی دستگاه هنوز پشتیبانی نمی‌کنه (فرم‌ور v35.52 لازمه).`, "warn"); }, ms);
+    w.t=setTimeout(()=>{ w.done(null); const p=c.split(" "), nm = `«${p[0]==="show" ? (LT_RUN[p[1]] || (p[1]==="get" ? "خوندن نمایش" : p[1]==="set" ? "ذخیره‌ی نمایش" : "نمایش نور")) : p[0]==="park" ? "چراغ پارک" : p.slice(0,2).join(" ")}»`;
+      ltMsg(ltFwOk() ? `دستگاه تا ${fa(Math.round(ms/1000))} ثانیه به ${nm} جواب نداد. شاید ماشین داره بیدار می‌شه یا دستگاه سرِ کار دیگه‌ایه؛ چند ثانیه بعد دوباره بزن.`
+                     : `دستگاه به ${nm} جواب نداد. ${ltOld()}`, "warn"); }, ms);
     LT.wait=w; send(c, true); });
 }
 function ltReply(r){
   if (!LT.wait) return false;
-  if (/^err unknown command/.test(r)){ LT.unsup=true; const c=LT.wait.c; LT.wait.done(r); ltMsg(`این نسخه‌ی دستگاه «${c.split(" ")[0]}» رو پشتیبانی نمی‌کنه. فرم‌ور v35.52 لازمه.`, "warn"); return true; }
+  if (/^err unknown command/.test(r)){ LT.unsup=true; const c=LT.wait.c; LT.wait.done(r); ltMsg(`دستگاه فرمان «${c.split(" ")[0]}» رو نمی‌شناسه. ${ltOld()}`, "warn"); return true; }
   if (/^(ok|err) (show|park)\b/.test(r) || /^err\b/.test(r)){
     const w=LT.wait; w.done(r);
     if (/^err/.test(r)) ltMsg("دستگاه: "+r, "warn");
@@ -4693,8 +4700,8 @@ document.addEventListener("click", e=>{ const b=e.target.closest("[data-show]");
   SHOW.at=Date.now(); SHOW.what=w; ACT.opAt=Date.now(); if (w!=="stop") SHOW.on=true;
   send("show "+w, true); showSt(w==="stop" ? "در حال توقف…" : `«${SHOW_FA[w]}» فرستاده شد…`); });
 function showReply(r){
-  if (!(Date.now()-SHOW.at < 15000)) return false;
-  if (/^ok show/.test(r)){ showSt(SHOW.what==="stop" ? "متوقف شد" : `«${SHOW_FA[SHOW.what]||SHOW.what}» در حال اجرا…`, "ok"); if (SHOW.what==="stop") SHOW.on=false; return true; }
+  if (!(Date.now()-SHOW.at < 30000)) return false;
+  if (/^ok show/.test(r)){ if (SHOW.what && SHOW.what!=="stop" && !/^ok show (set|get|reset)/.test(r)) toast(`«${LT_RUN[SHOW.what]||SHOW.what}» در حال اجرا…`, "ok"); showSt(SHOW.what==="stop" ? "متوقف شد" : `«${SHOW_FA[SHOW.what]||SHOW.what}» در حال اجرا…`, "ok"); if (SHOW.what==="stop") SHOW.on=false; return true; }
   if (/^err/.test(r) && SENT.slice(-4).some(x=>/^show/.test(x.c))){ const m=r.replace(/^err\s*/,""); SHOW.on=false; showSt("دستگاه انجام نداد: "+m, "warnbox"); toast("نمایش نور: "+m, "hot", 3500); addLog("warn", `show ${SHOW.what} ← ${r}`); return true; }
   return false; }
 function showDone(d){ SHOW.on=false; const t = typeof d==="string" ? d : d===1||d===true ? "" : JSON.stringify(d);
